@@ -25,7 +25,6 @@ export const POLICY_TYPE_RANKING_POINTS = 'rankingPoints';
 export const POLICY_TYPE_COMPETITIVE_BANDS = 'competitiveBands';
 export const POLICY_TYPE_VOLUNTARY_CONSOLATION = 'voluntaryConsolation';
 export const POLICY_TYPE_PARTICIPANT = 'participant';
-export const POLICY_TYPE_DISPLAY = 'display';
 export const POLICY_TYPE_AUDIT = 'audit';
 export const POLICY_TYPE_PRIVACY = 'participant';
 
@@ -129,13 +128,6 @@ export const POLICY_TYPE_METADATA: PolicyTypeMeta[] = [
   ),
 
   // Display & Audit
-  meta(
-    POLICY_TYPE_DISPLAY,
-    'Display',
-    'Client display configuration (public vs admin views)',
-    GROUP_DISPLAY_AUDIT,
-    false
-  ),
   meta(POLICY_TYPE_AUDIT, 'Audit', 'Audit trail and change logging configuration', GROUP_DISPLAY_AUDIT, false)
 ];
 

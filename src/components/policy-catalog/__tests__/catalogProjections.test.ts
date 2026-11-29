@@ -1,3 +1,4 @@
+import { getPolicyTypeMeta } from '../domain/policyDefaults';
 import { describe, it, expect } from 'vitest';
 import { filterPolicyCatalog, groupPolicyCatalog } from '../domain/catalogProjections';
 import type { PolicyCatalogItem } from '../types';
@@ -44,6 +45,11 @@ const items: PolicyCatalogItem[] = [
     policyData: {}
   }
 ];
+
+it('lists audit as a policy and leaves display settings out of the policy catalogue', () => {
+  expect(getPolicyTypeMeta('audit')?.label).toBe('Audit');
+  expect(getPolicyTypeMeta('display')).toBeUndefined();
+});
 
 describe('filterPolicyCatalog', () => {
   it('returns all items when query is empty', () => {
