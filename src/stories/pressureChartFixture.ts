@@ -29,7 +29,7 @@
  * direction reaches it with supported APIs and no silent-failure mode.
  */
 
-import { mocksEngine, tournamentEngine } from 'tods-competition-factory';
+import { mocksEngine, tournamentEngine, drawDefinitionConstants } from 'tods-competition-factory';
 
 const WTN = 'WTN';
 const SINGLES = 'SINGLES' as const;
@@ -187,6 +187,8 @@ export function seededDraw({
   const event = tournamentRecord.events[0];
   const drawDefinition = event.drawDefinitions[0];
   const structure = drawDefinition.structures[0];
+  if (structure.structureType === drawDefinitionConstants.CONTAINER)
+    throw new Error('an elimination draw holds no container');
   const ladder = orderedByStrength(structure);
   if (rated) applyRatings(ladder, step);
 

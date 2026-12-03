@@ -1,5 +1,5 @@
 import { depthLabel, parallelQualifying, qualifyingChains, qualifyingPaths } from '../domain/qualifyingPaths';
-import { mocksEngine, tournamentEngine } from 'tods-competition-factory';
+import { mocksEngine, tournamentEngine, drawDefinitionConstants } from 'tods-competition-factory';
 import { topologyToDrawOptions } from '../domain/topologyToDrawOptions';
 import { describe, expect, it } from 'vitest';
 
@@ -103,9 +103,11 @@ describe('a chain generates as the factory chains qualifying', () => {
     const result = tournamentEngine.generateDrawDefinition({ ...drawOptions, eventId });
     expect(result.error).toBeUndefined();
     const qualifying = result.drawDefinition.structures.filter((s: any) => s.stage === 'QUALIFYING');
-    const placed = (name: string) =>
-      qualifying.find((s: any) => s.structureName === name).positionAssignments.filter((a: any) => a.participantId)
-        .length;
+    const placed = (name: string) => {
+      const structure = qualifying.find((s: any) => s.structureName === name);
+      if (structure.structureType === drawDefinitionConstants.CONTAINER) throw new Error(`${name} holds no container`);
+      return structure.positionAssignments.filter((a: any) => a.participantId).length;
+    };
     expect(placed('Pre')).toEqual(32);
     expect(placed('Q')).toEqual(16);
   });
