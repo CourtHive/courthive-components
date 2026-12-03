@@ -158,7 +158,8 @@ export interface Person {
   addresses?: Address[];
   rankings?: Ranking[];
   ratings?: Rating[];
-  sex?: 'MALE' | 'FEMALE' | 'MIXED';
+  // the factory's sex values: full names or their one-letter forms
+  sex?: 'MALE' | 'FEMALE' | 'OTHER' | 'M' | 'F' | 'O';
   [key: string]: any;
 }
 
@@ -195,7 +196,7 @@ export interface Score {
 }
 
 export interface SetScore {
-  setNumber: number;
+  setNumber?: number;
   side1Score?: number;
   side2Score?: number;
   side1TiebreakScore?: number;

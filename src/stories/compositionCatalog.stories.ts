@@ -35,7 +35,7 @@ function generatePreviewMatchUps(): MatchUp[] {
     }).matchUps ?? []
   )
     .filter((m: any) => m.matchUpType === 'SINGLES')
-    .slice(0, 3) as MatchUp[];
+    .slice(0, 3);
 }
 
 function renderPreviewRow(comp: Composition, matchUps: MatchUp[]): HTMLElement {
