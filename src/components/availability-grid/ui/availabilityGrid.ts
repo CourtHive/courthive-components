@@ -10,7 +10,7 @@
  * This is the entry point for using the availability grid in applications.
  */
 
-import { AvailabilityEngine, availability } from 'tods-competition-factory';
+import { AvailabilityEngine, availability } from 'competition-factory';
 
 const { calculateCapacityStats } = availability;
 type CourtRef = availability.CourtRef;

@@ -10,7 +10,7 @@
  * Run as tests:      `pnpm test:stories` (Storybook's Vitest integration, headless Chromium)
  */
 import { renderScorecard, renderTeamVsHeader, updateTieScore } from '../components/scorecard/renderScorecard';
-import { mocksEngine, tournamentEngine, eventConstants } from 'tods-competition-factory';
+import { mocksEngine, tournamentEngine, eventConstants } from 'competition-factory';
 import { compositions } from '../compositions/compositions';
 import { user } from './helpers/trustedUser';
 import { expect, fn } from 'storybook/test';

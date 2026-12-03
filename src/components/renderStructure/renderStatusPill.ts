@@ -1,6 +1,6 @@
 import { pillStyle } from '../../styles/pillStyle';
 
-import { matchUpStatusConstants } from 'tods-competition-factory';
+import { matchUpStatusConstants } from 'competition-factory';
 
 const { WALKOVER, DEFAULTED, DOUBLE_WALKOVER, DOUBLE_DEFAULT, ABANDONED, IN_PROGRESS, DEAD_RUBBER } =
   matchUpStatusConstants;

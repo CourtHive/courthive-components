@@ -1,9 +1,4 @@
-import {
-  mocksEngine,
-  tournamentEngine,
-  drawDefinitionConstants,
-  matchUpStatusConstants
-} from 'tods-competition-factory';
+import { mocksEngine, tournamentEngine, drawDefinitionConstants, matchUpStatusConstants } from 'competition-factory';
 import { resolveTieFormat } from '@courthive/competition-catalogue';
 
 const { FEED_IN, ROUND_ROBIN, AD_HOC, LUCKY_DRAW } = drawDefinitionConstants;

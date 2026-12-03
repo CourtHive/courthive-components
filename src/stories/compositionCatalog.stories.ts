@@ -11,7 +11,7 @@
 
 import { createCompositionEditor } from '../components/composition-editor/compositionEditor';
 import { renderMatchUp } from '../components/renderStructure/renderMatchUp';
-import { mocksEngine, queryGovernor } from 'tods-competition-factory';
+import { mocksEngine, queryGovernor } from 'competition-factory';
 import { compositions } from '../compositions/compositions';
 
 // constants and types

@@ -5,7 +5,7 @@ import {
   tournamentEngine,
   policyConstants,
   drawDefinitionConstants
-} from 'tods-competition-factory';
+} from 'competition-factory';
 
 const { AD_HOC } = drawDefinitionConstants;
 const { POLICY_TYPE_SCHEDULING } = policyConstants;

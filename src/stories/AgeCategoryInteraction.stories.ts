@@ -3,7 +3,7 @@
  */
 import type { Meta, StoryObj } from '@storybook/html-vite';
 import { getAgeCategoryModal } from '../components/categories/ageCategory/ageCategory';
-import { eventGovernor } from 'tods-competition-factory';
+import { eventGovernor } from 'competition-factory';
 
 const BUTTON_IS_PRIMARY = 'button is-primary';
 const CONSIDERED_DATE_2024 = '2024-01-01';

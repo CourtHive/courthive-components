@@ -75,7 +75,7 @@ describe('lateEntry (CA, 2026-11-18)', () => {
 
 describe('the proposed MAIN generates as the card shows it', () => {
   it('seeds at R4, the stronger qualifiers at R3, a stale profile is not sent', async () => {
-    const { mocksEngine, tournamentEngine, drawDefinitionConstants } = await import('tods-competition-factory');
+    const { mocksEngine, tournamentEngine, drawDefinitionConstants } = await import('competition-factory');
     const { topologyToDrawOptions } = await import('../domain/topologyToDrawOptions');
 
     // a staggered qualifying event (generated): 24 direct entries (8 seeded), 16 stronger for R3, 32 weaker for R1

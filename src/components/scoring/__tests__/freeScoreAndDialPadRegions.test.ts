@@ -15,9 +15,9 @@ import { scoreString, isComplete, winningSide, enteredSets, error } from '../log
 import { deepFreeze, frozen } from '../logic/__tests__/scoreEntryModelTestHelpers';
 import { createScoreEntryModel, replaceSets } from '../logic/scoreEntryModel';
 import { createFreeScoreRegion } from '../regions/freeScoreRegion';
-import { matchUpStatusConstants } from 'tods-competition-factory';
 import { resolveReportedEnding } from '../logic/scoreEntryState';
 import { parseScore } from '../../../tools/freeScore/freeScore';
+import { matchUpStatusConstants } from 'competition-factory';
 import { freeScoreNote } from '../logic/freeScoreEntry';
 import { describe, expect, it } from 'vitest';
 

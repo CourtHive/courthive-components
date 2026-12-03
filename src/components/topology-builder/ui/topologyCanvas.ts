@@ -21,7 +21,7 @@ import {
 // constants and types
 import type { PlayoffOffer, TopologyState, TopologyEdge, TopologyNode, UIPanel } from '../types';
 import type { RoundAnnotation, PositionChip, FitLever, NodeFit, NodeJourney } from './structureCard';
-import { drawDefinitionConstants } from 'tods-competition-factory';
+import { drawDefinitionConstants } from 'competition-factory';
 
 const { WINNER, LOSER, QUALIFYING, CONSOLATION, ROUND_ROBIN, FEED_IN } = drawDefinitionConstants;
 const POSITION = 'POSITION';

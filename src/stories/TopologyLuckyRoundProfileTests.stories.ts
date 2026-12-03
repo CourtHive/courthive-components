@@ -10,7 +10,7 @@ import '../components/topology-builder/ui/topology-builder.css';
 import '../components/roundProfile/roundProfileEditor.css';
 
 import { TopologyBuilderControl } from '../components/topology-builder/controller/topologyBuilderControl';
-import { drawDefinitionConstants } from 'tods-competition-factory';
+import { drawDefinitionConstants } from 'competition-factory';
 import { user } from './helpers/trustedUser';
 import { expect } from 'storybook/test';
 

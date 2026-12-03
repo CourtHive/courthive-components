@@ -1,4 +1,4 @@
-import { matchUpStatusConstants } from 'tods-competition-factory';
+import { matchUpStatusConstants } from 'competition-factory';
 import { describe, it, expect } from 'vitest';
 import { parseScore } from '../freeScore';
 

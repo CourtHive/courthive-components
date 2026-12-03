@@ -19,7 +19,7 @@
  * page. So every story closes any dialog standing from a previous one before opening its own, and play
  * functions query `document` rather than `canvasElement` — a modal is not in the canvas.
  */
-import { matchUpStatusConstants, policyConstants } from 'tods-competition-factory';
+import { matchUpStatusConstants, policyConstants } from 'competition-factory';
 import { TEMPLATE_SCORING_USTA } from '@courthive/competition-catalogue';
 import { openScoreEntryDialog } from '../components/scoring/scoreEntryDialog';
 import { asRecord, gamesPerSet } from './helpers/scoreEntryStoryHost';

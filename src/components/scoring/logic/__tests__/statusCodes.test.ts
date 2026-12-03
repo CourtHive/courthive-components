@@ -1,4 +1,4 @@
-import { matchUpStatusConstants, entryStatusConstants, policyConstants } from 'tods-competition-factory';
+import { matchUpStatusConstants, entryStatusConstants, policyConstants } from 'competition-factory';
 import { TEMPLATE_SCORING_USTA } from '@courthive/competition-catalogue';
 import { describe, it, expect } from 'vitest';
 import {

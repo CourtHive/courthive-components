@@ -5,7 +5,7 @@
 import { renderContainer } from '../components/renderStructure/renderContainer';
 import { renderMatchUp } from '../components/renderStructure/renderMatchUp';
 import { compositions } from '../compositions/compositions';
-import { mocksEngine, tournamentEngine, participantConstants } from 'tods-competition-factory';
+import { mocksEngine, tournamentEngine, participantConstants } from 'competition-factory';
 
 const { INDIVIDUAL, PAIR } = participantConstants;
 import type { MatchUp, Participant } from '../types';

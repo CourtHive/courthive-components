@@ -8,7 +8,7 @@ import {
   tiebreakOutstanding
 } from '../logic/scoreEntrySelectors';
 import { createScoreEntryModel, chooseEnding, setCell } from '../logic/scoreEntryModel';
-import { matchUpStatusConstants, tools } from 'tods-competition-factory';
+import { matchUpStatusConstants, tools } from 'competition-factory';
 import { toEngineOutcome } from '../logic/engineOutcome';
 import { describe, expect, it } from 'vitest';
 

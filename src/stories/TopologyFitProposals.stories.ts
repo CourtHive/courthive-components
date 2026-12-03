@@ -2,7 +2,7 @@ import '../styles/theme.css';
 import '../components/topology-builder/ui/topology-builder.css';
 import { TopologyBuilderControl } from '../components/topology-builder/controller/topologyBuilderControl';
 import { topologyToDrawOptions } from '../components/topology-builder/domain/topologyToDrawOptions';
-import { drawDefinitionConstants, mocksEngine, tournamentEngine } from 'tods-competition-factory';
+import { drawDefinitionConstants, mocksEngine, tournamentEngine } from 'competition-factory';
 import { user } from './helpers/trustedUser';
 import { expect } from 'storybook/test';
 

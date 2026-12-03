@@ -14,7 +14,7 @@ import type {
   MultiRowSpan
 } from '../../components/availability-grid/timeline/types';
 import { showCourtAvailabilityModal } from '../../components/availability-grid/ui/courtAvailabilityModal';
-import { mocksEngine, tournamentEngine, AvailabilityEngine, availability } from 'tods-competition-factory';
+import { mocksEngine, tournamentEngine, AvailabilityEngine, availability } from 'competition-factory';
 import { buildViewToolbar, VIEW_PRESETS } from '../../components/availability-grid/ui/viewToolbar';
 import { createBlockPopoverManager } from '../../components/availability-grid/ui/blockPopover';
 import { CourtTimeline } from '../../components/availability-grid/timeline/CourtTimeline';

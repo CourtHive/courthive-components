@@ -2,7 +2,7 @@
  * What the availability grid's venue tree shows, apart from the DOM: which courts are visible (so their
  * checkbox is checked), grouped by venue. `AvailabilityGrid.updateVenueTree` renders this model.
  */
-import { availability } from 'tods-competition-factory';
+import { availability } from 'competition-factory';
 
 type CourtMeta = availability.CourtMeta;
 type CourtRef = availability.CourtRef;

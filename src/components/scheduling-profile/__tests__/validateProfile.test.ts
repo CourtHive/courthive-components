@@ -3,7 +3,7 @@ import { validateProfile } from '../domain/validateProfile';
 import { describe, it, expect } from 'vitest';
 
 // constants
-import { drawDefinitionConstants } from 'tods-competition-factory';
+import { drawDefinitionConstants } from 'competition-factory';
 
 const { ROUND_ROBIN, ROUND_ROBIN_WITH_PLAYOFF } = drawDefinitionConstants;
 

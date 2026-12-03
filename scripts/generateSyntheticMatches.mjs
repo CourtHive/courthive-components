@@ -15,7 +15,7 @@
  *
  * Usage: node scripts/generateSyntheticMatches.mjs
  */
-import { scoreGovernor } from 'tods-competition-factory';
+import { scoreGovernor } from 'competition-factory';
 import { fileURLToPath } from 'node:url';
 import prettier from 'prettier';
 import path from 'node:path';

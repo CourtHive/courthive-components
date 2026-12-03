@@ -8,7 +8,7 @@
  * `lightMode: true` or override with a pre-computed `matchUpStats`.
  */
 
-import { matchUpGovernor } from 'tods-competition-factory';
+import { matchUpGovernor } from 'competition-factory';
 
 import { DrawCardData, DrawMatchUpCounts, DrawStatusPill } from './types';
 

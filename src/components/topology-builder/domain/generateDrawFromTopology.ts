@@ -2,7 +2,7 @@
  * Generate Draw from Topology — Runs the full factory generation pipeline
  * from a TopologyState, returning structured results for testing and UI display.
  */
-import { mocksEngine, tournamentEngine, drawDefinitionConstants } from 'tods-competition-factory';
+import { mocksEngine, tournamentEngine, drawDefinitionConstants } from 'competition-factory';
 import { topologyToDrawOptions } from './topologyToDrawOptions';
 import type { TopologyState } from '../types';
 

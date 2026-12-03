@@ -11,7 +11,7 @@ import type {
   ScheduleIssue,
   SchedulePageConfig
 } from '../../components/schedule-page';
-import { mocksEngine, genderConstants, fixtures } from 'tods-competition-factory';
+import { mocksEngine, genderConstants, fixtures } from 'competition-factory';
 
 const { MALE, FEMALE } = genderConstants;
 const { FORMAT_STANDARD, FORMAT_ATP_DOUBLES } = fixtures.matchUpFormats;

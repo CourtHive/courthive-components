@@ -1,6 +1,6 @@
 import { topologyToDrawOptions } from '../domain/topologyToDrawOptions';
-import { drawDefinitionConstants } from 'tods-competition-factory';
 import { validateTopology } from '../domain/topologyValidator';
+import { drawDefinitionConstants } from 'competition-factory';
 import type { TopologyState, TopologyNode } from '../types';
 import { standardTemplates } from '../domain/templates';
 import { describe, it, expect } from 'vitest';

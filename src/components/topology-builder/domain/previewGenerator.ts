@@ -5,7 +5,7 @@
 import { luckyLosersNeeded } from '../../roundProfile/roundProfileLogic';
 import { defaultQualifiers, eliminationQualifyingShape } from './qualifierCounts';
 import { customLuckyProfile, eliminationRounds, luckyRoundProfiles } from './feedRounds';
-import { drawDefinitionConstants } from 'tods-competition-factory';
+import { drawDefinitionConstants } from 'competition-factory';
 import type { SchematicMatchUp } from '../../renderSchematicStructure';
 
 const { ROUND_ROBIN, AD_HOC, LUCKY_DRAW, QUALIFYING, FEED_IN } = drawDefinitionConstants;

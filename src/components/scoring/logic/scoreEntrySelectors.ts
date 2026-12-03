@@ -1,5 +1,5 @@
 /**
- * Pure answers computed FROM a `ScoreEntryModel` — owned by the factory (`tods-competition-factory/score-entry-state`)
+ * Pure answers computed FROM a `ScoreEntryModel` — owned by the factory (`competition-factory/score-entry-state`)
  * and re-exported here, with the two that speak to the operator worded for this dialog.
  *
  * The factory reports what is wrong as data (`scoreEntryIssue`: a code, the set it is in, and its data) and which
@@ -8,11 +8,11 @@
  * Messages the factory itself returns (a set `validateSetScore` refuses, an overtime set the scoring rules refuse)
  * arrive in the factory's words, as they always did.
  */
-import { scoreEntryIssue, unrecordedTiebreakSets } from 'tods-competition-factory/score-entry-state';
+import { scoreEntryIssue, unrecordedTiebreakSets } from 'competition-factory/score-entry-state';
 import { ordinalSetLabel } from '../regions/setColumns';
 import { scoreEntryText } from './scoreEntryText';
 
-import type { ScoreEntryIssue, ScoreEntryModel } from 'tods-competition-factory/score-entry-state';
+import type { ScoreEntryIssue, ScoreEntryModel } from 'competition-factory/score-entry-state';
 
 export {
   resolveEnding,
@@ -30,8 +30,8 @@ export {
   isSettled,
   tiebreakOutstanding,
   cellValue
-} from 'tods-competition-factory/score-entry-state';
-export type { ScoreSlot, ColumnOptions, ScoreEntryIssue } from 'tods-competition-factory/score-entry-state';
+} from 'competition-factory/score-entry-state';
+export type { ScoreSlot, ColumnOptions, ScoreEntryIssue } from 'competition-factory/score-entry-state';
 
 export type ErrorOptions = {
   /** Names for the two sides, so a message can say who rather than "side 1". */

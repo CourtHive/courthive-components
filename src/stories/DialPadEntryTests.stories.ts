@@ -7,7 +7,7 @@
  * clickable, a keystroke is read from `event.code` so `Shift+3` is a 3, the Tiebreak key reports its
  * state, and the band and readouts follow without the operator doing anything else.
  */
-import { matchUpStatusConstants } from 'tods-competition-factory';
+import { matchUpStatusConstants } from 'competition-factory';
 import { regionCard, one } from './helpers/scoreRegionCard';
 import { user } from './helpers/trustedUser';
 import { expect } from 'storybook/test';

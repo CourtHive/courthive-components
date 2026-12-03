@@ -1,7 +1,7 @@
 import '../components/forms/styles';
 import { openDatepicker, pickDay } from './helpers/datepickerHelpers';
 import { renderForm } from '../components/forms/renderForm';
-import { genderConstants } from 'tods-competition-factory';
+import { genderConstants } from 'competition-factory';
 import { expect, waitFor } from 'storybook/test';
 
 const { MALE, FEMALE } = genderConstants;

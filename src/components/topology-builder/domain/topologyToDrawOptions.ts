@@ -8,7 +8,7 @@
  */
 import { carriesQualifiers, traversesByFinishingPosition } from './edgeTraversal';
 import type { TopologyState, TopologyNode, TopologyEdge } from '../types';
-import { drawDefinitionConstants } from 'tods-competition-factory';
+import { drawDefinitionConstants } from 'competition-factory';
 import { defaultQualifiers } from './qualifierCounts';
 import { customLuckyProfile, feedRoundsProfileOf } from './feedRounds';
 import { qualifyingChains } from './qualifyingPaths';

@@ -31,7 +31,7 @@
  * The differences between that and what the dialog reports are recorded in
  * `src/components/scoring/TMX_INTEGRATION.md`, which is the gate this story serves.
  */
-import { tournamentEngine, mocksEngine, matchUpStatusConstants } from 'tods-competition-factory';
+import { tournamentEngine, mocksEngine, matchUpStatusConstants } from 'competition-factory';
 import { toEngineOutcome } from '../../components/scoring/logic/engineOutcome';
 
 import type { EngineOutcome, ReportedOutcome } from '../../components/scoring/logic/engineOutcome';

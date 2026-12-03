@@ -1,13 +1,13 @@
 /**
  * Where this package's status STRINGS become the factory's statuses.
  *
- * `tods-competition-factory/score-entry-state` types every matchUpStatus as `MatchUpStatusUnion`, so a misspelled
+ * `competition-factory/score-entry-state` types every matchUpStatus as `MatchUpStatusUnion`, so a misspelled
  * status cannot compile against a constant. This package holds them as `string`: its `MatchUp` mirror predates the
  * union, because the peer range admits an older factory major (`types.ts`). Each module here that hands a status to
  * the factory keeps its `string` signature and narrows once, through these, so a host's API is unchanged. Nothing is
  * validated here: the factory's own predicates already treat an unknown status as no status.
  */
-import type { MatchUpStatusUnion } from 'tods-competition-factory/score-entry-state';
+import type { MatchUpStatusUnion } from 'competition-factory/score-entry-state';
 
 /** A status as the factory reads it. */
 export function asStatus(status: string | undefined): MatchUpStatusUnion | undefined {

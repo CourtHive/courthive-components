@@ -24,7 +24,7 @@
  * `cModal` mounts to `document.body`, outside the canvas, and the runner visits every story in one page:
  * the story closes anything standing before it opens, and the play function reads `document`.
  */
-import { policyConstants, matchUpStatusConstants } from 'tods-competition-factory';
+import { policyConstants, matchUpStatusConstants } from 'competition-factory';
 import { TEMPLATE_SCORING_USTA } from '@courthive/competition-catalogue';
 import { openScoreEntryDialog } from '../components/scoring/scoreEntryDialog';
 import { gamesPerSet, storyLog } from './helpers/scoreEntryStoryHost';

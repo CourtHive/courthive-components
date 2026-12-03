@@ -3,7 +3,7 @@ import { scoreWrapperStyle } from '../../styles/scoreWrapperStyle';
 import { renderOnlineResources } from './renderOnlineResources';
 import { servingSideOf, sideColorOf } from './scoreboardState';
 import { renderParticipant } from './renderParticipant';
-import { tournamentEngine } from 'tods-competition-factory';
+import { tournamentEngine } from 'competition-factory';
 import { renderSideScore } from './renderSideScore';
 import { renderSchedule } from './renderSchedule';
 import { isFunction } from '../modal/cmodal';
@@ -12,7 +12,7 @@ import cx from 'classnames';
 import type { Composition, EventHandlers, MatchUp } from '../../types';
 
 // Import factory constants
-import { factoryConstants } from 'tods-competition-factory';
+import { factoryConstants } from 'competition-factory';
 // `: string[]` — factory 6.19.0 made these constant arrays `as const`, narrowing the element
 // type, so `.includes()` on a plain matchUpStatus string no longer type-checks.
 const completedMatchUpStatuses: string[] = factoryConstants.completedMatchUpStatuses;

@@ -11,7 +11,7 @@
  * Assertions go through `dataset`, `aria-*` and computed style rather than class names: those are what a
  * screen reader, a Playwright journey and an operator's eye read.
  */
-import { matchUpStatusConstants, policyConstants } from 'tods-competition-factory';
+import { matchUpStatusConstants, policyConstants } from 'competition-factory';
 import { TEMPLATE_SCORING_USTA } from '@courthive/competition-catalogue';
 import { createScoreEntryStore } from '../components/scoring/logic/scoreEntryStore';
 import { renderScoreEntryCard } from '../components/scoring/scoreEntryCard';

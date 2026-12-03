@@ -19,7 +19,7 @@ import '../styles/tabulator.css';
 import type { Meta, StoryObj } from '@storybook/html-vite';
 import { controlBar } from '../components/controlBar/controlBar';
 import { TabulatorFull as Tabulator } from 'tabulator-tables';
-import { mocksEngine, tournamentEngine, genderConstants, participantConstants } from 'tods-competition-factory';
+import { mocksEngine, tournamentEngine, genderConstants, participantConstants } from 'competition-factory';
 
 const { MALE, FEMALE } = genderConstants;
 const { INDIVIDUAL } = participantConstants;

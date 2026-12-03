@@ -19,9 +19,9 @@ import type { TeamColors } from './components/scorecard/teamPalette';
  * The `EventTypeUnion`/`ParticipantTypeUnion` mirrors below are DIFFERENT and they stay: those are
  * hand-narrowed subsets chosen for this package's rendering paths, not copies of a factory type.
  */
-import type { OnlineResource, SideExitProvenance } from 'tods-competition-factory';
+import type { OnlineResource, SideExitProvenance } from 'competition-factory';
 
-export type { OnlineResource, SideExitProvenance, SideExitProvenanceEntry } from 'tods-competition-factory';
+export type { OnlineResource, SideExitProvenance, SideExitProvenanceEntry } from 'competition-factory';
 
 /**
  * The `resourceSubType`s the structure renders an icon for, on a matchUp's `onlineResources` entry

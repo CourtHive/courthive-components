@@ -18,7 +18,7 @@
  */
 import { hydrateScoreEntryState } from '../../components/scoring/logic/scoreEntryState';
 import { recordedStatusCode } from '../../components/scoring/logic/statusCodes';
-import { matchUpStatusConstants } from 'tods-competition-factory';
+import { matchUpStatusConstants } from 'competition-factory';
 import { asRecord } from '../helpers/scoreEntryStoryHost';
 import { describe, it, expect } from 'vitest';
 

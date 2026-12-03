@@ -1,6 +1,6 @@
 import { setupTournamentWithFlights, generateAndDisplayFlights } from './helpers/flightProfileHelpers';
 import { getFlightProfileModal } from '../components/flightProfile/flightProfileNew';
-import { mocksEngine, tournamentEngine, tools } from 'tods-competition-factory';
+import { mocksEngine, tournamentEngine, tools } from 'competition-factory';
 import { createJsonViewer } from './helpers/JsonViewer';
 
 const CHC_TEXT_PRIMARY = 'var(--chc-text-primary)';

@@ -12,9 +12,9 @@
 import { createFinishingOrderState, type FinishingOrderEntry } from './finishingOrderState';
 import { applyTeamAccent, hasExplicitSideColors, teamColorsOf } from './teamBranding';
 import { issueMessage, lineIssues, type ScorecardIssue } from './dualIssues';
-import { completedMatchUpStatuses } from 'tods-competition-factory';
 import { renderMatchUp } from '../renderStructure/renderMatchUp';
 import { FLAG_ICON, icon, WARNING_ICON } from './scorecardIcons';
+import { completedMatchUpStatuses } from 'competition-factory';
 import { swapMatchUpSides } from './scorecardSides';
 
 // constants and types

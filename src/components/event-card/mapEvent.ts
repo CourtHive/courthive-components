@@ -8,7 +8,7 @@
  * with `lightMode: true` or override with a pre-computed `matchUpStats`.
  */
 
-import { matchUpGovernor } from 'tods-competition-factory';
+import { matchUpGovernor } from 'competition-factory';
 
 import { extractCourtSvgSport, extractImageURL, formatDateRange } from '../../helpers/cards';
 import { EventCardData, EventGenderKind, EventMatchUpCounts, EventStatusPill, EventTypeKind } from './types';

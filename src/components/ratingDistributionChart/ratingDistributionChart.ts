@@ -2,7 +2,7 @@ import { donutModel, histogramModel } from './chartModel';
 import { axisBottom, select } from 'd3';
 
 // constants and types
-import type { DistributionBin, RatingDistributionStats } from 'tods-competition-factory';
+import type { DistributionBin, RatingDistributionStats } from 'competition-factory';
 import type { Margin } from './chartModel';
 
 export type RatingDistributionChartMode = 'HISTOGRAM' | 'DONUT';

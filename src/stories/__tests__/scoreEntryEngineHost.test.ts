@@ -14,7 +14,7 @@
  * `src/stories/ScoreEntryOverADrawTests.stories.ts`.
  */
 import { buildDrawBehind, engineMatchUp, recordOutcome, toEngineOutcome } from '../helpers/scoreEntryEngineHost';
-import { tournamentEngine, matchUpStatusConstants, errorConditionConstants } from 'tods-competition-factory';
+import { tournamentEngine, matchUpStatusConstants, errorConditionConstants } from 'competition-factory';
 import { describe, expect, it } from 'vitest';
 
 /** What setMatchUpStatus takes as its outcome; the raw dialog shapes below are sent as one on purpose. */

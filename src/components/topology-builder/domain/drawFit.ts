@@ -7,7 +7,7 @@
  * `topologyToDrawOptions`, which makes the draw the fit is asked about: the FIRST main node is the generated main
  * structure, and each qualifying node is passed to the generator under its own name.
  */
-import { drawDefinitionConstants, entryStatusConstants } from 'tods-competition-factory';
+import { drawDefinitionConstants, entryStatusConstants } from 'competition-factory';
 import { steppedQualifierCount } from './qualifierCounts';
 
 import type { DrawFit, FitLedgerStage, StructureFit, TopologyNode, TopologyState } from '../types';

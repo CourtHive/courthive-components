@@ -9,7 +9,7 @@ import { validateRoundProfile } from '../../roundProfile/roundProfileLogic';
 import { qualifiersOf } from './qualifierCounts';
 
 // constants and types
-import { drawDefinitionConstants } from 'tods-competition-factory';
+import { drawDefinitionConstants } from 'competition-factory';
 import type { TopologyState } from '../types';
 
 const { MAIN, QUALIFYING, CONSOLATION, LOSER, SINGLE_ELIMINATION, ROUND_ROBIN, AD_HOC, LUCKY_DRAW } =

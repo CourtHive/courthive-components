@@ -12,7 +12,7 @@
  * throw rather than pass.
  */
 import { createScoreEntryModel, chooseEnding, clearAll, setCell, switchApproach } from '../scoreEntryModel';
-import { matchUpStatusConstants, tournamentEngine, mocksEngine } from 'tods-competition-factory';
+import { matchUpStatusConstants, tournamentEngine, mocksEngine } from 'competition-factory';
 import { NO_SCORE_STATUSES, carriesNoScore, endingLabels } from '../irregularEnding';
 import { enteredSets, error, isComplete, scoreString } from '../scoreEntrySelectors';
 import { deepFreeze, frozen, typed, G } from './scoreEntryModelTestHelpers';

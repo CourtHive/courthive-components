@@ -10,7 +10,7 @@
  * whatever focus was doing; a real key pressed after focus had fallen to the body would reach nothing.
  * So every story that presses twice is also a check that the first press left focus somewhere live.
  */
-import { matchUpStatusConstants, policyConstants } from 'tods-competition-factory';
+import { matchUpStatusConstants, policyConstants } from 'competition-factory';
 import { TEMPLATE_SCORING_USTA } from '@courthive/competition-catalogue';
 import { createDynamicSetsRegion } from '../components/scoring/regions/dynamicSetsRegion';
 import { createFreeScoreRegion } from '../components/scoring/regions/freeScoreRegion';

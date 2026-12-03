@@ -2,7 +2,7 @@
  * Edge Edit Mode — which fields the edge editor shows for an edge. Pure, so the decision is testable without a DOM.
  */
 import { isRoundWinnerEdge, leavesRoundRobin, traversesByFinishingPosition } from '../domain/edgeTraversal';
-import { drawDefinitionConstants } from 'tods-competition-factory';
+import { drawDefinitionConstants } from 'competition-factory';
 import type { TopologyEdge, TopologyState } from '../types';
 
 const { LOSER, QUALIFYING } = drawDefinitionConstants;

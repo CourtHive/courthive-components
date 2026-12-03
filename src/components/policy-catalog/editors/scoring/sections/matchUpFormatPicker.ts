@@ -23,7 +23,7 @@
  * field; the picker round-trips them but exposes no specialized UI.
  */
 
-import { tools } from 'tods-competition-factory';
+import { tools } from 'competition-factory';
 import { MATCH_UP_FORMAT_REGISTRY_SORTED, lookupRegistryFormat, FORMAT_STANDARD } from '../domain/scoringProjections';
 
 export interface MatchUpFormatPickerConfig {

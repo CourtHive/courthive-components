@@ -9,7 +9,7 @@ import '../../components/policy-catalog/editors/scoring/scoring-editor.css';
 
 import { ScoringEditorControl, createScoringEditor } from '../../components/policy-catalog';
 import type { ScoringPolicyData } from '../../components/policy-catalog';
-import { policyConstants } from 'tods-competition-factory';
+import { policyConstants } from 'competition-factory';
 import { TEMPLATE_SCORING_USTA } from '@courthive/competition-catalogue';
 
 export default {

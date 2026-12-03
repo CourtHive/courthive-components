@@ -44,7 +44,7 @@ export default defineConfig({
       // stylesheet (`vanillajs-datepicker/css/datepicker.css`) is still bundled into our CSS.
       // `scripts/verify/consumerBundle.mjs` fails the build if the picker's code is bundled again.
       external: [
-        'tods-competition-factory',
+        'competition-factory',
         'leaflet',
         'vanillajs-datepicker',
         '@tiptap/core',
@@ -57,7 +57,7 @@ export default defineConfig({
       ],
       output: {
         globals: {
-          'tods-competition-factory': 'competitionFactory',
+          'competition-factory': 'competitionFactory',
           leaflet: 'L',
           'vanillajs-datepicker': 'VanillaJsDatepicker',
           '@tiptap/core': 'TiptapCore',

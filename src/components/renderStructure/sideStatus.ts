@@ -1,4 +1,4 @@
-import { matchUpStatusConstants } from 'tods-competition-factory';
+import { matchUpStatusConstants } from 'competition-factory';
 
 // constants and types
 import type { MatchUp, Participant } from '../../types';

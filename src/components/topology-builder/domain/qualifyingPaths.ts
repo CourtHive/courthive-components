@@ -8,7 +8,7 @@
  *   - `entryStageSequence`: the card's place in its chain, 1 the deepest — the factory's stage sequence.
  * A chain is one qualifying profile, deepest first, as the factory generates a pre-qualifying chain.
  */
-import { drawDefinitionConstants } from 'tods-competition-factory';
+import { drawDefinitionConstants } from 'competition-factory';
 import { carriesQualifiers } from './edgeTraversal';
 import { qualifiersOf } from './qualifierCounts';
 import type { TopologyEdge, TopologyNode, TopologyState } from '../types';

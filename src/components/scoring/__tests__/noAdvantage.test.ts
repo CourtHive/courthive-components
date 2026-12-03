@@ -18,8 +18,8 @@
  * keeps agreeing if the engine's rule ever changes. The literal is stated in the comment so a reader
  * can see what is meant without running anything.
  */
-import { scoreGovernor, tools } from 'tods-competition-factory';
 import { completeTiebreakOnly } from '../logic/tiebreakEntry';
+import { scoreGovernor, tools } from 'competition-factory';
 import { describe, it, expect } from 'vitest';
 import {
   shouldApplySmartComplement,

@@ -1,4 +1,4 @@
-import { mocksEngine, tournamentEngine, eventConstants } from 'tods-competition-factory';
+import { mocksEngine, tournamentEngine, eventConstants } from 'competition-factory';
 import { createHomeDraft, homeSideStates } from '../homeSides';
 import { describe, it, expect } from 'vitest';
 
