@@ -1,5 +1,5 @@
 import { makeMatchUp, pillSides, sidePills } from './helpers/matchUpFixtures';
-import { mocksEngine, tournamentEngine } from 'tods-competition-factory';
+import { mocksEngine, tournamentEngine } from 'competition-factory';
 import { describe, it, expect } from 'vitest';
 
 // constants and types
