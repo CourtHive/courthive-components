@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest';
-import { policyConstants } from 'tods-competition-factory';
+import { policyConstants } from 'competition-factory';
 import { TEMPLATE_SCORING_USTA } from '@courthive/competition-catalogue';
 import { ScoringEditorStore } from '../scoringEditorStore';
 import type { ScoringPolicyData } from '../types';

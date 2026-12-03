@@ -15,7 +15,7 @@
  * The builder itself only creates POSITION edges out of a round robin (`TopologyStore.addEdge`); a WINNER-labelled
  * round robin edge arrives in an initial or loaded state hydrated from an existing draw.
  */
-import { drawDefinitionConstants } from 'tods-competition-factory';
+import { drawDefinitionConstants } from 'competition-factory';
 import type { TopologyEdge, TopologyNode } from '../types';
 
 const { WINNER, LOSER, QUALIFYING, ROUND_ROBIN } = drawDefinitionConstants;

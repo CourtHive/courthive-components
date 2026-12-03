@@ -2,7 +2,7 @@
  * Generate full teams modal.
  * Creates team participants with individual members, optionally sized from a tieFormat.
  */
-import { genderConstants, mocksEngine, participantConstants } from 'tods-competition-factory';
+import { genderConstants, mocksEngine, participantConstants } from 'competition-factory';
 import { renderForm } from '../forms/renderForm';
 import { cModal } from './cmodal';
 

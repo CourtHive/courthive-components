@@ -3,7 +3,7 @@
  * Allows users to configure age category codes following ITF TODS standards.
  */
 import { consideredDateOrToday } from '../../../helpers/consideredDate';
-import { eventGovernor } from 'tods-competition-factory';
+import { eventGovernor } from 'competition-factory';
 import { renderForm } from '../../forms/renderForm';
 import { cModal } from '../../modal/cmodal';
 import {

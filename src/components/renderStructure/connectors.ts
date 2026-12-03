@@ -1,4 +1,4 @@
-import { drawDefinitionConstants } from 'tods-competition-factory';
+import { drawDefinitionConstants } from 'competition-factory';
 import cx from 'classnames';
 
 // constants and types

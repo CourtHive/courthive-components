@@ -6,8 +6,8 @@
  * and requires every text the picker shows to be either translated or a bare value. An English string
  * that is not read from the labels, now or added later, fails it by name.
  */
-import { tools } from 'tods-competition-factory';
 import { describe, expect, it } from 'vitest';
+import { tools } from 'competition-factory';
 
 import { deriveView, DEFAULT_LABELS } from '../machine/view';
 import { applyEdit } from '../machine/edits';

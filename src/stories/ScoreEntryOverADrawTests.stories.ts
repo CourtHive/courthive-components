@@ -8,8 +8,8 @@
  * happy-dom `__tests__/scoringStories.test.ts`; the engine contract without the dialog is a node test,
  * `__tests__/scoreEntryEngineHost.test.ts`.
  */
-import { matchUpStatusConstants } from 'tods-competition-factory';
 import { renderDrawBehind } from './scoreEntryOverADraw.stories';
+import { matchUpStatusConstants } from 'competition-factory';
 import { cModal } from '../components/modal/cmodal';
 import { expect, waitFor } from 'storybook/test';
 import { user } from './helpers/trustedUser';

@@ -1,6 +1,6 @@
 import { getMaxAllowedScore, isSetComplete } from '../dynamicSetsLogic';
-import { tools } from 'tods-competition-factory';
 import { describe, expect, it } from 'vitest';
+import { tools } from 'competition-factory';
 
 import type { MatchUpConfig } from '../dynamicSetsLogic';
 

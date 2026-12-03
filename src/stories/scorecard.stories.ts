@@ -1,4 +1,4 @@
-import { mocksEngine, tournamentEngine, eventConstants } from 'tods-competition-factory';
+import { mocksEngine, tournamentEngine, eventConstants } from 'competition-factory';
 import { renderScorecard, renderTeamVsHeader } from '../components/scorecard';
 import { compositions } from '../compositions/compositions';
 

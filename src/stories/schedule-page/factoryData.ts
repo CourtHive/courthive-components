@@ -13,7 +13,7 @@ import {
   scheduleConstants,
   matchUpStatusConstants,
   genderConstants
-} from 'tods-competition-factory';
+} from 'competition-factory';
 import { resolveTieFormat } from '@courthive/competition-catalogue';
 
 import type {

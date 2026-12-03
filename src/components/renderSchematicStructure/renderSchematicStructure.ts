@@ -1,4 +1,4 @@
-import { tournamentEngine } from 'tods-competition-factory';
+import { tournamentEngine } from 'competition-factory';
 import { renderSchematicRound } from './renderSchematicRound';
 
 // constants and types

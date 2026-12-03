@@ -1,5 +1,5 @@
 /**
- * A match that ends level with no declared decider is COMPLETED with no winner (tods-competition-factory
+ * A match that ends level with no declared decider is COMPLETED with no winner (competition-factory
  * 7.16.0, #5612 in CourtHive/competition-factory, spec § 9.2 and § 9.3): an exactly count of halves at one
  * each, an aggregate level on games. The inline scorer already reports these; the score dialogs judged
  * completion by a winner only, so a director could not submit the result. They now ask the factory.

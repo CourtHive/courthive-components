@@ -8,7 +8,7 @@
 import { dialogSeed, formatChangeReport, reopensResult } from '../scoreEntryDialogRules';
 import { createScoreEntryModel, changeFormat } from '../scoreEntryModel';
 import { enteredSets, scoreString } from '../scoreEntrySelectors';
-import { matchUpStatusConstants } from 'tods-competition-factory';
+import { matchUpStatusConstants } from 'competition-factory';
 import { frozen } from './scoreEntryModelTestHelpers';
 import { describe, expect, it } from 'vitest';
 

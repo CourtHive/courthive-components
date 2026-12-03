@@ -25,7 +25,7 @@
  * page — so each story closes anything standing before it opens its own, and the play functions read
  * `document`, not `canvasElement`.
  */
-import { matchUpStatusConstants, policyConstants } from 'tods-competition-factory';
+import { matchUpStatusConstants, policyConstants } from 'competition-factory';
 import { TEMPLATE_SCORING_USTA } from '@courthive/competition-catalogue';
 import { openScoreEntryDialog } from '../components/scoring/scoreEntryDialog';
 import { asRecord } from './helpers/scoreEntryStoryHost';

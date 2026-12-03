@@ -13,8 +13,8 @@
 import { offersComplement, complementFired, replayDigits, cleanDigits } from '../logic/dynamicSetsEntry';
 import { deepFreeze, G, TB } from '../logic/__tests__/scoreEntryModelTestHelpers';
 import { createScoreEntryModel, chooseEnding } from '../logic/scoreEntryModel';
-import { matchUpStatusConstants } from 'tods-competition-factory';
 import { raisedTiebreakPoints } from '../logic/dynamicSetsEntry';
+import { matchUpStatusConstants } from 'competition-factory';
 import { describe, it, expect } from 'vitest';
 import {
   unrecordedTiebreakNote,

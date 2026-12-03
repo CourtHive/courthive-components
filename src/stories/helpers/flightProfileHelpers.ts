@@ -3,7 +3,7 @@
  * Sets up tournament scenarios and handles generateFlightProfile results
  */
 
-import { participantConstants } from 'tods-competition-factory';
+import { participantConstants } from 'competition-factory';
 
 const { INDIVIDUAL } = participantConstants;
 

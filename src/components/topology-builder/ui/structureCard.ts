@@ -5,10 +5,10 @@
 import { renderSchematicStructure } from '../../renderSchematicStructure';
 import { generatePreviewMatchUps } from '../domain/previewGenerator';
 import { getPlayoffProfiles } from '../domain/playoffProfilesCache';
-import { drawDefinitionConstants } from 'tods-competition-factory';
 import { FIT_STATUS_TEXT, fitSentence } from '../domain/drawFit';
 import { defaultQualifiers, eliminationQualifyingShape, qualifiersOf } from '../domain/qualifierCounts';
 import { getNodeTotalRounds, getTotalRounds } from '../domain/feedRounds';
+import { drawDefinitionConstants } from 'competition-factory';
 import { lateEntryText } from '../domain/lateEntry';
 
 import type { JourneyStep, PlayoffOffer, StructureFit, TopologyNode } from '../types';

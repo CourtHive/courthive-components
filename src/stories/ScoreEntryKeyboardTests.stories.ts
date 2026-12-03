@@ -16,7 +16,7 @@
  * `logic/__tests__/scoreEntryRules.test.ts`.
  */
 import { closeAllModals, dialogLauncher, inModal, openFrom, MODAL } from './helpers/scoreEntryDialogLauncher';
-import { matchUpStatusConstants, policyConstants } from 'tods-competition-factory';
+import { matchUpStatusConstants, policyConstants } from 'competition-factory';
 import { TEMPLATE_SCORING_USTA } from '@courthive/competition-catalogue';
 import { createDynamicSetsRegion } from '../components/scoring/regions/dynamicSetsRegion';
 import { renderScoreEntryCard } from '../components/scoring/scoreEntryCard';

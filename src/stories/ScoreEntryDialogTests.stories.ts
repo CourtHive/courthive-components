@@ -16,7 +16,7 @@
  * Score opening with the recorded text in its field (`InModalFreeScore`), the approach menu taking its own
  * item (`ApproachSwitching`), all in `scoreEntryDialog.stories.ts`.
  */
-import { matchUpStatusConstants, policyConstants } from 'tods-competition-factory';
+import { matchUpStatusConstants, policyConstants } from 'competition-factory';
 import { TEMPLATE_SCORING_USTA } from '@courthive/competition-catalogue';
 import { openScoreEntryDialog } from '../components/scoring/scoreEntryDialog';
 import { expect, fn, spyOn, waitFor } from 'storybook/test';

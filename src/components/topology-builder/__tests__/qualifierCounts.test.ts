@@ -1,4 +1,4 @@
-import { mocksEngine, tournamentEngine, drawDefinitionConstants } from 'tods-competition-factory';
+import { mocksEngine, tournamentEngine, drawDefinitionConstants } from 'competition-factory';
 import { describe, expect, it } from 'vitest';
 import {
   defaultQualifiers,

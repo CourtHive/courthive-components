@@ -5,7 +5,7 @@
  * Features range selection with two circular clocks for intuitive time selection.
  */
 
-import { tools } from 'tods-competition-factory';
+import { tools } from 'competition-factory';
 import './timepicker-ui.css';
 
 let TimepickerUI: any;

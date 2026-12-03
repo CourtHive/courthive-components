@@ -15,7 +15,7 @@
 
 import { select, scaleLinear, arc as d3Arc, partition as d3Partition, hierarchy, range as d3Range } from 'd3';
 import type { ScaleLinear, HierarchyRectangularNode, Selection } from 'd3';
-import { fixtures, entryStatusConstants } from 'tods-competition-factory';
+import { fixtures, entryStatusConstants } from 'competition-factory';
 
 const { WILDCARD, QUALIFIER, LUCKY_LOSER } = entryStatusConstants;
 import { wordwrap } from './textHelpers';
@@ -948,7 +948,7 @@ function isoToFlag(isoCode: string): string {
 
 /**
  * Convert IOC code to emoji flag
- * Matches fixtures.flagISO() from tods-competition-factory
+ * Matches fixtures.flagISO() from competition-factory
  * @param ioc - IOC nationality code (e.g., "SRB", "GBR", "SUI")
  * @returns Emoji flag
  */

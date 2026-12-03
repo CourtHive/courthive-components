@@ -12,7 +12,7 @@
  * in `scoring/__tests__/otherChipRecordsAnEnding.test.ts`.
  */
 import { closeAllModals, dialogLauncher, inModal, inModalOrNull, openFrom } from './helpers/scoreEntryDialogLauncher';
-import { matchUpStatusConstants } from 'tods-competition-factory';
+import { matchUpStatusConstants } from 'competition-factory';
 import { expect, waitFor } from 'storybook/test';
 import { user } from './helpers/trustedUser';
 

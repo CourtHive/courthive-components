@@ -1,5 +1,5 @@
 import { getPlacholderStyle, participantNameStyle, participantStyle } from '../../styles/participantStyle';
-import { drawDefinitionConstants, genderConstants, entryStatusConstants } from 'tods-competition-factory';
+import { drawDefinitionConstants, genderConstants, entryStatusConstants } from 'competition-factory';
 import { renderParticipantDetail } from './renderParticipantDetail';
 import { renderParticipantInput } from './renderParticipantInput';
 import { seedStyle } from '../../styles/seedStyle';

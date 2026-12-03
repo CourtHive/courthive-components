@@ -13,7 +13,7 @@ import {
   availability,
   drawDefinitionConstants,
   eventConstants
-} from 'tods-competition-factory';
+} from 'competition-factory';
 
 import type {
   VenueInfo,

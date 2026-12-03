@@ -16,8 +16,8 @@
  */
 import { isComplete, winningSide, columns, error } from '../scoreEntrySelectors';
 import { createScoreEntryModel, typeDigit, setCell } from '../scoreEntryModel';
-import { scoreGovernor, tools } from 'tods-competition-factory';
 import { deepFreeze, G } from './scoreEntryModelTestHelpers';
+import { scoreGovernor, tools } from 'competition-factory';
 import { describe, it, expect } from 'vitest';
 
 import type { ScoreEntryModel, SetEntry } from '../scoreEntryModel';

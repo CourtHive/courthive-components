@@ -11,7 +11,7 @@
  * on writes the template's own value (the shape, never `true`, which would
  * publish the whole element), off writes `false`.
  */
-import { fixtures, factoryConstants } from 'tods-competition-factory';
+import { fixtures, factoryConstants } from 'competition-factory';
 
 import type { PrivacyPolicyData } from '../types';
 

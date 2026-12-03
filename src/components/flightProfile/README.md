@@ -152,10 +152,10 @@ Snake/serpentine distribution pattern.
 }
 ```
 
-## Integration with tods-competition-factory
+## Integration with competition-factory
 
 ```typescript
-import { tournamentEngine } from 'tods-competition-factory';
+import { tournamentEngine } from 'competition-factory';
 import { getFlightProfileModal } from 'courthive-components';
 
 getFlightProfileModal({

@@ -1,7 +1,7 @@
 /**
  * Availability Grid - Main Entry Point
  *
- * Engine modules re-exported from tods-competition-factory via `availability` namespace.
+ * Engine modules re-exported from competition-factory via `availability` namespace.
  * Controller, UI, and view state are local to courthive-components.
  */
 
@@ -9,11 +9,7 @@
 // Engine (re-exported from factory)
 // ============================================================================
 
-export {
-  AvailabilityEngine,
-  AvailabilityEngine as AvailabilityGridEngine,
-  availability
-} from 'tods-competition-factory';
+export { AvailabilityEngine, AvailabilityEngine as AvailabilityGridEngine, availability } from 'competition-factory';
 
 // ============================================================================
 // View State (UI-specific, stays in courthive-components)

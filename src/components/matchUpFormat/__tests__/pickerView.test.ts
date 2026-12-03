@@ -8,8 +8,8 @@
  * can show (a control disabled or hidden on screen, the footer reporting, one picker's state not
  * reaching the next) is in `src/stories/MatchUpFormatPickerTests.stories.ts`.
  */
-import { tools } from 'tods-competition-factory';
 import { describe, expect, it } from 'vitest';
+import { tools } from 'competition-factory';
 
 import { controlView, editForControl, segmentOf } from '../machine/controls';
 import { codec, resolvePickerConfig } from '../machine/pickerConfig';

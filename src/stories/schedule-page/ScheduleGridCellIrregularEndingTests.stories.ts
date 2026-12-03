@@ -11,7 +11,7 @@
  */
 
 import { buildScheduleGridCell } from '../../components/schedule-page';
-import { matchUpStatusConstants } from 'tods-competition-factory';
+import { matchUpStatusConstants } from 'competition-factory';
 import type { Meta, StoryObj } from '@storybook/html-vite';
 import { SINGLES_COMPLETED } from './cellData';
 import { expect } from 'storybook/test';

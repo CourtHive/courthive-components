@@ -18,7 +18,7 @@ import {
 
 // constants and types
 import type { TopologyEdge, TopologyNode, TopologyState } from '../types';
-import { drawDefinitionConstants } from 'tods-competition-factory';
+import { drawDefinitionConstants } from 'competition-factory';
 
 const { MAIN, QUALIFYING, PLAY_OFF, ROUND_ROBIN, SINGLE_ELIMINATION, WINNER, LOSER } = drawDefinitionConstants;
 const POSITION = 'POSITION';

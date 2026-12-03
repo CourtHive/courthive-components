@@ -1,7 +1,7 @@
 import { renderParticipant } from '../components/renderStructure/renderParticipant';
 import { generateMatchUps } from '../data/generateMatchUps';
 
-import { matchUpStatusConstants, drawDefinitionConstants } from 'tods-competition-factory';
+import { matchUpStatusConstants, drawDefinitionConstants } from 'competition-factory';
 
 const { WALKOVER, DEFAULTED, DOUBLE_WALKOVER, RETIRED } = matchUpStatusConstants;
 const { MAIN } = drawDefinitionConstants;

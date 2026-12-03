@@ -13,7 +13,7 @@
  * Run as tests:      `pnpm test:stories` (Storybook's Vitest integration, headless Chromium)
  */
 
-import { mocksEngine, tournamentEngine, eventConstants } from 'tods-competition-factory';
+import { mocksEngine, tournamentEngine, eventConstants } from 'competition-factory';
 import { renderCollectionCard } from '../components/scorecard/renderCollectionCard';
 import { renderScorecard } from '../components/scorecard/renderScorecard';
 import { compositions } from '../compositions/compositions';

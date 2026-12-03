@@ -13,7 +13,7 @@ import '../components/topology-builder/ui/topology-builder.css';
 
 import { topologyToDrawOptions } from '../components/topology-builder/domain/topologyToDrawOptions';
 import { TopologyBuilderControl } from '../components/topology-builder';
-import { mocksEngine, tournamentEngine } from 'tods-competition-factory';
+import { mocksEngine, tournamentEngine } from 'competition-factory';
 import { user } from './helpers/trustedUser';
 import { expect } from 'storybook/test';
 

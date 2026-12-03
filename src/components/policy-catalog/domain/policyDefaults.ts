@@ -9,7 +9,7 @@ import { emptyScoringPolicy } from '../editors/scoring/domain/scoringProjections
 import { emptySeedingPolicy } from '../editors/seeding/domain/seedingProjections';
 import { emptyPrivacyPolicy } from '../editors/privacy/domain/privacyProjections';
 
-// Policy type constants (mirrored from tods-competition-factory)
+// Policy type constants (mirrored from competition-factory)
 export const POLICY_TYPE_SCHEDULING = 'scheduling';
 export const POLICY_TYPE_SCORING = 'scoring';
 export const POLICY_TYPE_SEEDING = 'seeding';

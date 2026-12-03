@@ -4,7 +4,7 @@
  */
 
 import { MATCH_FORMATS } from '../../../../constants/matchUpFormats';
-import { scoreGovernor, tools } from 'tods-competition-factory';
+import { scoreGovernor, tools } from 'competition-factory';
 import { describe, it, expect } from 'vitest';
 import type { SetScore } from '../../types';
 import {

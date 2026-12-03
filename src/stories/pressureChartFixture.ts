@@ -29,7 +29,7 @@
  * direction reaches it with supported APIs and no silent-failure mode.
  */
 
-import { mocksEngine, tournamentEngine, drawDefinitionConstants } from 'tods-competition-factory';
+import { mocksEngine, tournamentEngine, drawDefinitionConstants } from 'competition-factory';
 
 const WTN = 'WTN';
 const SINGLES = 'SINGLES' as const;

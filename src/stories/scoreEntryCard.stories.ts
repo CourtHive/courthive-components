@@ -11,7 +11,7 @@
  * cases — played out, walkover, Other… open — so the code and the design can be compared side by
  * side rather than from memory.
  */
-import { matchUpStatusConstants, policyConstants } from 'tods-competition-factory';
+import { matchUpStatusConstants, policyConstants } from 'competition-factory';
 import { TEMPLATE_SCORING_USTA } from '@courthive/competition-catalogue';
 import { codesForStatus, statusCodeDisplay } from '../components/scoring/logic/statusCodes';
 import { scoreEntryCardHost, storyLog } from './helpers/scoreEntryStoryHost';

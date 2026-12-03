@@ -6,7 +6,7 @@
  * what an ending cleared, Free Score's caret on open and its half-typed text, the no-ad tiebreak column
  * a director reopens, CA's deferred note 10B typed end to end, and the dialog's engine-ready outcome.
  */
-import { matchUpStatusConstants, policyConstants, tournamentEngine } from 'tods-competition-factory';
+import { matchUpStatusConstants, policyConstants, tournamentEngine } from 'competition-factory';
 import { TEMPLATE_SCORING_USTA } from '@courthive/competition-catalogue';
 import { buildDrawBehind, engineMatchUp, DRAW_BEHIND_FORMAT } from './helpers/scoreEntryEngineHost';
 import { createDynamicSetsRegion } from '../components/scoring/regions/dynamicSetsRegion';

@@ -2,8 +2,8 @@
  * Flight profile form relationships and field interactions.
  * Manages form field dependencies and dynamic updates for flight profile creation.
  */
-import { factoryConstants } from 'tods-competition-factory';
 import { numericRange } from '../validators/numericRange';
+import { factoryConstants } from 'competition-factory';
 import {
   FLIGHTS_COUNT,
   NAMING_TYPE,

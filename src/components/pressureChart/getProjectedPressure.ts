@@ -15,7 +15,7 @@
  * survival is needed.
  *
  * PURITY NOTE — this module is a candidate for promotion into
- * `tods-competition-factory`. It therefore takes plain matchUps, touches no DOM,
+ * `competition-factory`. It therefore takes plain matchUps, touches no DOM,
  * imports nothing from the component library, and returns plain data. Its only
  * dependencies are the factory's own public `fixtures` (via `ratingScale`) and
  * two local pure modules.

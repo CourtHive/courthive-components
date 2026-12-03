@@ -1,5 +1,5 @@
 import { depthLabel, parallelQualifying, qualifyingChains, qualifyingPaths } from '../domain/qualifyingPaths';
-import { mocksEngine, tournamentEngine, drawDefinitionConstants } from 'tods-competition-factory';
+import { mocksEngine, tournamentEngine, drawDefinitionConstants } from 'competition-factory';
 import { topologyToDrawOptions } from '../domain/topologyToDrawOptions';
 import { describe, expect, it } from 'vitest';
 

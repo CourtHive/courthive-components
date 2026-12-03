@@ -7,7 +7,7 @@
  */
 import { TopologyBuilderControl } from '../../components/topology-builder/controller/topologyBuilderControl';
 import { journeyStepsFromMatchUps } from '../../components/topology-builder/domain/journey';
-import { mocksEngine, tournamentEngine, tools } from 'tods-competition-factory';
+import { mocksEngine, tournamentEngine, tools } from 'competition-factory';
 import { hydrate } from './liveTopologyHost';
 
 import type { JourneyStep, TopologyState } from '../../components/topology-builder/types';

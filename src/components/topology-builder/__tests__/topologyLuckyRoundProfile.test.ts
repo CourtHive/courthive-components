@@ -1,5 +1,5 @@
 import { customLuckyProfile, getNodeLosersForRound, getNodeTotalRounds } from '../domain/feedRounds';
-import { drawDefinitionConstants, tournamentEngine } from 'tods-competition-factory';
+import { drawDefinitionConstants, tournamentEngine } from 'competition-factory';
 import { generateDrawFromTopology } from '../domain/generateDrawFromTopology';
 import { topologyToDrawOptions } from '../domain/topologyToDrawOptions';
 import { generatePreviewMatchUps } from '../domain/previewGenerator';

@@ -2,7 +2,7 @@ import { donutModel, histogramModel } from '../chartModel';
 import { expect, it, describe } from 'vitest';
 
 // constants and types
-import type { RatingDistributionStats } from 'tods-competition-factory';
+import type { RatingDistributionStats } from 'competition-factory';
 
 /**
  * The chart's geometry and labels, from `../chartModel`, which `buildRatingDistributionChart` draws. The

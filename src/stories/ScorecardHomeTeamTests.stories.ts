@@ -16,7 +16,7 @@
  * Run as tests:      `pnpm test:stories` (Storybook's Vitest integration, headless Chromium)
  */
 
-import { mocksEngine, tournamentEngine, eventConstants } from 'tods-competition-factory';
+import { mocksEngine, tournamentEngine, eventConstants } from 'competition-factory';
 import { renderScorecard } from '../components/scorecard/renderScorecard';
 import { compositions } from '../compositions/compositions';
 import type { Meta, StoryObj } from '@storybook/html-vite';

@@ -5,7 +5,7 @@
  */
 import { inlineInputLevel, inlineScoringRefusal } from '../inlineScoringOffer';
 import { InlineScoringManager } from '../inlineScoringManager';
-import { scoreGovernor } from 'tods-competition-factory';
+import { scoreGovernor } from 'competition-factory';
 import { describe, expect, it } from 'vitest';
 
 const STANDARD_FORMAT = 'SET3-S:6/TB7';

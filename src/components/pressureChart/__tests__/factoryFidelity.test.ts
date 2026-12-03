@@ -4,7 +4,7 @@ import { buildPressureSeries, byPathDifficulty } from '../buildPressureSeries';
 import { getProjectedPressure } from '../getProjectedPressure';
 
 // constants and types
-import { mocksEngine, tournamentEngine } from 'tods-competition-factory';
+import { mocksEngine, tournamentEngine } from 'competition-factory';
 import { PRESSURE_UNSUPPORTED } from '../types';
 
 /**

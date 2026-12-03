@@ -1,7 +1,7 @@
 # Score entry logic
 
 **The headless score-entry state engine lives in the factory** (2026-11-19):
-`tods-competition-factory/score-entry-state` owns the model and its transitions, the ending, the selectors, the
+`competition-factory/score-entry-state` owns the model and its transitions, the ending, the selectors, the
 submit/clear rules, the outcome mapping and the format rules they read (`dynamicSetsLogic`'s delegations, overtime,
 level closes, tiebreak entry). The modules here of the same names re-export it, so the card, regions, stories and tests
 import exactly what they did. What stays here is this dialog's own:
