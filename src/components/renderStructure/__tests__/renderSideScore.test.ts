@@ -229,6 +229,17 @@ describe('sideScoreCells', () => {
     expect(cells(scoreMatchUp(sets), 1).map((cell) => cell.label)).toEqual([undefined, undefined]);
   });
 
+  it('numbers a set without a setNumber by its position, for the label and the stripe', () => {
+    const { setNumber: _first, ...first } = makeSet();
+    const { setNumber: _second, ...second } = makeSet({ side1Score: 3, side2Score: 6, winningSide: 2 });
+    const side1 = cells(scoreMatchUp([first, second]), 1, { resultsInfo: true });
+    expect(side1.map((cell) => cell.label)).toEqual(['1', '2']);
+    const stripes = side1.map((cell) =>
+      cell.kind === 'set' ? setScoreView({ set: cell.set, sideNumber: 1, scoreStripes: true }).background : undefined
+    );
+    expect(stripes).toEqual([STRIPE, 'transparent']);
+  });
+
   it('renders tiebreak points from scoreStringSide bracket token when the set lacks side*TiebreakScore', () => {
     // Reproduces the SET3-S:6/TB7-F:TB10 case: factory persists the final-set match tiebreak
     // with side1Score:1/side2Score:0/tiebreakSet:true and parks the actual points (e.g. "[10-7]")
