@@ -119,7 +119,6 @@ function genData({
   const result = mocksEngine.generateTournamentRecord({
     policyDefinitions: SCHEDULING_NO_DAILY_LIMITS,
     participantsProfile: { scaleAllParticipants: true },
-    scheduleCompletedMatchUps: true,
     randomWinningSide: true,
     completeAllMatchUps,
     schedulingProfile,
