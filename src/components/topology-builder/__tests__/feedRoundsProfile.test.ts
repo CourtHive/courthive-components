@@ -2,7 +2,7 @@ import { mocksEngine, tournamentEngine, drawDefinitionConstants } from 'tods-com
 import { eliminationRounds, feedRoundsProfileOf, getFeedRoundCapacities, getTotalRounds } from '../domain/feedRounds';
 import { describe, expect, it } from 'vitest';
 
-const { FEED_IN } = drawDefinitionConstants;
+const { CONTAINER, FEED_IN } = drawDefinitionConstants;
 
 /** The rounds the factory's FEED_IN draw enters positions in, and how many in each: { 3: 8, 4: 8 }. */
 function generatedFeedEntries(drawSize: number, feedRoundsProfile?: number[]) {
@@ -22,6 +22,7 @@ function generatedFeedEntries(drawSize: number, feedRoundsProfile?: number[]) {
   if (result.error)
     throw new Error(`${drawSize} ${JSON.stringify(feedRoundsProfile)}: ${JSON.stringify(result.error)}`);
   const structure = result.drawDefinition.structures[0];
+  if (structure.structureType === CONTAINER) throw new Error(`${drawSize}: a FEED_IN draw holds no container`);
   const entered = new Map<number, number>();
   let roundsCount = 0;
   for (const { roundNumber, drawPositions } of structure.matchUps) {
