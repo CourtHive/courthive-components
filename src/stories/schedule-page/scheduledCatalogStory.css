@@ -5,8 +5,7 @@
   color: var(--sp-text);
 }
 
-.scheduled-catalog-story header,
-.scheduled-catalog-story .scs-court {
+.scheduled-catalog-story header {
   display: flex;
   align-items: center;
   justify-content: space-between;
@@ -45,17 +44,12 @@
   margin-bottom: auto;
 }
 
-.scs-queue [draggable='true'] {
+.scs-groups [draggable='true'] {
   cursor: grab;
 }
 
-.scs-queue .spl-card-extra {
+.scs-groups .spl-card-extra {
   justify-content: flex-end;
-}
-
-.scs-queue [aria-pressed='true'] {
-  background: var(--sp-accent);
-  color: var(--chc-card-on-accent);
 }
 
 .scs-queue [data-insert='before'] {
@@ -66,16 +60,73 @@
   box-shadow: 0 3px var(--sp-accent);
 }
 
-.scs-court {
-  min-height: 2.5rem;
-  padding: 0.5rem 0.75rem;
+.scs-court,
+.scs-return {
+  padding: 0.625rem 0.75rem;
   border: 1px dashed var(--sp-border);
   border-radius: 8px;
   font-size: 0.875rem;
 }
 
-.scs-court.over,
-.scs-court[data-matchup-id] {
+.scs-court {
+  display: grid;
+  gap: 0.5rem;
+}
+
+.scs-return,
+.scs-court > span {
+  color: var(--sp-muted);
+}
+
+.scs-court:has(> .spl-matchup-card) {
+  border-style: solid;
+}
+
+.scs-court:has(> .spl-matchup-card) > span {
+  display: none;
+}
+
+.scs-groups [data-insert='inside'],
+.scs-groups [data-insert='end'] {
   border-color: var(--sp-accent);
   background: var(--sp-selected-bg);
+}
+
+.scs-menu {
+  position: fixed;
+  position-area: bottom span-left;
+  position-try-fallbacks: flip-block;
+  justify-self: end;
+  inset: auto;
+  margin: 0.25rem 0;
+  padding: 0.25rem;
+  border: 1px solid var(--sp-border);
+  border-radius: 8px;
+  background: var(--sp-panel-bg);
+  color: var(--sp-text);
+  font: inherit;
+  box-shadow: 0 4px 16px rgb(0 0 0 / 15%);
+}
+
+.scs-menu:popover-open {
+  display: grid;
+}
+
+.scs-menu button {
+  background: transparent;
+  color: inherit;
+  border: 0;
+  border-radius: 4px;
+  padding: 0.5rem 0.75rem;
+  text-align: start;
+  cursor: pointer;
+}
+
+.scs-menu button:enabled:is(:hover, :focus-visible) {
+  background: var(--sp-selected-bg);
+}
+
+.scs-menu button:disabled {
+  color: var(--sp-muted);
+  cursor: default;
 }
