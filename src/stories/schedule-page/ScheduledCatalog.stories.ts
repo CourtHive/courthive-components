@@ -18,6 +18,7 @@ const QUEUE = '.scs-queue';
 const CARD = '.spl-matchup-card';
 const COURT = '.scs-court';
 const SEND = '.scs-send';
+const RESET = 'header button';
 const RETURN = '.scs-return';
 const ITEMS = MATCHUP_CATALOG.filter((item) => !item.isScheduled)
   .slice(0, 6)
@@ -82,12 +83,18 @@ function sendMenu(item: CatalogMatchUpItem, courts: HTMLElement[], queue: HTMLEl
   return control;
 }
 
-function buildTimeGroup(time: string, items: CatalogMatchUpItem[], select: (card: HTMLElement) => void) {
+function buildTimeGroup(
+  time: string,
+  items: CatalogMatchUpItem[],
+  courtCount: number,
+  select: (card: HTMLElement) => void
+) {
   const group = document.createElement('section');
   group.innerHTML = '<h3></h3><div class="scs-queue"></div><div class="scs-return">Drop at end of queue</div>';
   group.querySelector('h3')!.textContent = time;
   const queue = group.querySelector<HTMLElement>(QUEUE)!;
-  const courts = ['Court 1', 'Court 2'].map((name) => {
+  const courts = Array.from({ length: courtCount }, (_, index) => {
+    const name = `Court ${index + 1}`;
     const court = document.createElement('div');
     court.className = 'scs-court';
     court.dataset.court = name;
@@ -166,27 +173,31 @@ function buildTimeGroup(time: string, items: CatalogMatchUpItem[], select: (card
   return group;
 }
 
-export const ReorderWithinTime: StoryObj = {
-  render: () => {
-    const root = document.createElement('div');
-    root.className = 'scheduled-catalog-story';
-    root.innerHTML = `<header><h2>Scheduled matchUps</h2><button type="button" class="sp-btn">Reset</button></header>
+function renderCatalog(courtCount: number) {
+  const root = document.createElement('div');
+  root.className = 'scheduled-catalog-story';
+  root.innerHTML = `<header><h2>Scheduled matchUps</h2><button type="button" class="sp-btn">Reset</button></header>
       <p>Drag cards within their time group to reorder them. Choose Send or drop a card on a court to assign it. Drag it back into the queue to release the court.</p>
       <div class="scs-groups"></div>`;
-    const groups = root.querySelector<HTMLElement>('.scs-groups')!;
-    function select(card: HTMLElement) {
-      groups.querySelector('.selected')?.classList.remove('selected');
-      card.classList.add('selected');
-    }
-    function reset() {
-      groups.replaceChildren(
-        ...Array.from(groupMatchUpCatalog(ITEMS, 'time'), ([time, items]) => buildTimeGroup(time, items, select))
-      );
-    }
-    root.querySelector('header button')!.addEventListener('click', reset);
-    reset();
-    return root;
-  },
+  const groups = root.querySelector<HTMLElement>('.scs-groups')!;
+  function select(card: HTMLElement) {
+    groups.querySelector('.selected')?.classList.remove('selected');
+    card.classList.add('selected');
+  }
+  function reset() {
+    groups.replaceChildren(
+      ...Array.from(groupMatchUpCatalog(ITEMS, 'time'), ([time, items]) =>
+        buildTimeGroup(time, items, courtCount, select)
+      )
+    );
+  }
+  root.querySelector(RESET)!.addEventListener('click', reset);
+  reset();
+  return root;
+}
+
+export const ReorderWithinTime: StoryObj = {
+  render: () => renderCatalog(2),
   play: async ({ canvasElement }) => {
     // Leave the interactive canvas at its starting position. Exercise native gestures in Chromium.
     if (!(await user.isTrusted())) return;
@@ -201,6 +212,8 @@ export const ReorderWithinTime: StoryObj = {
     await user.dragAndDrop(send, court1);
     await expect(court1.querySelector(CARD)).toBeNull();
     await user.click(send);
+    const shortMenu = first.querySelector<HTMLElement>('.scs-menu')!;
+    await expect(shortMenu.scrollHeight).toBe(shortMenu.clientHeight);
     await expect(choices(first).map((choice) => choice.textContent)).toEqual(['Court 1', 'Court 2']);
     await expect(first).not.toHaveClass('selected');
     await user.keyboard('{Escape}');
@@ -242,7 +255,33 @@ export const ReorderWithinTime: StoryObj = {
     await user.click(send);
     await user.click(choices(first).at(-1)!);
     await expect(early.lastElementChild).toBe(first);
-    await user.click(canvasElement.querySelector('header button')!);
+    await user.click(canvasElement.querySelector(RESET)!);
     await expect(canvasElement.querySelector(QUEUE)!.children).toHaveLength(3);
+  }
+};
+
+export const TwentyCourts: StoryObj = {
+  render: () => renderCatalog(20),
+  play: async ({ canvasElement }) => {
+    if (!(await user.isTrusted())) return;
+    const card = canvasElement.querySelector<HTMLElement>(CARD)!;
+    const group = card.closest('section')!;
+    await user.click(card.querySelector(SEND)!);
+    const menu = card.querySelector<HTMLElement>('.scs-menu')!;
+    const choices = menu.querySelectorAll<HTMLButtonElement>('[role="menuitem"]');
+    await expect(choices).toHaveLength(20);
+    await expect(menu.scrollHeight).toBeGreaterThan(menu.clientHeight);
+    await expect(menu.scrollTop).toBe(0);
+    await user.keyboard('{End}');
+    const last = choices[19];
+    await expect(last).toHaveFocus();
+    await expect(menu.scrollTop).toBeGreaterThan(0);
+    await expect(last.getBoundingClientRect().bottom).toBeLessThanOrEqual(menu.getBoundingClientRect().bottom);
+    await user.keyboard('{Home}');
+    await expect(choices[0]).toHaveFocus();
+    await expect(menu.scrollTop).toBe(0);
+    await user.keyboard('{End}{Enter}');
+    await expect(group.querySelector('[data-court="Court 20"]')!.querySelector(CARD)).toBe(card);
+    await user.click(canvasElement.querySelector(RESET)!);
   }
 };

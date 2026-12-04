@@ -94,6 +94,10 @@
 
 .scs-menu {
   position: fixed;
+  box-sizing: border-box;
+  max-block-size: min(14rem, 40dvh);
+  overflow-y: auto;
+  overscroll-behavior-y: contain;
   position-area: bottom span-left;
   position-try-fallbacks: flip-block;
   justify-self: end;
