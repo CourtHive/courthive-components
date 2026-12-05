@@ -3,7 +3,7 @@
  * Handles flight naming, split methods, and scale attributes.
  */
 
-import { factoryConstants, fixtures } from 'tods-competition-factory';
+import { factoryConstants, fixtures } from 'competition-factory';
 
 const { WTN, UTR, TRN, NTRP, DUPR } = factoryConstants.ratingConstants;
 const { RATING } = factoryConstants.scaleConstants;

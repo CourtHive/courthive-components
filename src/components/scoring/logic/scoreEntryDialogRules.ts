@@ -7,7 +7,7 @@
  * the DOM. The dialog still owns the modal, focus and the keyboard; these answer the questions those
  * act on.
  */
-import { retainScoreForFormat } from 'tods-competition-factory/score-entry-state';
+import { retainScoreForFormat } from 'competition-factory/score-entry-state';
 import { isDoubleExitStatus } from './irregularEnding';
 import { isComplete } from './scoreEntrySelectors';
 

@@ -4,7 +4,7 @@
  */
 import { consideredDateOrToday } from '../../../helpers/consideredDate';
 import { getAgeCategoryModal } from '../ageCategory/ageCategory';
-import { eventGovernor } from 'tods-competition-factory';
+import { eventGovernor } from 'competition-factory';
 import { renderForm } from '../../forms/renderForm';
 import { cModal } from '../../modal/cmodal';
 

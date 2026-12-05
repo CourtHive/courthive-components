@@ -128,7 +128,9 @@ export function sideScoreCells({
   const point = pointScoreView(sets, sideNumber, gameScore);
   const pointCell: SideScoreCell[] = point ? [{ kind: 'point', point, ...(labelled && { label: 'PTS' }) }] : [];
   const setCells: SideScoreCell[] = sets.map((rawSet, index) => {
-    const set = enrichTiebreakSet(rawSet, index, matchUp?.score);
+    // a set without a setNumber (optional in the factory's Set) takes its position, for the stripe and the label
+    const numbered = rawSet.setNumber === undefined ? { ...rawSet, setNumber: index + 1 } : rawSet;
+    const set = enrichTiebreakSet(numbered, index, matchUp?.score);
     return { kind: 'set', set, ...(labelled && { label: String(set.setNumber) }) };
   });
   return point?.position === 'leading' ? [...pointCell, ...setCells] : [...setCells, ...pointCell];

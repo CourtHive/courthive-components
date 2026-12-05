@@ -1,16 +1,18 @@
 import { getPlacholderStyle, participantNameStyle, participantStyle } from '../../styles/participantStyle';
-import { drawDefinitionConstants, genderConstants, entryStatusConstants } from 'tods-competition-factory';
+import { drawDefinitionConstants, entryStatusConstants } from 'competition-factory';
 import { renderParticipantDetail } from './renderParticipantDetail';
 import { renderParticipantInput } from './renderParticipantInput';
 import { seedStyle } from '../../styles/seedStyle';
 import { renderSeeding } from './renderSeeding';
-import { renderFrill } from './renderFrill';
 import { isFunction } from '../modal/cmodal';
+import { renderFrill } from './renderFrill';
 import { renderSlot } from './renderSlot';
+import { sexColor } from './sexColor';
+
+// constants and types
 import type { Composition, EventHandlers, IndividualParticipant, MatchUp, Side } from '../../types';
 
 const { FEED_IN } = drawDefinitionConstants;
-const { MALE, FEMALE } = genderConstants;
 const { LUCKY_LOSER } = entryStatusConstants;
 
 const QUALIFIER = 'Qualifier';
@@ -43,9 +45,7 @@ function buildParticipantNameDisplay(name, participantName, isWinningSide, confi
     span.style.color =
       typeof configuration.winnerColor === 'string' ? configuration.winnerColor : 'var(--chc-status-success)';
   } else if (configuration?.genderColor) {
-    const gender = individualParticipant?.person?.sex;
-    const color =
-      (gender === MALE && 'var(--chc-gender-male)') || (gender === FEMALE && 'var(--chc-gender-female)') || '';
+    const color = sexColor(individualParticipant?.person?.sex);
     span.style.color = typeof configuration.genderColor === 'string' ? configuration.genderColor : color;
   }
   span.textContent = participantName;

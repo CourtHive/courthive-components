@@ -12,7 +12,7 @@
  * once and the format-code validity carries over.
  */
 
-import { tools } from 'tods-competition-factory';
+import { tools } from 'competition-factory';
 import type { ScoringEditorState, MatchUpFormatEntry, AllowedFormatEntry } from '../types';
 import type { ScoringEditorStore } from '../scoringEditorStore';
 import {

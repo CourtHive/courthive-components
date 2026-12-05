@@ -1,8 +1,8 @@
 /**
  * The picker's state machine, without a DOM: codes in, codes out, and every transition rule once.
  */
-import { tools } from 'tods-competition-factory';
 import { describe, expect, it } from 'vitest';
+import { tools } from 'competition-factory';
 
 import { fromCode, selectedCode, toCode } from '../machine/codec';
 import { deriveView } from '../machine/view';

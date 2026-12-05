@@ -1,8 +1,8 @@
 /**
  * Standard Topology Templates — Pre-built topology configurations.
  */
-import { drawDefinitionConstants } from 'tods-competition-factory';
 import type { TopologyNode, TopologyTemplate } from '../types';
+import { drawDefinitionConstants } from 'competition-factory';
 
 type Stage = TopologyNode['stage'];
 

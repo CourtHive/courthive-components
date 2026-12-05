@@ -4,10 +4,10 @@ import { connectorVariant, renderConnectorCell } from './connectors';
 import { groupNameStyle } from '../../styles/groupNameStyle';
 import { renderRoundHeader } from './renderRoundHeader';
 import { roundStyle } from '../../styles/roundStyle';
-import { tools } from 'tods-competition-factory';
 import { renderMatchUp } from './renderMatchUp';
 import { isFunction } from '../modal/cmodal';
 import type { Composition, EventHandlers, MatchUp } from '../../types';
+import { tools } from 'competition-factory';
 
 export function renderRound({
   initialRoundNumber = 1,

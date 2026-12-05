@@ -14,7 +14,7 @@
  * Design: Stateful controller, but all domain logic stays in engine.
  */
 
-import { tools, availability, type AvailabilityEngine } from 'tods-competition-factory';
+import { tools, availability, type AvailabilityEngine } from 'competition-factory';
 
 const { BLOCK_TYPES } = availability;
 type BlockType = availability.BlockType;

@@ -1,6 +1,6 @@
 /**
  * The card's rules about endings, clearing and submitting — owned by the factory
- * (`tods-competition-factory/score-entry-state`) and re-exported here, with the three answers that speak to the
+ * (`competition-factory/score-entry-state`) and re-exported here, with the three answers that speak to the
  * operator worded for this dialog.
  *
  * The factory answers whether an ending is offered, whether a score is finished, what Submit sends and when it is
@@ -24,7 +24,7 @@ import {
   statusOutOfScope,
   scoreEntryIssue,
   endingRefusal
-} from 'tods-competition-factory/score-entry-state';
+} from 'competition-factory/score-entry-state';
 
 import type {
   ClearGate,
@@ -33,7 +33,7 @@ import type {
   ScoreEntryResolution,
   ScoreEntryView as FactoryView,
   ScoreEntryRulesContext as FactoryRulesContext
-} from 'tods-competition-factory/score-entry-state';
+} from 'competition-factory/score-entry-state';
 
 export {
   contradictsFinishedScore,
@@ -41,8 +41,8 @@ export {
   clearScoreForEnding,
   clearGate,
   clearHeadline
-} from 'tods-competition-factory/score-entry-state';
-export type { ScoreEntryOutcome, ClearGateInput, ClearGate } from 'tods-competition-factory/score-entry-state';
+} from 'competition-factory/score-entry-state';
+export type { ScoreEntryOutcome, ClearGateInput, ClearGate } from 'competition-factory/score-entry-state';
 
 /**
  * What the card's rules read: the model, and what the active region holds that the model cannot. The reported status

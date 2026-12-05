@@ -8,7 +8,7 @@
 import { footerState, scoreEntryError, submission, clearGate, holdsEntry } from '../logic/scoreEntryRules';
 import { scoringStatusScopeLabels, statusScopeError } from '../logic/statusScope';
 import { chooseEnding, createScoreEntryModel } from '../logic/scoreEntryModel';
-import { matchUpStatusConstants } from 'tods-competition-factory';
+import { matchUpStatusConstants } from 'competition-factory';
 import { describe, expect, it } from 'vitest';
 
 const { WALKOVER } = matchUpStatusConstants;

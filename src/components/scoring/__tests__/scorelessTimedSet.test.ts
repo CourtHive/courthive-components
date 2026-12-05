@@ -1,7 +1,14 @@
 import { footerState, scoreEntryError, submission, holdsEntry, clearGate } from '../logic/scoreEntryRules';
-import { isComplete, isSettled, matchUpStatus, error, enteredSets } from '../logic/scoreEntrySelectors';
+import {
+  isComplete,
+  isSettled,
+  matchUpStatus,
+  error,
+  enteredSets,
+  tiebreakOutstanding
+} from '../logic/scoreEntrySelectors';
 import { createScoreEntryModel, chooseEnding, setCell } from '../logic/scoreEntryModel';
-import { matchUpStatusConstants, tools } from 'tods-competition-factory';
+import { matchUpStatusConstants, tools } from 'competition-factory';
 import { toEngineOutcome } from '../logic/engineOutcome';
 import { describe, expect, it } from 'vitest';
 
@@ -19,7 +26,7 @@ const modelFor = (matchUpFormat = TIMED, side1Score = 0, side2Score = 0) =>
   createScoreEntryModel({ matchUpFormat, sets: [{ ...zero, side1Score, side2Score }] });
 
 describe('single timed set with no points', () => {
-  it.each([TIMED, DECIDING, 'SET1-S:T15', 'SET1X-S:T15P'])(
+  it.each([TIMED, 'SET1-S:T15', 'SET1X-S:T15P'])(
     'refuses a completed 0–0 consistently with the factory: %s',
     (format) => {
       const model = modelFor(format);
@@ -32,6 +39,19 @@ describe('single timed set with no points', () => {
       expect(matchUpStatus(model)).toBeUndefined();
     }
   );
+
+  it('keeps a 0–0 deciding timed set open for its tiebreak', () => {
+    const model = modelFor(DECIDING);
+    expect(tools.scoring.validateSetScore(zero, DECIDING, false, false)).toMatchObject({
+      isValid: false,
+      error: 'Tied timed set requires tiebreak'
+    });
+    expect(tiebreakOutstanding(model, 0)).toBe(true);
+    expect(error(model)).toBeUndefined();
+    expect(isSettled(model, 0)).toBe(false);
+    expect(isComplete(model)).toBe(false);
+    expect(matchUpStatus(model)).toBeUndefined();
+  });
 
   it.each([
     [1, 0],

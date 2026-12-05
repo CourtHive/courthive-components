@@ -15,8 +15,8 @@ import {
 import { journeyEdgeIds, journeySummary, stepsByNode } from '../domain/journey';
 import { defaultQualifiers, eliminationQualifyingShape } from '../domain/qualifierCounts';
 import { buildTopologyBuilderLayout } from '../ui/topologyBuilderLayout';
-import { drawDefinitionConstants } from 'tods-competition-factory';
 import { validateTopology } from '../domain/topologyValidator';
+import { drawDefinitionConstants } from 'competition-factory';
 import { buildTopologyCanvas } from '../ui/topologyCanvas';
 import { getNodeTotalRounds } from '../domain/feedRounds';
 import { lateEntry } from '../domain/lateEntry';

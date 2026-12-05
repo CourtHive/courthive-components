@@ -15,7 +15,7 @@
 
 import 'tippy.js/dist/tippy.css';
 
-import { tournamentEngine, availability } from 'tods-competition-factory';
+import { tournamentEngine, availability } from 'competition-factory';
 import { within, waitFor, expect } from 'storybook/test';
 
 import { SchedulingProfileControl, createSchedulingProfile } from '../../components/scheduling-profile';

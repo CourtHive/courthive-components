@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest';
-import { drawDefinitionConstants } from 'tods-competition-factory';
+import { drawDefinitionConstants } from 'competition-factory';
 import { generateDrawFromTopology } from '../domain/generateDrawFromTopology';
 import { topologyToDrawOptions } from '../domain/topologyToDrawOptions';
 import type { TopologyState, TopologyNode } from '../types';

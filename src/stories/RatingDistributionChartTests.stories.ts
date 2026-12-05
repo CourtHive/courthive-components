@@ -12,7 +12,7 @@
  */
 
 import { buildRatingDistributionChart } from '../components/ratingDistributionChart';
-import type { RatingDistributionStats } from 'tods-competition-factory';
+import type { RatingDistributionStats } from 'competition-factory';
 import type { Meta, StoryObj } from '@storybook/html-vite';
 import { expect } from 'storybook/test';
 

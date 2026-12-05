@@ -2,7 +2,7 @@
  * Flight Profile editor modal - Refactored to follow TMX form pattern.
  * Allows users to configure flight profiles for automatic participant segmentation.
  */
-import { factoryConstants } from 'tods-competition-factory';
+import { factoryConstants } from 'competition-factory';
 import { renderForm } from '../forms/renderForm';
 import { cModal } from '../modal/cmodal';
 import { escapeHtml } from '../../helpers/escapeHtml';

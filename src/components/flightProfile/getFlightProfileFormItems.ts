@@ -2,9 +2,9 @@
  * Flight profile form items configuration.
  * Generates form field definitions for flight profile creation with validation and options.
  */
-import { factoryConstants } from 'tods-competition-factory';
 import { numericRange } from '../validators/numericRange';
 import { DEFAULT_COLORS, RATING_SYSTEMS, SPLIT_METHODS, type FlightProfileState } from './flightProfileLogic';
+import { factoryConstants } from 'competition-factory';
 
 const { RATING, RANKING } = factoryConstants.scaleConstants;
 

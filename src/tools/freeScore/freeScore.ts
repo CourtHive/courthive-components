@@ -13,16 +13,16 @@
  */
 
 import { overtimeDeciderSetNumber, overtimeProgress } from '../overtimeEntry/overtimeEntry';
-import { matchUpStatusConstants } from 'tods-competition-factory/constants';
+import { matchUpStatusConstants } from 'competition-factory/constants';
 import {
   parseMatchUpFormat,
   stringifyMatchUpFormat,
   finalSetGoverns,
   aggregateDeciderSetNumber,
   checkSetIsComplete
-} from 'tods-competition-factory/score-entry-state';
+} from 'competition-factory/score-entry-state';
 
-// ParsedFormat is declared but not exported from tods-competition-factory
+// ParsedFormat is declared but not exported from competition-factory
 // Define locally to avoid import error
 type ParsedFormat = any;
 

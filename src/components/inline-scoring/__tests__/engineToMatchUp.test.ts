@@ -1,5 +1,5 @@
+import { scoreGovernor } from 'competition-factory';
 import { describe, it, expect } from 'vitest';
-import { scoreGovernor } from 'tods-competition-factory';
 import { engineToMatchUp } from '../engineToMatchUp';
 import type { MatchUp } from '../../../types';
 

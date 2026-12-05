@@ -1,4 +1,4 @@
-import { factoryConstants } from 'tods-competition-factory';
+import { factoryConstants } from 'competition-factory';
 
 // constants and types
 import type { Configuration, MatchUp, ScheduleInfoOptions } from '../../types';

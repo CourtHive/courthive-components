@@ -7,7 +7,7 @@
  */
 import { TopologyBuilderControl } from '../../components/topology-builder/controller/topologyBuilderControl';
 import { topologyToDrawOptions } from '../../components/topology-builder/domain/topologyToDrawOptions';
-import { mocksEngine, tournamentEngine } from 'tods-competition-factory';
+import { mocksEngine, tournamentEngine } from 'competition-factory';
 
 import type { AcceptanceEntry, EntryChange, TopologyState } from '../../components/topology-builder/types';
 

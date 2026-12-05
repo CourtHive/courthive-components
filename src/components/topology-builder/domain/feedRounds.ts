@@ -5,7 +5,7 @@
  * Also provides lucky-draw-aware helpers for round count and loser computation.
  */
 import { losersLeavingRound, validateRoundProfile } from '../../roundProfile/roundProfileLogic';
-import { drawDefinitionConstants } from 'tods-competition-factory';
+import { drawDefinitionConstants } from 'competition-factory';
 
 const { LUCKY_DRAW, ROUND_ROBIN, AD_HOC } = drawDefinitionConstants;
 

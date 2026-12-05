@@ -5,7 +5,7 @@
  *
  * @module mockParticipants
  */
-import { genderConstants, factoryConstants, fixtures, mocksEngine } from 'tods-competition-factory';
+import { genderConstants, factoryConstants, fixtures, mocksEngine } from 'competition-factory';
 import { renderForm } from '../forms/renderForm';
 import { cModal } from './cmodal';
 

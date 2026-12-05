@@ -1,7 +1,7 @@
 import { scaleLinear, scaleBand, max as d3Max } from 'd3';
 
 // constants and types
-import type { DistributionBin, RatingDistributionStats } from 'tods-competition-factory';
+import type { DistributionBin, RatingDistributionStats } from 'competition-factory';
 import type { ScaleBand } from 'd3';
 
 /**

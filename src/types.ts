@@ -19,9 +19,9 @@ import type { TeamColors } from './components/scorecard/teamPalette';
  * The `EventTypeUnion`/`ParticipantTypeUnion` mirrors below are DIFFERENT and they stay: those are
  * hand-narrowed subsets chosen for this package's rendering paths, not copies of a factory type.
  */
-import type { OnlineResource, SideExitProvenance } from 'tods-competition-factory';
+import type { OnlineResource, SideExitProvenance } from 'competition-factory';
 
-export type { OnlineResource, SideExitProvenance, SideExitProvenanceEntry } from 'tods-competition-factory';
+export type { OnlineResource, SideExitProvenance, SideExitProvenanceEntry } from 'competition-factory';
 
 /**
  * The `resourceSubType`s the structure renders an icon for, on a matchUp's `onlineResources` entry
@@ -90,7 +90,7 @@ export interface Side {
   participant?: Participant;
   /** Privacy-filtered TEAM identity on a tie-match side. */
   teamParticipant?: Participant;
-  participantFed?: string;
+  participantFed?: boolean;
   sourceMatchUp?: MatchUp;
   qualifier?: boolean;
   bye?: boolean;
@@ -157,7 +157,8 @@ export interface Person {
   addresses?: Address[];
   rankings?: Ranking[];
   ratings?: Rating[];
-  sex?: 'MALE' | 'FEMALE' | 'MIXED';
+  // the factory's sex values: full names or their one-letter forms
+  sex?: 'MALE' | 'FEMALE' | 'OTHER' | 'M' | 'F' | 'O';
   [key: string]: any;
 }
 
@@ -194,7 +195,7 @@ export interface Score {
 }
 
 export interface SetScore {
-  setNumber: number;
+  setNumber?: number;
   side1Score?: number;
   side2Score?: number;
   side1TiebreakScore?: number;

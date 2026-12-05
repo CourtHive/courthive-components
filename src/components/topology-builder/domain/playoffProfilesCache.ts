@@ -6,7 +6,7 @@
  * Results are cached by drawType:drawSize:groupSize so the temporary
  * tournament is only generated once per unique configuration.
  */
-import { mocksEngine, drawsGovernor, drawDefinitionConstants } from 'tods-competition-factory';
+import { mocksEngine, drawsGovernor, drawDefinitionConstants } from 'competition-factory';
 
 const { ROUND_ROBIN } = drawDefinitionConstants;
 

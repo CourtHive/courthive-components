@@ -6,7 +6,7 @@
  * status, there is nothing to show and no control is drawn (CA, 2026-09-20).
  *
  * Which group a status reads, which codes a group offers and which reason a stored matchUp recorded are owned by the
- * factory (`tods-competition-factory/score-entry-state`), with the score state that hydrates from them. What stays
+ * factory (`competition-factory/score-entry-state`), with the score state that hydrates from them. What stays
  * here is how a code is DISPLAYED.
  */
 import { asStatus, withStatus } from './statusBoundary';
@@ -14,13 +14,13 @@ import {
   recordedStatusCode as factoryRecordedStatusCode,
   groupKeyForStatus as factoryGroupKeyForStatus,
   codesForStatus as factoryCodesForStatus
-} from 'tods-competition-factory/score-entry-state';
+} from 'competition-factory/score-entry-state';
 
-import type { StatusCodeEntry, StatusCodeGroups } from 'tods-competition-factory/score-entry-state';
+import type { StatusCodeEntry, StatusCodeGroups } from 'competition-factory/score-entry-state';
 import type { RecordedMatchUpReason } from './scoreEntryModel';
 
-export { normalizeStatusCode } from 'tods-competition-factory/score-entry-state';
-export type { StatusCodeEntry, StatusCodeGroups } from 'tods-competition-factory/score-entry-state';
+export { normalizeStatusCode } from 'competition-factory/score-entry-state';
+export type { StatusCodeEntry, StatusCodeGroups } from 'competition-factory/score-entry-state';
 
 /** The group a status reads its codes from: a double exit's codes are filed under its base ending. */
 export function groupKeyForStatus(matchUpStatus: string | undefined): string | undefined {

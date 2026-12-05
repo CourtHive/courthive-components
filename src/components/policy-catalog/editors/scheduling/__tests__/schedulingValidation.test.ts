@@ -1,7 +1,7 @@
 import { describe, it, expect } from 'vitest';
 import { validateSchedulingPolicy } from '../domain/schedulingValidation';
 import type { SchedulingPolicyData } from '../types';
-import { fixtures } from 'tods-competition-factory';
+import { fixtures } from 'competition-factory';
 
 const { FORMAT_STANDARD } = fixtures.matchUpFormats;
 

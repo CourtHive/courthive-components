@@ -1,5 +1,5 @@
 import { InlineScoringManager } from '../inlineScoringManager';
-import { scoreGovernor } from 'tods-competition-factory';
+import { scoreGovernor } from 'competition-factory';
 import { describe, it, expect, vi } from 'vitest';
 import type { MatchUp } from '../../../types';
 

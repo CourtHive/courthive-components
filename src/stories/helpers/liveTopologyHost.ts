@@ -16,7 +16,7 @@ import {
   offerStructureName
 } from '../../components/topology-builder/domain/playoffOffers';
 import { TopologyBuilderControl } from '../../components/topology-builder/controller/topologyBuilderControl';
-import { mocksEngine, tournamentEngine, drawDefinitionConstants } from 'tods-competition-factory';
+import { mocksEngine, tournamentEngine, drawDefinitionConstants } from 'competition-factory';
 
 import type { PlayoffOffer, TopologyEdge, TopologyNode, TopologyState } from '../../components/topology-builder/types';
 
