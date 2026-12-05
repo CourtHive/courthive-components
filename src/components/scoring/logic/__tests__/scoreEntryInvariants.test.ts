@@ -198,7 +198,6 @@ describe("the digit ceiling is the factory's, for every opponent score and every
             opponentScore: opponent,
             setTo: setFormat.setTo,
             tiebreakAt: setFormat.tiebreakAt,
-            NoAD: setFormat.NoAD,
             winBy: setFormat.winBy,
             timed: !!setFormat.timed
           });
