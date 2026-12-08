@@ -2,6 +2,7 @@ import { describe, it, expect } from 'vitest';
 import { drawDefinitionConstants } from 'competition-factory';
 import { generateDrawFromTopology } from '../domain/generateDrawFromTopology';
 import { topologyToDrawOptions } from '../domain/topologyToDrawOptions';
+import { validateTopology } from '../domain/topologyValidator';
 import type { TopologyState, TopologyNode } from '../types';
 
 const { SINGLE_ELIMINATION, FEED_IN, MAIN, QUALIFYING, PLAY_OFF, WINNER, LOSER } = drawDefinitionConstants;
@@ -184,7 +185,7 @@ describe('generateDrawFromTopology — factory integration', () => {
     expect(qualifyingStructures.length).toBeGreaterThanOrEqual(1);
   });
 
-  it('"Barry" scenario — 36-draw main + 2 qualifying structures', () => {
+  it('"Barry" scenario — 2 qualifying structures into main R1 are refused, by the builder and the factory', () => {
     const state = makeState({
       drawName: 'Barry Draw',
       nodes: [
@@ -235,20 +236,61 @@ describe('generateDrawFromTopology — factory integration', () => {
       ]
     });
 
+    // the builder blocks Generate on the second chain's card
+    const errors = validateTopology(state).filter(({ severity }) => severity === 'error');
+    expect(errors.map(({ nodeId }) => nodeId)).toContain('q2');
+    expect(errors.find(({ nodeId }) => nodeId === 'q2')?.message).toContain('Use one structure with more qualifiers');
+
+    // a host that generates anyway gets the factory's refusal, never two structures holding the same entries
+    const result = generateDrawFromTopology(state, 60);
+    expect(result.success).toBe(false);
+    expect(result.error).toContain('generateDrawDefinition error');
+  });
+
+  it('"Barry" as the builder proposes — one 32 qualifying with 8 qualifiers into a 36 main', () => {
+    const state = makeState({
+      drawName: 'Barry Draw',
+      nodes: [
+        {
+          id: 'main',
+          structureName: 'Main Draw',
+          stage: MAIN as Stage,
+          structureType: SINGLE_ELIMINATION,
+          drawSize: 36,
+          position: { x: 320, y: 40 }
+        },
+        {
+          id: 'q1',
+          structureName: 'Qualifying',
+          stage: QUALIFYING as Stage,
+          structureType: SINGLE_ELIMINATION,
+          drawSize: 32,
+          qualifyingPositions: 8,
+          position: { x: 40, y: 40 }
+        }
+      ],
+      edges: [
+        {
+          id: 'e1',
+          sourceNodeId: 'q1',
+          targetNodeId: 'main',
+          linkType: WINNER,
+          targetRoundNumber: 1,
+          qualifyingPositions: 8
+        }
+      ]
+    });
+
     const result = generateDrawFromTopology(state, 60);
     expect(result.success).toBe(true);
     expect(result.drawOptions.drawType).toBe(FEED_IN);
 
-    // Main structure should have 35 matchUps (n-1 for 36)
     const mainStructure = result.structures.find((s) => s.stage === MAIN);
-    expect(mainStructure).toBeDefined();
     expect(mainStructure.matchUpCount).toBe(35);
 
-    // Should have qualifying structures
     const qualifyingStructures = result.structures.filter((s) => s.stage === QUALIFYING);
-    expect(qualifyingStructures.length).toBeGreaterThanOrEqual(1);
-
-    // Should have WINNER links
+    expect(qualifyingStructures.length).toBe(1);
+    expect(qualifyingStructures[0].positionCount).toBe(32);
     expect(result.linkCount).toBeGreaterThanOrEqual(1);
   });
 

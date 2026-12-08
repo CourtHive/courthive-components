@@ -48,11 +48,12 @@ export function validateTopology(state: TopologyState): ValidationError[] {
 /**
  * A second qualifying chain into the same MAIN round: its entries' path is the first chain's, so the builder cannot
  * tell which structure each belongs to (CA, 2026-11-18). One card is a draw with sections; raise its qualifiers.
+ * An error, not a warning: the factory refuses a duplicate roundTarget (8.0.0), so Generate would only fail there.
  */
 function validateParallelQualifying(state: TopologyState, errors: ValidationError[]): void {
   for (const node of parallelQualifying(state)) {
     errors.push({
-      severity: 'warning',
+      severity: 'error',
       message: PARALLEL_QUALIFYING_WARNING(node.structureName),
       nodeId: node.id
     });
