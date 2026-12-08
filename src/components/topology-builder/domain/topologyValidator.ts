@@ -249,9 +249,9 @@ function validateQualifyingStructures(
 
 /**
  * A round takes no more qualifiers than the positions that enter it. The demand on a round is every qualifying
- * structure linked into it, together: parallel structures share the round's positions. One structure over a later
- * round's positions is a warning, as it was; parallel structures over a round's positions are an error, on the
- * structure they feed: the factory refuses the draw, so Generate would only fail there.
+ * structure linked into it, together: parallel structures share the round's positions. Over a round's positions is an
+ * error, on the structure fed, whether one structure or several send them: the factory refuses the draw, so Generate
+ * would only fail there.
  */
 function validateQualifyingFeedCapacity(state: TopologyState, errors: ValidationError[]): void {
   for (const demand of overCapacity(state)) {
@@ -266,7 +266,7 @@ function validateQualifyingFeedCapacity(state: TopologyState, errors: Validation
     }
     const [{ edgeId, node }] = feeders;
     errors.push({
-      severity: 'warning',
+      severity: 'error',
       message:
         roundNumber > 1
           ? `"${target.structureName}" round ${roundNumber} is not a feed round or has insufficient capacity for ${node.structureName} link`

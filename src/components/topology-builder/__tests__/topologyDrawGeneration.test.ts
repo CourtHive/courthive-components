@@ -330,10 +330,18 @@ describe('generateDrawFromTopology — factory integration', () => {
     ]);
   });
 
-  it('one structure over a later round keeps its warning: only parallel structures are summed into an error', () => {
-    const state = parallelState({ main: 40, qualifying: [32, 16], roundTarget: 3 });
-    expect(validateTopology(state).map(({ severity, message }) => [severity, message])).toEqual([
-      ['warning', '"Main Draw" round 3 is not a feed round or has insufficient capacity for Qualifying 1 link']
+  it('one structure sending a round more qualifiers than it has positions for is an error too', () => {
+    // a 40 feed-in enters 8 at round 3: 16 qualifiers do not fit, and the factory refuses the draw
+    const later = parallelState({ main: 40, qualifying: [32, 16], roundTarget: 3 });
+    expect(validateTopology(later).map(({ severity, message }) => [severity, message])).toEqual([
+      ['error', '"Main Draw" round 3 is not a feed round or has insufficient capacity for Qualifying 1 link']
+    ]);
+    expect(generateDrawFromTopology(later, 32, { qualifyingParticipantsCount: 32 }).success).toBe(false);
+
+    // round 1 of a 36 feed-in has 32 positions: 64 qualifiers from one structure do not fit
+    const first = parallelState({ main: 36, qualifying: [128, 64] });
+    expect(validateTopology(first).map(({ severity, message }) => [severity, message])).toEqual([
+      ['error', '"Main Draw" round 1 has insufficient capacity for Qualifying 1 link: 64 qualifiers for 32 positions']
     ]);
   });
 
