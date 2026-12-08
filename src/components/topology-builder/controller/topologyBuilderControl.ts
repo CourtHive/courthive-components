@@ -20,7 +20,7 @@ import { drawDefinitionConstants } from 'competition-factory';
 import { buildTopologyCanvas } from '../ui/topologyCanvas';
 import { getNodeTotalRounds } from '../domain/feedRounds';
 import { lateEntry } from '../domain/lateEntry';
-import { assignQualifyingSlots, qualifyingSlots, routesQualifying } from '../domain/qualifyingPaths';
+import { assignQualifyingBands, qualifyingBands, qualifyingSlots, routesQualifying } from '../domain/qualifyingPaths';
 import { TopologyStore } from '../engine/topologyStore';
 import { standardTemplates } from '../domain/templates';
 import { buildNodeEditor } from '../ui/nodeEditor';
@@ -339,21 +339,24 @@ export class TopologyBuilderControl {
 
   /**
    * The path each accepted QUALIFYING entry takes, as the qualifying list's bands assign them (CA, 2026-11-18): held
-   * entries first, then the list down to its line, cut into the cards' bands strongest first. For the host to write with
-   * `setEntryQualifyingPath` on Generate, beside the entry changes; an entry past the last band has no path.
+   * entries first, then the list down to its line, cut into the bands strongest first. For the host to write with
+   * `setEntryQualifyingPath` on Generate, beside the entry changes; an entry past the last band has no path. Parallel
+   * cards share a pool, so they are ONE assignment (`structureNames` lists them): each entry is named once, and which
+   * card it plays is decided when the draw is generated.
    */
   qualifyingPathAssignments(state: TopologyState = this.store.getState()): QualifyingPathAssignment[] {
     const pool = this.acceptancePool(QUALIFYING);
     const cut = state.acceptanceCuts?.[QUALIFYING] ?? currentCut(pool);
     const accepted = [...heldEntries(this.acceptanceEntries(QUALIFYING)), ...pool.slice(0, cut)];
-    return assignQualifyingSlots(
+    return assignQualifyingBands(
       accepted.map(({ participantId }) => participantId),
-      qualifyingSlots(state)
-    ).map(({ slot, participantIds }) => ({
-      structureName: slot.structureName,
+      qualifyingBands(state)
+    ).map(({ band, participantIds }) => ({
+      structureName: band.structureName,
+      structureNames: band.slots.map((slot) => slot.structureName),
       participantIds,
-      roundTarget: slot.path.roundTarget,
-      entryStageSequence: slot.path.entryStageSequence
+      roundTarget: band.roundTarget,
+      entryStageSequence: band.entryStageSequence
     }));
   }
 

@@ -10,9 +10,9 @@ export { TopologyStore } from './engine/topologyStore';
 
 // Domain
 export { topologyToDrawOptions } from './domain/topologyToDrawOptions';
-export type { DrawOptionsResult } from './domain/topologyToDrawOptions';
+export type { DrawOptionsResult, QualifyingDistribution } from './domain/topologyToDrawOptions';
 export { generateDrawFromTopology } from './domain/generateDrawFromTopology';
-export type { GenerationResult, StructureInfo } from './domain/generateDrawFromTopology';
+export type { GenerationOptions, GenerationResult, StructureInfo } from './domain/generateDrawFromTopology';
 export { validateTopology } from './domain/topologyValidator';
 export type { ValidationError } from './domain/topologyValidator';
 export { generatePreviewMatchUps } from './domain/previewGenerator';
@@ -35,15 +35,16 @@ export {
   qualifierCounts
 } from './domain/qualifierCounts';
 export {
-  assignQualifyingSlots,
+  assignQualifyingBands,
   depthLabel,
-  parallelQualifying,
   qualifyingChains,
   qualifyingPaths,
+  qualifyingBands,
+  qualifyingPools,
   qualifyingSlots,
   routesQualifying
 } from './domain/qualifyingPaths';
-export type { QualifyingChain, QualifyingPath, QualifyingSlot } from './domain/qualifyingPaths';
+export type { QualifyingBand, QualifyingChain, QualifyingPath, QualifyingSlot } from './domain/qualifyingPaths';
 export { lateEntry, lateEntryText } from './domain/lateEntry';
 export type { LateEntry, LateEntryRound } from './domain/lateEntry';
 export { eliminationRounds, feedRoundsProfileOf } from './domain/feedRounds';

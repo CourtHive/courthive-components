@@ -7,6 +7,11 @@
  *   - `roundTarget`: the MAIN round the chain's head feeds (a stronger field can earn R3);
  *   - `entryStageSequence`: the card's place in its chain, 1 the deepest — the factory's stage sequence.
  * A chain is one qualifying profile, deepest first, as the factory generates a pre-qualifying chain.
+ *
+ * Chains into the same MAIN round are parallel qualifying structures (two sites each playing their own qualifying draw).
+ * Their cards' paths coincide, and that is the design: cards with the same path draw from ONE pool of entries, and who
+ * plays in which structure is decided when the draw is generated (the host's `qualifyingGroupMethod`), not by the
+ * builder. So everything here that counts or routes entries does it per pool, never per card of a shared pool.
  */
 import { drawDefinitionConstants } from 'competition-factory';
 import { carriesQualifiers } from './edgeTraversal';
@@ -81,26 +86,15 @@ export function qualifyingPaths(state: TopologyState): Map<string, QualifyingPat
   return paths;
 }
 
-/** The warning a parallel chain's head carries, on its card and from the validator. */
-export const PARALLEL_QUALIFYING_WARNING = (structureName: string) =>
-  `${structureName} feeds the same round of the main draw as another qualifying structure. Use one structure with more qualifiers: each qualifier comes from its own section.`;
-
-/**
- * Chains into the same MAIN round: their cards' paths coincide (two chains' deepest cards are both sequence 1 to that
- * round), so routing cannot tell their entries apart. CA, 2026-11-18: one card is a draw with sections; parallel cards
- * wait for a real need. Each such chain's head, after the first.
- */
-export function parallelQualifying(state: TopologyState): TopologyNode[] {
-  const rounds = new Set<number>();
-  const parallel: TopologyNode[] = [];
-  for (const { roundTarget, nodes } of qualifyingChains(state)) {
-    if (rounds.has(roundTarget)) parallel.push(nodes.at(-1)!);
-    rounds.add(roundTarget);
-  }
-  return parallel;
+/** The pool a path's entries belong to: cards with the same key draw from one pool. */
+export function pathKey({
+  roundTarget,
+  entryStageSequence
+}: Pick<QualifyingPath, 'roundTarget' | 'entryStageSequence'>) {
+  return `${roundTarget}:${entryStageSequence}`;
 }
 
-/** One band of the QUALIFYING acceptance list: the card its entrants play, and how many it takes directly. */
+/** One qualifying card's share of the QUALIFYING acceptance list: how many entries it takes directly. */
 export interface QualifyingSlot {
   nodeId: string;
   structureName: string;
@@ -110,15 +104,15 @@ export interface QualifyingSlot {
 }
 
 /**
- * The QUALIFYING acceptance list's bands, strongest first (CA, 2026-11-18): the stronger field earns the later entry
- * point, so a chain into a later MAIN round comes first, and within a chain the card nearest MAIN before its
- * pre-qualifying. Each band is as long as its card's own entrants, so resizing a card moves the cut line after it.
+ * Each qualifying card's slot, strongest first: the stronger field earns the later entry point, so a later MAIN round
+ * comes first, and within a round the cards nearest MAIN before their pre-qualifying. Cards with the same path are
+ * adjacent: they share a pool (`qualifyingBands`).
  */
 export function qualifyingSlots(state: TopologyState): QualifyingSlot[] {
   const paths = qualifyingPaths(state);
-  const chains = qualifyingChains(state).toSorted((a, b) => b.roundTarget - a.roundTarget);
-  return chains.flatMap(({ nodes }) =>
-    nodes.toReversed().map((node) => {
+  return qualifyingChains(state)
+    .flatMap(({ nodes }) => nodes)
+    .map((node) => {
       const fed = feeders(node, state).reduce((sum, feeder) => sum + qualifiersOf(feeder), 0);
       return {
         nodeId: node.id,
@@ -127,28 +121,76 @@ export function qualifyingSlots(state: TopologyState): QualifyingSlot[] {
         entrants: Math.max(0, node.drawSize - fed)
       };
     })
-  );
+    .toSorted(
+      (a, b) => b.path.roundTarget - a.path.roundTarget || b.path.entryStageSequence - a.path.entryStageSequence
+    );
 }
 
 /**
- * The accepted QUALIFYING entries, in acceptance order, cut into the slots' bands: the path each participant's entry
- * takes. Entries past the last band have no slot (the draws have no room for them).
+ * One band of the QUALIFYING acceptance list: a pool of entries, and the card or cards that draw from it. Parallel
+ * cards (the same path) are one band as long as their entrants together; the band does not say which of its entries
+ * plays which card.
  */
-export function assignQualifyingSlots(
+export interface QualifyingBand {
+  roundTarget: number;
+  entryStageSequence: number;
+  /** The cards drawing from the pool; more than one when it is shared. */
+  slots: QualifyingSlot[];
+  /** The pool's size: the sum of its cards' own entrants. */
+  entrants: number;
+  /** The cards' names: `Qualifying 1 + Qualifying 2`. */
+  structureName: string;
+  /** The cards' depth labels: `Qualifying`, or `Pre-qualifying / Qualifying` when a chain's first stage shares. */
+  label: string;
+}
+
+/** The QUALIFYING acceptance list's bands, strongest first: one per pool, each as long as its cards' entrants. */
+export function qualifyingBands(state: TopologyState): QualifyingBand[] {
+  const bands = new Map<string, QualifyingSlot[]>();
+  for (const slot of qualifyingSlots(state)) {
+    const key = pathKey(slot.path);
+    bands.set(key, [...(bands.get(key) ?? []), slot]);
+  }
+  return [...bands.values()].map((slots) => ({
+    roundTarget: slots[0].path.roundTarget,
+    entryStageSequence: slots[0].path.entryStageSequence,
+    slots,
+    entrants: slots.reduce((sum, slot) => sum + slot.entrants, 0),
+    structureName: slots.map((slot) => slot.structureName).join(' + '),
+    label: [...new Set(slots.map((slot) => slot.path.label))].join(' / ')
+  }));
+}
+
+/** The pool each qualifying card draws from, by node id: its size, and the other cards that share it. */
+export function qualifyingPools(state: TopologyState): Map<string, { entrants: number; sharedWith: QualifyingSlot[] }> {
+  const pools = new Map<string, { entrants: number; sharedWith: QualifyingSlot[] }>();
+  for (const { slots, entrants } of qualifyingBands(state))
+    for (const slot of slots)
+      pools.set(slot.nodeId, { entrants, sharedWith: slots.filter((other) => other.nodeId !== slot.nodeId) });
+  return pools;
+}
+
+/**
+ * The accepted QUALIFYING entries, in acceptance order, cut into the bands: the path each participant's entry takes.
+ * Each entry is in one band; a shared band's entries are its pool, not yet any one card's. Entries past the last band
+ * have no path (the draws have no room for them).
+ */
+export function assignQualifyingBands(
   participantIds: string[],
-  slots: QualifyingSlot[]
-): { slot: QualifyingSlot; participantIds: string[] }[] {
+  bands: QualifyingBand[]
+): { band: QualifyingBand; participantIds: string[] }[] {
   let start = 0;
-  return slots.map((slot) => {
-    const band = participantIds.slice(start, start + slot.entrants);
-    start += slot.entrants;
-    return { slot, participantIds: band };
+  return bands.map((band) => {
+    const ids = participantIds.slice(start, start + band.entrants);
+    start += band.entrants;
+    return { band, participantIds: ids };
   });
 }
 
 /**
- * Whether the bands route their entries: more than one band, or one into a MAIN round after the first. A lone
- * qualifying structure into round 1 needs no path, and its entries are left as they are.
+ * Whether the bands route their entries: more than one band, or one into a MAIN round after the first. A lone pool
+ * into round 1 (one qualifying structure, or parallel ones sharing it) needs no path, and its entries are left as they
+ * are.
  */
 export function routesQualifying(assignments: { roundTarget: number }[]): boolean {
   return assignments.length > 1 || assignments.some(({ roundTarget }) => roundTarget > 1);
