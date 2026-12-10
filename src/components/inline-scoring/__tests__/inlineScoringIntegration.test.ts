@@ -4,7 +4,7 @@
 import { describe, it, expect, vi } from 'vitest';
 import { InlineScoringManager } from '../inlineScoringManager';
 import { engineToMatchUp } from '../engineToMatchUp';
-import { scoreGovernor } from 'tods-competition-factory';
+import { scoreGovernor } from 'competition-factory';
 import type { MatchUp } from '../../../types';
 
 const { ScoringEngine } = scoreGovernor;

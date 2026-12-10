@@ -1,0 +1,136 @@
+.scheduled-catalog-story {
+  max-width: 820px;
+  margin: 1rem auto;
+  font-family: var(--sp-font-family);
+  color: var(--sp-text);
+}
+
+.scheduled-catalog-story header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+}
+
+.scheduled-catalog-story h2,
+.scheduled-catalog-story h3 {
+  margin: 0;
+}
+
+.scheduled-catalog-story p {
+  margin: 0.5rem 0 1.25rem;
+  color: var(--sp-muted);
+}
+
+.scs-groups {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 280px), 1fr));
+  gap: 1rem;
+}
+
+.scs-groups section {
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+  padding: 1rem;
+  border: 1px solid var(--sp-border);
+  border-radius: 12px;
+  background: var(--sp-panel-bg);
+}
+
+.scs-queue {
+  display: grid;
+  gap: 8px;
+  margin-bottom: auto;
+}
+
+.scs-groups [draggable='true'] {
+  cursor: grab;
+}
+
+.scs-groups .spl-card-extra {
+  justify-content: flex-end;
+}
+
+.scs-queue [data-insert='before'] {
+  box-shadow: 0 -3px var(--sp-accent);
+}
+
+.scs-queue [data-insert='after'] {
+  box-shadow: 0 3px var(--sp-accent);
+}
+
+.scs-court,
+.scs-return {
+  padding: 0.625rem 0.75rem;
+  border: 1px dashed var(--sp-border);
+  border-radius: 8px;
+  font-size: 0.875rem;
+}
+
+.scs-court {
+  display: grid;
+  gap: 0.5rem;
+}
+
+.scs-return,
+.scs-court > span {
+  color: var(--sp-muted);
+}
+
+.scs-court:has(> .spl-matchup-card) {
+  border-style: solid;
+}
+
+.scs-court:has(> .spl-matchup-card) > span {
+  display: none;
+}
+
+.scs-groups [data-insert='inside'],
+.scs-groups [data-insert='end'] {
+  border-color: var(--sp-accent);
+  background: var(--sp-selected-bg);
+}
+
+.scs-menu {
+  position: fixed;
+  box-sizing: border-box;
+  max-block-size: min(14rem, 40dvh);
+  overflow-y: auto;
+  overscroll-behavior-y: contain;
+  position-area: bottom span-left;
+  position-try-fallbacks: flip-block;
+  justify-self: end;
+  inset: auto;
+  margin: 0.25rem 0;
+  padding: 0.25rem;
+  border: 1px solid var(--sp-border);
+  border-radius: 8px;
+  background: var(--sp-panel-bg);
+  color: var(--sp-text);
+  font: inherit;
+  box-shadow: 0 4px 16px rgb(0 0 0 / 15%);
+}
+
+.scs-menu:popover-open {
+  display: grid;
+}
+
+.scs-menu button {
+  background: transparent;
+  color: inherit;
+  border: 0;
+  border-radius: 4px;
+  padding: 0.5rem 0.75rem;
+  text-align: start;
+  cursor: pointer;
+}
+
+.scs-menu button:enabled:is(:hover, :focus-visible) {
+  background: var(--sp-selected-bg);
+}
+
+.scs-menu button:disabled {
+  color: var(--sp-muted);
+  cursor: default;
+}

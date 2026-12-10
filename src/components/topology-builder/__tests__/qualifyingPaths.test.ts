@@ -1,5 +1,5 @@
-import { depthLabel, parallelQualifying, qualifyingChains, qualifyingPaths } from '../domain/qualifyingPaths';
-import { mocksEngine, tournamentEngine } from 'tods-competition-factory';
+import { depthLabel, qualifyingChains, qualifyingPaths, qualifyingPools } from '../domain/qualifyingPaths';
+import { mocksEngine, tournamentEngine, drawDefinitionConstants } from 'competition-factory';
 import { topologyToDrawOptions } from '../domain/topologyToDrawOptions';
 import { describe, expect, it } from 'vitest';
 
@@ -37,6 +37,17 @@ function topology({ stronger = false, parallel = false } = {}): any {
   return { drawName: 'Paths', nodes, edges, selectedNodeId: null, selectedEdgeId: null };
 }
 
+/** MAIN 32 with two parallel qualifying cards into R1: A 16 sending 4, B 8 sending 2. */
+function parallelTopology(): any {
+  return {
+    drawName: 'Parallel',
+    nodes: [node('Main', 'MAIN', 32), node('A', 'QUALIFYING', 16, 4), node('B', 'QUALIFYING', 8, 2)],
+    edges: [winner('A', 'Main'), winner('B', 'Main')],
+    selectedNodeId: null,
+    selectedEdgeId: null
+  };
+}
+
 describe('qualifying paths (CA, 2026-11-18)', () => {
   it('a card linked to a qualifying card is its pre-qualifying: sequence 1, the deepest', () => {
     const paths = qualifyingPaths(topology());
@@ -57,9 +68,28 @@ describe('qualifying paths (CA, 2026-11-18)', () => {
     expect([1, 2, 3].map(depthLabel)).toEqual(['Qualifying', PRE_QUALIFYING, 'Pre-pre-qualifying']);
   });
 
-  it('a second chain into the same MAIN round is parallel; another round is not', () => {
-    expect(parallelQualifying(topology({ stronger: true }))).toEqual([]);
-    expect(parallelQualifying(topology({ parallel: true })).map((n) => n.id)).toEqual(['Q2']);
+  it('a second chain into the same MAIN round shares a pool with the cards on its path; another round does not', () => {
+    const shared = (state: any) =>
+      [...qualifyingPools(state)].map(([id, { entrants, sharedWith }]) => [
+        id,
+        entrants,
+        sharedWith.map((s) => s.nodeId)
+      ]);
+    expect(shared(topology({ stronger: true }))).toEqual([
+      ['Strong', 16, []],
+      ['Q', 16, []],
+      ['Pre', 32, []]
+    ]);
+    // Q2 heads its own chain into R1: sequence 1 to that round, as the first chain's pre-qualifying is. The two draw
+    // from one pool of 32 + 16; the qualifying they do not share keeps its own 16
+    expect(qualifyingPaths(topology({ parallel: true })).get('Q2')).toEqual(
+      expect.objectContaining({ roundTarget: 1, entryStageSequence: 1 })
+    );
+    expect(shared(topology({ parallel: true }))).toEqual([
+      ['Q', 16, []],
+      ['Pre', 48, ['Q2']],
+      ['Q2', 48, ['Pre']]
+    ]);
   });
 });
 
@@ -103,9 +133,11 @@ describe('a chain generates as the factory chains qualifying', () => {
     const result = tournamentEngine.generateDrawDefinition({ ...drawOptions, eventId });
     expect(result.error).toBeUndefined();
     const qualifying = result.drawDefinition.structures.filter((s: any) => s.stage === 'QUALIFYING');
-    const placed = (name: string) =>
-      qualifying.find((s: any) => s.structureName === name).positionAssignments.filter((a: any) => a.participantId)
-        .length;
+    const placed = (name: string) => {
+      const structure = qualifying.find((s: any) => s.structureName === name);
+      if (structure.structureType === drawDefinitionConstants.CONTAINER) throw new Error(`${name} holds no container`);
+      return structure.positionAssignments.filter((a: any) => a.participantId).length;
+    };
     expect(placed('Pre')).toEqual(32);
     expect(placed('Q')).toEqual(16);
   });
@@ -126,15 +158,56 @@ describe('the QUALIFYING list cut into bands (CA, 2026-11-18)', () => {
   });
 
   it('cuts the accepted list into the bands, in order; entries past the last band have none', async () => {
-    const { assignQualifyingSlots, qualifyingSlots } = await import('../domain/qualifyingPaths');
+    const { assignQualifyingBands, qualifyingBands } = await import('../domain/qualifyingPaths');
     const ids = Array.from({ length: 70 }, (_, i) => `p${i + 1}`);
-    const bands = assignQualifyingSlots(ids, qualifyingSlots(topology({ stronger: true })));
+    const bands = assignQualifyingBands(ids, qualifyingBands(topology({ stronger: true })));
     expect(
-      bands.map(({ slot, participantIds }) => [slot.structureName, participantIds.length, participantIds[0]])
+      bands.map(({ band, participantIds }) => [band.structureName, participantIds.length, participantIds[0]])
     ).toEqual([
       ['Strong', 16, 'p1'],
       ['Q', 16, 'p17'],
       ['Pre', 32, 'p33']
+    ]);
+  });
+
+  it('parallel cards are one band, as long as their entrants together; each card keeps its own slot', async () => {
+    const { assignQualifyingBands, qualifyingBands, qualifyingSlots } = await import('../domain/qualifyingPaths');
+    const state = parallelTopology();
+    expect(qualifyingSlots(state).map(({ structureName, entrants }) => [structureName, entrants])).toEqual([
+      ['A', 16],
+      ['B', 8]
+    ]);
+    const bands = qualifyingBands(state);
+    expect(
+      bands.map(({ structureName, label, roundTarget, entryStageSequence, entrants, slots }) => [
+        structureName,
+        label,
+        roundTarget,
+        entryStageSequence,
+        entrants,
+        slots.length
+      ])
+    ).toEqual([['A + B', 'Qualifying', 1, 1, 24, 2]]);
+
+    // 30 accepted for 24 places: every entry is in the one band once, and the 6 past it in none
+    const ids = Array.from({ length: 30 }, (_, i) => `p${i + 1}`);
+    const assigned = assignQualifyingBands(ids, bands);
+    expect(assigned.map(({ participantIds }) => participantIds.length)).toEqual([24]);
+    expect(new Set(assigned.flatMap(({ participantIds }) => participantIds)).size).toEqual(24);
+  });
+
+  it('a shared band sits among the others by its path: after a later round, before its own pre-qualifying', async () => {
+    const { qualifyingBands } = await import('../domain/qualifyingPaths');
+    const state = parallelTopology();
+    state.nodes.push(node('Strong', 'QUALIFYING', 16, 8), node('PreA', 'QUALIFYING', 32, 8));
+    state.edges.push(winner('Strong', 'Main', 3), winner('PreA', 'A'));
+    // A is now sequence 2 (16, less the 8 its pre-qualifying sends); B shares sequence 1 with A's pre-qualifying
+    expect(
+      qualifyingBands(state).map(({ structureName, label, entrants }) => [structureName, label, entrants])
+    ).toEqual([
+      ['Strong', 'Qualifying', 16],
+      ['A', 'Qualifying', 8],
+      ['PreA + B', 'Pre-qualifying / Qualifying', 40]
     ]);
   });
 });

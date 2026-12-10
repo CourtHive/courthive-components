@@ -1,8 +1,8 @@
 import { elapsedOf, eventRoundLabel, formatElapsed, scheduleInfoOptions } from './scoreboardState';
 import { renderOnlineResources } from './renderOnlineResources';
 import { schedulingStyle } from '../../styles/schedulingStyle';
-import { tools } from 'tods-competition-factory';
 import { isFunction } from '../modal/cmodal';
+import { tools } from 'competition-factory';
 import { renderSlot } from './renderSlot';
 import dayjs from 'dayjs';
 

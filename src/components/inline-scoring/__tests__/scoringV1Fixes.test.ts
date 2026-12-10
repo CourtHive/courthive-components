@@ -1,5 +1,5 @@
 /**
- * The inline scorer against the factory's scoring v1 fixes (tods-competition-factory 7.16.0: #5612, #5614
+ * The inline scorer against the factory's scoring v1 fixes (competition-factory 7.16.0: #5612, #5614
  * and #5618 in CourtHive/competition-factory):
  * - `addSet` refuses a total that is not a fact: the manager records nothing and returns undefined.
  * - a baseline that decides the match completes it; one whose status disagrees with its sets is refused,

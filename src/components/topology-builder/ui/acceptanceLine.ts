@@ -4,7 +4,7 @@
  * the keyboard (it is a slider), or by choosing the last row to accept. Every move is a preview: the cards' gauges and
  * the ledger read the fit with the changes, and nothing is written until the host applies them.
  */
-import { qualifyingSlots, type QualifyingSlot } from '../domain/qualifyingPaths';
+import { qualifyingBands, type QualifyingBand } from '../domain/qualifyingPaths';
 import { ALTERNATE, statusAt } from '../domain/acceptanceLine';
 
 import type { AcceptanceEntry, EntryChange, TopologyState } from '../types';
@@ -95,32 +95,41 @@ export function buildAcceptancePanel(options: AcceptanceOptions): {
   };
 
   /**
-   * The QUALIFYING list's bands (CA, 2026-11-18): with more than one qualifying card, a divider before each card's first
-   * row names the card its entrants play and the path they take. The strongest band is first: it earns the latest entry.
+   * The QUALIFYING list's bands (CA, 2026-11-18): with more than one pool of qualifying entries, a divider before each
+   * pool's first row names the card its entrants play and the path they take. The strongest band is first: it earns the
+   * latest entry. Parallel cards share a pool: one band as long as their entrants together, named for all of them and
+   * marked shared, since no row of it belongs to one card yet.
    */
   // a dragged divider: the card above it, and the row its band starts at. Tracked on the window: every move resizes the
   // card, the panel rebuilds its dividers, and the element under the pointer is replaced mid-drag
   let dragging: { nodeId: string; bandStart: number } | undefined;
   let focusedNodeId: string | undefined;
 
-  const placeDividers = (slots: QualifyingSlot[], heldCount: number) => {
-    const slotKeys = slots.map((slot) => [slot.nodeId, slot.entrants, slot.path.label].join(':'));
+  const placeDividers = (slots: QualifyingBand[], heldCount: number) => {
+    const slotKeys = slots.map((slot) =>
+      [slot.slots.map(({ nodeId }) => nodeId).join('+'), slot.entrants, slot.label].join(':')
+    );
     const key = [heldCount, ...slotKeys].join('|');
     if (key === slotsKey) return;
     slotsKey = key;
     focusedNodeId = dividers.find((divider) => divider === document.activeElement)?.dataset.aboveNodeId;
     dividers.forEach((divider) => divider.remove());
     dividers = [];
-    if (slots.length < 2) return;
+    // one band of one card needs no heading; a lone shared band still says whose entries these are
+    if (slots.length < 2 && !slots.some((slot) => slot.slots.length > 1)) return;
     // held entries (wildcards, exemptions) are accepted ahead of every row: they fill the first band first
     let start = -heldCount;
     slots.forEach((slot, i) => {
       const divider = document.createElement('div');
       divider.className = 'tb-acceptance-slot';
-      divider.dataset.nodeId = slot.nodeId;
-      divider.textContent = `${slot.structureName} \u00b7 ${slot.path.label} \u2192 R${slot.path.roundTarget} \u00b7 ${slot.entrants}`;
-      const above = slots[i - 1];
-      // a divider after the first moves the band above it: dragging it resizes that card (CA, 2026-11-18)
+      divider.dataset.nodeId = slot.slots[0].nodeId;
+      const shared = slot.slots.length > 1;
+      if (shared) divider.dataset.shared = 'true';
+      divider.textContent = `${slot.structureName} \u00b7 ${slot.label} \u2192 R${slot.roundTarget} \u00b7 ${slot.entrants}${shared ? ' shared' : ''}`;
+      const aboveBand = slots[i - 1];
+      // a divider after the first moves the band above it: dragging it resizes that card (CA, 2026-11-18). A shared
+      // band is several cards' entrants: its end does not say which card to resize, so it is not dragged
+      const above = aboveBand?.slots.length === 1 ? aboveBand.slots[0] : undefined;
       if (above && options.setSlotEntrants) {
         const bandStart = start - above.entrants;
         divider.dataset.aboveNodeId = above.nodeId;
@@ -222,7 +231,7 @@ export function buildAcceptancePanel(options: AcceptanceOptions): {
       poolKey = key;
       buildRows();
     }
-    if (options.stage === 'QUALIFYING') placeDividers(qualifyingSlots(state), options.held().length);
+    if (options.stage === 'QUALIFYING') placeDividers(qualifyingBands(state), options.held().length);
     cut = options.cut(state);
     const changes = new Map(options.changes(state).map((change) => [change.participantId, change]));
     const changed = new Set(changes.keys());

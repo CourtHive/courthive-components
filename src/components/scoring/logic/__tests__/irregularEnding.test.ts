@@ -1,4 +1,4 @@
-import { matchUpStatusConstants, nonDirectingMatchUpStatuses } from 'tods-competition-factory';
+import { matchUpStatusConstants, nonDirectingMatchUpStatuses } from 'competition-factory';
 import { describe, it, expect } from 'vitest';
 import {
   applyIrregularEndingToValidation,

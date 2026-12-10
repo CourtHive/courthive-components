@@ -1,4 +1,4 @@
-import { scoreGovernor } from 'tods-competition-factory';
+import { scoreGovernor } from 'competition-factory';
 import { engineToMatchUp } from './engineToMatchUp';
 
 // constants and types

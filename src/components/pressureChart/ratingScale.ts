@@ -1,7 +1,7 @@
 /**
  * Rating -> common-scale conversion.
  *
- * Mirrors `tods-competition-factory`'s ELO conversion
+ * Mirrors `competition-factory`'s ELO conversion
  * (`convertRange` + `getRatingConvertedToELO`, consumed there via
  * `getConvertedRating`) because **that function is not on the factory's public
  * surface** — verified at runtime against the installed package: `fixtures`,
@@ -21,7 +21,7 @@
  * to calibrate against before any of these numbers are presented as authoritative.
  */
 
-import { fixtures, ratingConstants } from 'tods-competition-factory';
+import { fixtures, ratingConstants } from 'competition-factory';
 
 // constants and types
 import type { ResolvedRating } from './types';

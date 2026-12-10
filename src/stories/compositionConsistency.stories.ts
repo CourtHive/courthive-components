@@ -1,7 +1,7 @@
 import { renderStructure } from '../components/renderStructure/renderStructure';
 import { renderContainer } from '../components/renderStructure/renderContainer';
 import { renderMatchUp } from '../components/renderStructure/renderMatchUp';
-import { mocksEngine, tournamentEngine } from 'tods-competition-factory';
+import { mocksEngine, tournamentEngine } from 'competition-factory';
 import { compositions } from '../compositions/compositions';
 import { applyThemePalette } from '../theme/palettes';
 import { expect } from 'storybook/test';

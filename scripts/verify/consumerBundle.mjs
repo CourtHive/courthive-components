@@ -108,7 +108,7 @@ try {
         minify: true,
         lib: { entry, formats: ['es'] },
         rollupOptions: {
-          external: (id) => id === 'tods-competition-factory' || id.startsWith('tods-competition-factory/')
+          external: (id) => id === 'competition-factory' || id.startsWith('competition-factory/')
         }
       }
     });

@@ -11,7 +11,7 @@
  * A structure answers in one of those two shapes, never both: an elimination structure by the round whose losers would
  * play the range off, a round robin by the group finishing position. Each becomes one offer.
  */
-import { drawDefinitionConstants } from 'tods-competition-factory';
+import { drawDefinitionConstants } from 'competition-factory';
 
 import type { PlayoffOffer } from '../types';
 

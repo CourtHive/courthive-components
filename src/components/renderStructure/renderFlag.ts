@@ -1,6 +1,6 @@
-import { fixtures } from 'tods-competition-factory';
 import { flagStyle } from '../../styles/flagStyle';
 import type { IndividualParticipant, MatchUp } from '../../types';
+import { fixtures } from 'competition-factory';
 
 export function renderFlag({
   matchUp,

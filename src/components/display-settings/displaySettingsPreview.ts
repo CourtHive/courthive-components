@@ -1,4 +1,4 @@
-import { mocksEngine, queryGovernor } from 'tods-competition-factory';
+import { mocksEngine, queryGovernor } from 'competition-factory';
 
 // constants and types
 import type { MatchUp } from '../../types';

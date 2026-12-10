@@ -14,7 +14,7 @@ import type {
   MultiRowSpan
 } from '../../components/availability-grid/timeline/types';
 import { showCourtAvailabilityModal } from '../../components/availability-grid/ui/courtAvailabilityModal';
-import { mocksEngine, tournamentEngine, AvailabilityEngine, availability } from 'tods-competition-factory';
+import { mocksEngine, tournamentEngine, AvailabilityEngine, availability } from 'competition-factory';
 import { buildViewToolbar, VIEW_PRESETS } from '../../components/availability-grid/ui/viewToolbar';
 import { createBlockPopoverManager } from '../../components/availability-grid/ui/blockPopover';
 import { CourtTimeline } from '../../components/availability-grid/timeline/CourtTimeline';
@@ -212,8 +212,7 @@ function createEngineSetup(options?: { includeBookings?: boolean }) {
     }
   }
 
-  const stateResult = tournamentEngine.getState();
-  const recordWithBookings = stateResult?.tournamentRecord ?? tournamentRecord;
+  const recordWithBookings = tournamentEngine.getTournament().tournamentRecord ?? tournamentRecord;
 
   const engine = new AvailabilityEngine();
   engine.init(recordWithBookings, {
@@ -303,8 +302,7 @@ function createEngineSetupWithDates({ startDate, endDate }: { startDate: string;
   }
 
   tournamentEngine.setState(tournamentRecord);
-  const stateResult = tournamentEngine.getState();
-  const recordWithBookings = stateResult?.tournamentRecord ?? tournamentRecord;
+  const recordWithBookings = tournamentEngine.getTournament().tournamentRecord ?? tournamentRecord;
 
   const engine = new AvailabilityEngine();
   engine.init(recordWithBookings, {
@@ -1535,7 +1533,7 @@ export const RoundTrip = {
       console.log(`[RoundTrip] ${modifiedCount} court(s) modified, ${blocksByCourt.size - modifiedCount} unchanged`);
       console.groupEnd();
 
-      const { tournamentRecord: updated } = tournamentEngine.getState() || {};
+      const { tournamentRecord: updated } = tournamentEngine.getTournament();
       tournamentRecord = updated;
 
       // Update snapshot so button disables

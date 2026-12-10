@@ -9,7 +9,7 @@ import { renderTeamLogo } from './renderTeamLogo';
 import { renderTick } from './renderTick';
 
 import type { Composition, EventHandlers, MatchUp, Participant } from '../../types';
-import { matchUpStatusConstants } from 'tods-competition-factory';
+import { matchUpStatusConstants } from 'competition-factory';
 
 const { IN_PROGRESS } = matchUpStatusConstants;
 

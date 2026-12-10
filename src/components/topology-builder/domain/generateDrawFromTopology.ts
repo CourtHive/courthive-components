@@ -2,11 +2,11 @@
  * Generate Draw from Topology — Runs the full factory generation pipeline
  * from a TopologyState, returning structured results for testing and UI display.
  */
-import { mocksEngine, tournamentEngine, drawDefinitionConstants } from 'tods-competition-factory';
-import { topologyToDrawOptions } from './topologyToDrawOptions';
+import { mocksEngine, tournamentEngine, drawDefinitionConstants } from 'competition-factory';
+import { topologyToDrawOptions, type QualifyingDistribution } from './topologyToDrawOptions';
 import type { TopologyState } from '../types';
 
-const { MAIN } = drawDefinitionConstants;
+const { MAIN, QUALIFYING } = drawDefinitionConstants;
 
 export interface StructureInfo {
   structureName: string;
@@ -14,6 +14,8 @@ export interface StructureInfo {
   stageSequence: number;
   matchUpCount: number;
   positionCount: number;
+  /** The participants positioned in the structure. */
+  participantIds: string[];
 }
 
 export interface GenerationResult {
@@ -24,12 +26,23 @@ export interface GenerationResult {
   error?: string;
 }
 
-export function generateDrawFromTopology(state: TopologyState, participantsCount?: number): GenerationResult {
+/** What the generated event holds beyond its MAIN entries, and the host's choices passed through to the factory. */
+export interface GenerationOptions extends QualifyingDistribution {
+  /** Entries at the QUALIFYING stage: the pool the qualifying structures are positioned from. None by default. */
+  qualifyingParticipantsCount?: number;
+}
+
+export function generateDrawFromTopology(
+  state: TopologyState,
+  participantsCount?: number,
+  options: GenerationOptions = {}
+): GenerationResult {
+  const { qualifyingParticipantsCount = 0, ...distribution } = options;
   let drawOptions: any;
   let postGenerationMethods: any[];
 
   try {
-    const result = topologyToDrawOptions(state);
+    const result = topologyToDrawOptions(state, distribution);
     drawOptions = result.drawOptions;
     postGenerationMethods = result.postGenerationMethods;
   } catch (err: any) {
@@ -41,7 +54,7 @@ export function generateDrawFromTopology(state: TopologyState, participantsCount
   try {
     // Generate a tournament with participants
     const { tournamentRecord } = mocksEngine.generateTournamentRecord({
-      participantsProfile: { participantsCount: effectiveParticipantsCount }
+      participantsProfile: { participantsCount: effectiveParticipantsCount + qualifyingParticipantsCount }
     });
 
     tournamentEngine.setState(tournamentRecord);
@@ -55,6 +68,10 @@ export function generateDrawFromTopology(state: TopologyState, participantsCount
     const { participants } = tournamentEngine.getParticipants();
     const participantIds = participants.slice(0, effectiveParticipantsCount).map((p: any) => p.participantId);
     tournamentEngine.addEventEntries({ eventId, participantIds });
+    if (qualifyingParticipantsCount) {
+      const qualifyingIds = participants.slice(effectiveParticipantsCount).map((p: any) => p.participantId);
+      tournamentEngine.addEventEntries({ eventId, participantIds: qualifyingIds, entryStage: QUALIFYING });
+    }
 
     // Generate draw definition
     const genResult = tournamentEngine.generateDrawDefinition({
@@ -85,7 +102,8 @@ export function generateDrawFromTopology(state: TopologyState, participantsCount
       stage: s.stage || MAIN,
       stageSequence: s.stageSequence || 1,
       matchUpCount: (s.matchUps || []).length,
-      positionCount: s.positionAssignments?.length || s.drawSize || 0
+      positionCount: s.positionAssignments?.length || s.drawSize || 0,
+      participantIds: (s.positionAssignments || []).map((a: any) => a.participantId).filter(Boolean)
     }));
 
     const linkCount = (finalDraw.links || []).length;

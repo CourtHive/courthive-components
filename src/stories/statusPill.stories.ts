@@ -1,7 +1,7 @@
 import { renderStatusPill } from '../components/renderStructure/renderStatusPill';
 import { expect } from 'storybook/test';
 
-import { matchUpStatusConstants } from 'tods-competition-factory';
+import { matchUpStatusConstants } from 'competition-factory';
 
 const {
   WALKOVER,

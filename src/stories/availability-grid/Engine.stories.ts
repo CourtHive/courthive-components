@@ -6,7 +6,7 @@
  */
 
 import type { Meta, StoryObj } from '@storybook/html-vite';
-import { AvailabilityEngine, availability } from 'tods-competition-factory';
+import { AvailabilityEngine, availability } from 'competition-factory';
 const { calculateCapacityStats, courtOverlapEvaluator, dayBoundaryEvaluator } = availability;
 
 // ============================================================================

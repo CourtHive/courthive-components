@@ -13,7 +13,7 @@ import type {
 
 import { emptyRankingPolicy } from '../../components/policy-catalog';
 
-import { fixtures } from 'tods-competition-factory';
+import { fixtures } from 'competition-factory';
 
 const { FORMAT_STANDARD, FORMAT_ATP_DOUBLES, FORMAT_SHORT_SETS, FORMAT_PRO_SET } = fixtures.matchUpFormats;
 

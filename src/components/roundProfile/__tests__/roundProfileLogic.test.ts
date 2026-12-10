@@ -1,4 +1,4 @@
-import { drawDefinitionConstants, mocksEngine } from 'tods-competition-factory';
+import { drawDefinitionConstants, mocksEngine } from 'competition-factory';
 import { describe, expect, it } from 'vitest';
 import {
   defaultProfile,

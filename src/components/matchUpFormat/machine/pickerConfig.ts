@@ -3,7 +3,7 @@
  * the catalog the dropdown offers, and the contexts the view and the edits are computed in. Moved out of
  * `matchUpFormat.ts` unchanged, so the picker's own view of a code can be asked for without a DOM.
  */
-import { parseMatchUpFormat, stringifyMatchUpFormat } from 'tods-competition-factory/score-entry-state';
+import { parseMatchUpFormat, stringifyMatchUpFormat } from 'competition-factory/score-entry-state';
 import matchUpFormats from '../matchUpFormats.json';
 import { DEFAULT_LABELS } from './view';
 import { MATCH_ROOTS } from './options';

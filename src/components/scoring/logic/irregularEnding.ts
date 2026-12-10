@@ -1,5 +1,5 @@
 /**
- * Irregular endings: the resolution rule is owned by the factory (`tods-competition-factory/score-entry-state`), with
+ * Irregular endings: the resolution rule is owned by the factory (`competition-factory/score-entry-state`), with
  * the score state that uses it, and re-exported here. What stays is presentation: the ending labels, the double-exit
  * warning, and the legacy validation adapter with its English winner prompt.
  *
@@ -8,7 +8,7 @@
  * architectural standard A3).
  */
 
-import { matchUpStatusConstants } from 'tods-competition-factory/constants';
+import { matchUpStatusConstants } from 'competition-factory/constants';
 import { asStatus, withStatus } from './statusBoundary';
 import { scoreEntryText } from './scoreEntryText';
 import {
@@ -17,9 +17,9 @@ import {
   isDoubleExitStatus as factoryIsDoubleExitStatus,
   resolveIrregularEnding,
   SELECTABLE_ENDINGS
-} from 'tods-competition-factory/score-entry-state';
+} from 'competition-factory/score-entry-state';
 
-import type { IrregularEndingResolution, WinnerSelection } from 'tods-competition-factory/score-entry-state';
+import type { IrregularEndingResolution, WinnerSelection } from 'competition-factory/score-entry-state';
 
 export {
   NEITHER_SIDE,
@@ -34,8 +34,8 @@ export {
   carriesNoScore,
   supportsNeitherSide,
   resolveIrregularEnding
-} from 'tods-competition-factory/score-entry-state';
-export type { IrregularEndingResolution, WinnerSelection } from 'tods-competition-factory/score-entry-state';
+} from 'competition-factory/score-entry-state';
+export type { IrregularEndingResolution, WinnerSelection } from 'competition-factory/score-entry-state';
 
 const {
   COMPLETED,

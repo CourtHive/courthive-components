@@ -13,7 +13,7 @@
  *
  * A FEED_IN qualifying structure's counts are the factory's own (`getFeedInQualifyingPositions`).
  */
-import { drawDefinitionConstants, drawsGovernor } from 'tods-competition-factory';
+import { drawDefinitionConstants, drawsGovernor } from 'competition-factory';
 import type { TopologyNode } from '../types';
 
 const { FEED_IN } = drawDefinitionConstants;

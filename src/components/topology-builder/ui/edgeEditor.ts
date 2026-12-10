@@ -9,7 +9,7 @@ import { renderForm } from '../../forms/renderForm';
 
 // constants and types
 import type { TopologyEdge, TopologyState, UIPanel } from '../types';
-import { drawDefinitionConstants } from 'tods-competition-factory';
+import { drawDefinitionConstants } from 'competition-factory';
 
 const { WINNER, LOSER, TOP_DOWN, BOTTOM_UP } = drawDefinitionConstants;
 const POSITION = 'POSITION';

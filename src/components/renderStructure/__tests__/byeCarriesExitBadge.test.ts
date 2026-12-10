@@ -1,4 +1,5 @@
 import { makeMatchUp, pillSides, sidePills } from './helpers/matchUpFixtures';
+import { mocksEngine, tournamentEngine } from 'competition-factory';
 import { describe, it, expect } from 'vitest';
 
 // constants and types
@@ -122,5 +123,70 @@ describe('a BYE matchUp shows the exit its side carries', () => {
     } as Partial<MatchUp>);
 
     expect(pillCount(matchUp)).toBe(0);
+  });
+});
+
+describe('exit badges from the factory match-up view', () => {
+  it.each([
+    [1, 'WALKOVER', 'WO'],
+    [2, 'WALKOVER', 'WO'],
+    [1, 'RETIRED', 'RET'],
+    [2, 'RETIRED', 'RET'],
+    [1, 'COMPLETED', undefined],
+    [2, 'COMPLETED', undefined]
+  ] as const)('renders the %s side with a %s receipt', (side, status, badge) => {
+    const { tournamentRecord } = mocksEngine.generateTournamentRecord({
+      nonRandom: 5333,
+      drawProfiles: [{ drawSize: 8 }]
+    });
+    const draw = tournamentRecord.events?.[0].drawDefinitions?.[0];
+    const structure = draw?.structures?.[0];
+    if (!draw || !structure || !('matchUps' in structure) || !structure.matchUps) throw Error('missing draw');
+
+    const matches = structure.matchUps;
+    const seat = (round: number, position: number) => {
+      const match = matches.find((m) => m.roundNumber === round && m.roundPosition === position);
+      if (!match) throw Error('missing feeder or receiver');
+      return match;
+    };
+    const first = seat(1, 1);
+    const second = seat(1, 2);
+    const receiver = seat(2, 1);
+    first.winnerMatchUpId = second.winnerMatchUpId = receiver.matchUpId;
+    first.drawPositions = side === 1 ? [1, 2] : [7, 8];
+    second.drawPositions = side === 1 ? [7, 8] : [1, 2];
+    receiver.drawPositions = [1, 7];
+    receiver.matchUpStatus = 'BYE';
+    const receipt =
+      status === 'COMPLETED'
+        ? { sourceMatchUpId: seat(1, 4).matchUpId, previousMatchUpStatus: status }
+        : { sourceMatchUpId: seat(1, 4).matchUpId, matchUpStatus: status };
+    receiver.sideExitProvenance = { [JSON.stringify(['winner', structure.structureId, first.matchUpId])]: receipt };
+
+    try {
+      tournamentEngine.setState(tournamentRecord);
+      const { matchUp } = tournamentEngine.findMatchUp({
+        drawId: draw.drawId,
+        matchUpId: receiver.matchUpId,
+        inContext: true
+      });
+      expect(matchUp?.sideExitProvenance).toEqual({ [side]: receipt });
+      const card = base({
+        matchUpStatus: matchUp?.matchUpStatus,
+        sideExitProvenance: matchUp?.sideExitProvenance,
+        sides: [
+          { sideNumber: 1, bye: side === 2 },
+          { sideNumber: 2, bye: side === 1 }
+        ],
+        matchUpStatusCodes: [
+          { sideNumber: 1, matchUpStatus: 'WALKOVER' },
+          { sideNumber: 2, matchUpStatus: 'WALKOVER' }
+        ]
+      });
+      expect(pillSides(card)).toEqual(badge ? [side] : []);
+      expect(pillText(card)).toEqual(badge ? [badge] : []);
+    } finally {
+      tournamentEngine.reset();
+    }
   });
 });

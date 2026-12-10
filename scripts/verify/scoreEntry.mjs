@@ -18,7 +18,7 @@ const pureFactory =
 function problems(modules, code) {
   const bad = modules.filter((id) => {
     if (/courthive-components\.(es|umd)\.js/.test(id)) return true;
-    if (!id.includes('tods-competition-factory')) return false;
+    if (!id.includes('competition-factory')) return false;
     const path = id.split('/dist/esm/')[1];
     return !path || (!pureFactory.test(path) && !/^tools\/(numeric|objects|ensureInt)\./.test(path));
   });
@@ -71,8 +71,8 @@ async function verifyGraphs() {
     console.log(`[score-entry] ${entry}: ${result.bytes} JS bytes / ${result.gzip} gzip; no engine/root/transport`);
   }
   for (const [label, plant] of Object.entries({
-    root: "export { tournamentEngine } from 'tods-competition-factory';",
-    governors: "export * from 'tods-competition-factory/governors';",
+    root: "export { tournamentEngine } from 'competition-factory';",
+    governors: "export * from 'competition-factory/governors';",
     transport: "fetch('/factory');",
     storage: "localStorage.setItem('record', 'protected');",
     indexedDB: "indexedDB.open('protected');"
@@ -84,7 +84,7 @@ async function verifyGraphs() {
     (
       await graph(
         './components/scoring/index',
-        "import type { Tournament } from 'tods-competition-factory'; export type { Tournament };"
+        "import type { Tournament } from 'competition-factory'; export type { Tournament };"
       )
     ).bad.length,
     0,
@@ -221,7 +221,7 @@ async function verifyPacked(componentsTarball, factoryTarball) {
         type: 'module',
         dependencies: {
           'courthive-components': `file:${resolve(componentsTarball)}`,
-          'tods-competition-factory': /^\d+\.\d+\.\d+$/.test(factoryTarball)
+          'competition-factory': /^\d+\.\d+\.\d+$/.test(factoryTarball)
             ? factoryTarball
             : `file:${resolve(factoryTarball)}`
         }
@@ -229,7 +229,7 @@ async function verifyPacked(componentsTarball, factoryTarball) {
     );
     writeFileSync(
       join(consumer, 'pnpm-workspace.yaml'),
-      'packages: [.]\nallowBuilds: {}\nautoInstallPeers: false\nminimumReleaseAge: 1440\nminimumReleaseAgeExclude: [tods-competition-factory]\n'
+      'packages: [.]\nallowBuilds: {}\nautoInstallPeers: false\nminimumReleaseAge: 1440\nminimumReleaseAgeExclude: [competition-factory]\n'
     );
     execFileSync('pnpm', ['install', '--ignore-scripts'], { cwd: consumer, stdio: 'pipe', timeout: 120_000 });
     compileConsumer(consumer);
@@ -274,7 +274,7 @@ async function checkPackage() {
     execFileSync('pnpm', ['pack', '--pack-destination', staging], { cwd: root, stdio: 'pipe', timeout: 120_000 });
     await verifyPacked(
       join(staging, `courthive-components-${manifest.version}.tgz`),
-      manifest.devDependencies['tods-competition-factory']
+      manifest.devDependencies['competition-factory']
     );
   } finally {
     rmSync(staging, { recursive: true, force: true });

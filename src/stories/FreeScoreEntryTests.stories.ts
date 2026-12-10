@@ -7,7 +7,7 @@
  * outrank a parsed one (that precedence is the card's `currentResolution`); and the readout's columns
  * line up on screen.
  */
-import { matchUpStatusConstants } from 'tods-competition-factory';
+import { matchUpStatusConstants } from 'competition-factory';
 import { regionCard, one } from './helpers/scoreRegionCard';
 import { user } from './helpers/trustedUser';
 import { expect } from 'storybook/test';

@@ -13,7 +13,7 @@
  *   → map to courthive-components MatchUp → renderMatchUp()
  */
 
-import { scoreGovernor, matchUpStatusConstants } from 'tods-competition-factory';
+import { scoreGovernor, matchUpStatusConstants } from 'competition-factory';
 import { getMatchUpFormatModal } from '../components/matchUpFormat/matchUpFormat';
 import { renderContainer } from '../components/renderStructure/renderContainer';
 import { renderMatchUp } from '../components/renderStructure/renderMatchUp';

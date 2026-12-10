@@ -1,4 +1,4 @@
-import { mocksEngine, tournamentEngine, globalState } from 'tods-competition-factory';
+import { mocksEngine, tournamentEngine, globalState } from 'competition-factory';
 import { DrawStateManager } from './drawStateManager';
 import { describe, expect, it, vi } from 'vitest';
 

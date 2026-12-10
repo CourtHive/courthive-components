@@ -26,7 +26,7 @@ import {
   activateScheduleCellTypeAhead,
   DEFAULT_SCHEDULE_CELL_CONFIG
 } from '../../components/schedule-page';
-import { matchUpStatusConstants } from 'tods-competition-factory';
+import { matchUpStatusConstants } from 'competition-factory';
 
 const { TO_BE_PLAYED, IN_PROGRESS, COMPLETED, WALKOVER, RETIRED, DEFAULTED, ABANDONED, DOUBLE_WALKOVER } =
   matchUpStatusConstants;

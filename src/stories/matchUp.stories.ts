@@ -2,7 +2,7 @@ import { renderContainer } from '../components/renderStructure/renderContainer';
 import { renderMatchUp } from '../components/renderStructure/renderMatchUp';
 import { compositions } from '../compositions/compositions';
 import { generateMatchUps } from '../data/generateMatchUps';
-import { matchUpStatusConstants, entryStatusConstants } from 'tods-competition-factory';
+import { matchUpStatusConstants, entryStatusConstants } from 'competition-factory';
 import type { OnlineResource } from '../types';
 
 const { LUCKY_LOSER } = entryStatusConstants;

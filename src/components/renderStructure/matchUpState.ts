@@ -1,4 +1,4 @@
-import { entryStatusConstants, matchUpGovernor } from 'tods-competition-factory';
+import { entryStatusConstants, matchUpGovernor } from 'competition-factory';
 import type { MatchUp, Side } from '../../types';
 
 const {

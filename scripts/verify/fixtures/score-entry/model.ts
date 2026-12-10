@@ -1,5 +1,5 @@
 /** Fixture command/refresh ports only. Scoring remains inside the installed factory state engine. */
-import type { EngineOutcome } from 'tods-competition-factory/score-entry-state';
+import type { EngineOutcome } from 'competition-factory/score-entry-state';
 export function createHost() {
   let phase = 'editing';
   let sends = 0;

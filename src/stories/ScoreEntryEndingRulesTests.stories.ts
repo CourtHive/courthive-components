@@ -7,7 +7,7 @@
  * click refused on a disabled button, the Other… signpost arming and abandoning a player pick, the
  * walkover lock on the cells, and the host's scope across every approach.
  */
-import { matchUpStatusConstants } from 'tods-competition-factory';
+import { matchUpStatusConstants } from 'competition-factory';
 import { expect, waitFor } from 'storybook/test';
 import { user } from './helpers/trustedUser';
 import {
@@ -358,7 +358,7 @@ export const ClearAnImportedRetirement: StoryObj = {
           await expect(launched.submitted.at(-1)).toEqual({
             cleared: true,
             sets: [],
-            outcome: { score: { sets: [] }, matchUpStatusCodes: [] }
+            outcome: { score: { sets: [] }, clearStatusCodes: true }
           });
           closeAllModals();
         });

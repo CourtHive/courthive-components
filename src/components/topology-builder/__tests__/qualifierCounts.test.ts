@@ -1,4 +1,4 @@
-import { mocksEngine, tournamentEngine, drawDefinitionConstants } from 'tods-competition-factory';
+import { mocksEngine, tournamentEngine, drawDefinitionConstants } from 'competition-factory';
 import { describe, expect, it } from 'vitest';
 import {
   defaultQualifiers,
@@ -10,7 +10,7 @@ import {
 import { getNumRounds } from '../ui/structureCard';
 import { generatePreviewMatchUps } from '../domain/previewGenerator';
 
-const { SINGLE_ELIMINATION, FEED_IN, QUALIFYING } = drawDefinitionConstants;
+const { SINGLE_ELIMINATION, CONTAINER, FEED_IN, QUALIFYING } = drawDefinitionConstants;
 const node = (drawSize: number, structureType: string = SINGLE_ELIMINATION, qualifyingPositions?: number) =>
   ({ id: 'q', stage: QUALIFYING, structureName: 'Q', drawSize, structureType, qualifyingPositions }) as any;
 
@@ -52,6 +52,7 @@ function generatedQualifying(entrants: number, qualifiers: number) {
   });
   if (result.error) throw new Error(`${entrants} for ${qualifiers}: ${JSON.stringify(result.error)}`);
   const structure = result.drawDefinition.structures.find((s: any) => s.stage === QUALIFYING);
+  if (structure.structureType === CONTAINER) throw new Error('an elimination qualifying holds no container');
   const rounds: number[] = [];
   for (const matchUp of structure.matchUps)
     rounds[matchUp.roundNumber - 1] = (rounds[matchUp.roundNumber - 1] ?? 0) + 1;

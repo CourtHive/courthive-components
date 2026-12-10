@@ -1,10 +1,24 @@
 import { describe, it, expect } from 'vitest';
-import { drawDefinitionConstants } from 'tods-competition-factory';
+import { drawDefinitionConstants, flightConstants } from 'competition-factory';
 import { generateDrawFromTopology } from '../domain/generateDrawFromTopology';
 import { topologyToDrawOptions } from '../domain/topologyToDrawOptions';
+import { validateTopology } from '../domain/topologyValidator';
 import type { TopologyState, TopologyNode } from '../types';
 
-const { SINGLE_ELIMINATION, FEED_IN, MAIN, QUALIFYING, PLAY_OFF, WINNER, LOSER } = drawDefinitionConstants;
+const {
+  SINGLE_ELIMINATION,
+  FEED_IN,
+  MAIN,
+  QUALIFYING,
+  PLAY_OFF,
+  WINNER,
+  LOSER,
+  QUALIFYING_GROUP_SEEDED,
+  QUALIFYING_GROUP_RANDOM,
+  QUALIFYING_GROUP_OPERATOR
+} = drawDefinitionConstants;
+const { SPLIT_WATERFALL } = flightConstants;
+const QUALIFYING_1 = 'Qualifying 1';
 
 type Stage = TopologyNode['stage'];
 
@@ -17,6 +31,56 @@ function makeState(overrides: Partial<TopologyState> = {}): TopologyState {
     selectedEdgeId: null,
     ...overrides
   };
+}
+
+/**
+ * A feed-in or elimination MAIN of `main` with parallel qualifying structures into one of its rounds: `qualifying` is
+ * each structure's size and qualifiers, in turn ([16, 4, 16, 4]: two 16-draws sending 4 each).
+ */
+function parallelState({
+  main,
+  qualifying,
+  roundTarget = 1
+}: {
+  main: number;
+  qualifying: number[];
+  roundTarget?: number;
+}): TopologyState {
+  const isPowerOf2 = (main & (main - 1)) === 0;
+  const structures = Array.from({ length: qualifying.length / 2 }, (_, i) => ({
+    drawSize: qualifying[i * 2],
+    qualifyingPositions: qualifying[i * 2 + 1]
+  }));
+  return makeState({
+    drawName: 'Parallel Draw',
+    nodes: [
+      {
+        id: 'main',
+        structureName: 'Main Draw',
+        stage: MAIN as Stage,
+        structureType: isPowerOf2 ? SINGLE_ELIMINATION : FEED_IN,
+        drawSize: main,
+        position: { x: 320, y: 40 }
+      },
+      ...structures.map(({ drawSize, qualifyingPositions }, i) => ({
+        id: `q${i + 1}`,
+        structureName: `Qualifying ${i + 1}`,
+        stage: QUALIFYING as Stage,
+        structureType: SINGLE_ELIMINATION,
+        drawSize,
+        qualifyingPositions,
+        position: { x: 40, y: 40 + i * 170 }
+      }))
+    ],
+    edges: structures.map(({ qualifyingPositions }, i) => ({
+      id: `e${i + 1}`,
+      sourceNodeId: `q${i + 1}`,
+      targetNodeId: 'main',
+      linkType: WINNER,
+      targetRoundNumber: roundTarget,
+      qualifyingPositions
+    }))
+  });
 }
 
 describe('topologyToDrawOptions — drawType coercion', () => {
@@ -184,7 +248,149 @@ describe('generateDrawFromTopology — factory integration', () => {
     expect(qualifyingStructures.length).toBeGreaterThanOrEqual(1);
   });
 
-  it('"Barry" scenario — 36-draw main + 2 qualifying structures', () => {
+  it('"Barry" scenario — 36-draw main + 2 parallel qualifying structures into R1', () => {
+    const state = parallelState({ main: 36, qualifying: [16, 4, 16, 4] });
+
+    // parallel chains are a valid shape: nothing is raised for them
+    expect(validateTopology(state)).toEqual([]);
+
+    // 28 direct entries, and a pool of 32 qualifying entries for the two structures to share
+    const result = generateDrawFromTopology(state, 28, { qualifyingParticipantsCount: 32 });
+    expect(result.error).toBeUndefined();
+    expect(result.success).toBe(true);
+    expect(result.drawOptions.drawType).toBe(FEED_IN);
+    expect(result.drawOptions.qualifyingProfiles.map((profile: any) => profile.roundTarget)).toEqual([1, 1]);
+    // the distribution is the host's: the builder sets none of it
+    expect(result.drawOptions).not.toHaveProperty('qualifyingGroupMethod');
+    expect(result.drawOptions).not.toHaveProperty('splitMethod');
+    expect(result.drawOptions).not.toHaveProperty('scaleAttributes');
+
+    const mainStructure = result.structures.find((s) => s.stage === MAIN);
+    expect(mainStructure.matchUpCount).toBe(35);
+
+    // two structures, told apart by name, each positioned with its own half of the pool
+    const qualifyingStructures = result.structures.filter((s) => s.stage === QUALIFYING);
+    expect(qualifyingStructures.map((s) => s.structureName)).toEqual([QUALIFYING_1, 'Qualifying 2']);
+    expect(qualifyingStructures.map((s) => s.positionCount)).toEqual([16, 16]);
+    expect(qualifyingStructures.map((s) => s.participantIds.length)).toEqual([16, 16]);
+    expect(new Set(qualifyingStructures.flatMap((s) => s.participantIds)).size).toBe(32);
+
+    // each sends its qualifiers into MAIN round 1
+    expect(result.linkCount).toBe(2);
+  });
+
+  it('parallel qualifying structures of unequal sizes share the pool by their sizes', () => {
+    const state = parallelState({ main: 32, qualifying: [16, 4, 8, 2] });
+    expect(validateTopology(state)).toEqual([]);
+
+    const result = generateDrawFromTopology(state, 26, { qualifyingParticipantsCount: 24 });
+    expect(result.error).toBeUndefined();
+    expect(result.drawOptions.qualifiersCount).toBe(6);
+
+    const qualifyingStructures = result.structures.filter((s) => s.stage === QUALIFYING);
+    expect(qualifyingStructures.map((s) => [s.structureName, s.positionCount, s.participantIds.length])).toEqual([
+      [QUALIFYING_1, 16, 16],
+      ['Qualifying 2', 8, 8]
+    ]);
+    expect(new Set(qualifyingStructures.flatMap((s) => s.participantIds)).size).toBe(24);
+    expect(result.structures.find((s) => s.stage === MAIN).matchUpCount).toBe(31);
+    expect(result.linkCount).toBe(2);
+  });
+
+  it('parallel structures sending a round more qualifiers than it has positions for are an error', () => {
+    // a 40 feed-in enters 8 at round 3: one structure sending 8 fits, two sending 8 and 4 do not
+    const state = parallelState({ main: 40, qualifying: [16, 8, 8, 4], roundTarget: 3 });
+    const errors = validateTopology(state).filter(({ severity }) => severity === 'error');
+    expect(errors).toEqual([
+      {
+        severity: 'error',
+        nodeId: 'main',
+        message:
+          '"Main Draw" round 3 has insufficient capacity for the Qualifying 1 and Qualifying 2 links: 12 qualifiers for 8 positions'
+      }
+    ]);
+    // the factory refuses the same draw, so the error keeps Generate from failing there
+    const refused = generateDrawFromTopology(state, 28, { qualifyingParticipantsCount: 24 });
+    expect(refused.success).toBe(false);
+    expect(refused.error).toContain('generateDrawDefinition error');
+
+    // 4 and 4 fill the round exactly
+    const fits = parallelState({ main: 40, qualifying: [8, 4, 8, 4], roundTarget: 3 });
+    expect(validateTopology(fits)).toEqual([]);
+    expect(generateDrawFromTopology(fits, 32, { qualifyingParticipantsCount: 16 }).success).toBe(true);
+
+    // round 1 of a 36 feed-in has 32 positions (4 enter at round 4): 16 and 16 fit, 32 and 16 do not
+    expect(validateTopology(parallelState({ main: 36, qualifying: [32, 16, 32, 16] }))).toEqual([]);
+    const overRoundOne = validateTopology(parallelState({ main: 36, qualifying: [64, 32, 32, 16] }));
+    expect(overRoundOne.map(({ severity, message }) => [severity, message])).toEqual([
+      [
+        'error',
+        '"Main Draw" round 1 has insufficient capacity for the Qualifying 1 and Qualifying 2 links: 48 qualifiers for 32 positions'
+      ]
+    ]);
+  });
+
+  it('one structure sending a round more qualifiers than it has positions for is an error too', () => {
+    // a 40 feed-in enters 8 at round 3: 16 qualifiers do not fit, and the factory refuses the draw
+    const later = parallelState({ main: 40, qualifying: [32, 16], roundTarget: 3 });
+    expect(validateTopology(later).map(({ severity, message }) => [severity, message])).toEqual([
+      ['error', '"Main Draw" round 3 is not a feed round or has insufficient capacity for Qualifying 1 link']
+    ]);
+    expect(generateDrawFromTopology(later, 32, { qualifyingParticipantsCount: 32 }).success).toBe(false);
+
+    // round 1 of a 36 feed-in has 32 positions: 64 qualifiers from one structure do not fit
+    const first = parallelState({ main: 36, qualifying: [128, 64] });
+    expect(validateTopology(first).map(({ severity, message }) => [severity, message])).toEqual([
+      ['error', '"Main Draw" round 1 has insufficient capacity for Qualifying 1 link: 64 qualifiers for 32 positions']
+    ]);
+  });
+
+  it('parallel structures with the same name are an error: the generated structures are told apart by it', () => {
+    const state = parallelState({ main: 32, qualifying: [16, 4, 8, 2] });
+    state.nodes[2].structureName = QUALIFYING_1;
+    expect(validateTopology(state)).toEqual([
+      {
+        severity: 'error',
+        nodeId: 'q2',
+        message: 'Two qualifying structures into the same round are named "Qualifying 1": give each its own name'
+      }
+    ]);
+  });
+
+  it("passes the host's distribution of the shared pool through to the factory", () => {
+    const state = parallelState({ main: 32, qualifying: [16, 4, 8, 2] });
+    const scaleAttributes = { scaleType: 'RATING', scaleName: 'WTN', eventType: 'SINGLES' as const };
+    const { drawOptions } = topologyToDrawOptions(state, {
+      qualifyingGroupMethod: QUALIFYING_GROUP_SEEDED,
+      splitMethod: SPLIT_WATERFALL,
+      scaleAttributes
+    });
+    expect(drawOptions).toEqual(
+      expect.objectContaining({ qualifyingGroupMethod: 'SEEDED', splitMethod: SPLIT_WATERFALL, scaleAttributes })
+    );
+
+    // absent, nothing is set: the factory's defaults apply
+    const defaults = topologyToDrawOptions(state).drawOptions;
+    for (const key of ['qualifyingGroupMethod', 'splitMethod', 'scaleAttributes'])
+      expect(defaults).not.toHaveProperty(key);
+    expect(
+      topologyToDrawOptions(state, { qualifyingGroupMethod: QUALIFYING_GROUP_RANDOM }).drawOptions
+    ).not.toHaveProperty('splitMethod');
+
+    // through generation, the factory acts on it: OPERATOR generates the structures with nobody positioned
+    const operator = generateDrawFromTopology(state, 26, {
+      qualifyingParticipantsCount: 24,
+      qualifyingGroupMethod: QUALIFYING_GROUP_OPERATOR
+    });
+    expect(operator.error).toBeUndefined();
+    expect(operator.drawOptions.qualifyingGroupMethod).toBe('OPERATOR');
+    const positioned = (result: typeof operator) =>
+      result.structures.filter((s) => s.stage === QUALIFYING).map((s) => s.participantIds.length);
+    expect(positioned(operator)).toEqual([0, 0]);
+    expect(positioned(generateDrawFromTopology(state, 26, { qualifyingParticipantsCount: 24 }))).toEqual([16, 8]);
+  });
+
+  it('"Barry" as the builder proposes — one 32 qualifying with 8 qualifiers into a 36 main', () => {
     const state = makeState({
       drawName: 'Barry Draw',
       nodes: [
@@ -198,21 +404,12 @@ describe('generateDrawFromTopology — factory integration', () => {
         },
         {
           id: 'q1',
-          structureName: 'Qualifying 1',
+          structureName: 'Qualifying',
           stage: QUALIFYING as Stage,
           structureType: SINGLE_ELIMINATION,
-          drawSize: 16,
-          qualifyingPositions: 4,
+          drawSize: 32,
+          qualifyingPositions: 8,
           position: { x: 40, y: 40 }
-        },
-        {
-          id: 'q2',
-          structureName: 'Qualifying 2',
-          stage: QUALIFYING as Stage,
-          structureType: SINGLE_ELIMINATION,
-          drawSize: 16,
-          qualifyingPositions: 4,
-          position: { x: 40, y: 210 }
         }
       ],
       edges: [
@@ -222,15 +419,7 @@ describe('generateDrawFromTopology — factory integration', () => {
           targetNodeId: 'main',
           linkType: WINNER,
           targetRoundNumber: 1,
-          qualifyingPositions: 4
-        },
-        {
-          id: 'e2',
-          sourceNodeId: 'q2',
-          targetNodeId: 'main',
-          linkType: WINNER,
-          targetRoundNumber: 1,
-          qualifyingPositions: 4
+          qualifyingPositions: 8
         }
       ]
     });
@@ -239,16 +428,12 @@ describe('generateDrawFromTopology — factory integration', () => {
     expect(result.success).toBe(true);
     expect(result.drawOptions.drawType).toBe(FEED_IN);
 
-    // Main structure should have 35 matchUps (n-1 for 36)
     const mainStructure = result.structures.find((s) => s.stage === MAIN);
-    expect(mainStructure).toBeDefined();
     expect(mainStructure.matchUpCount).toBe(35);
 
-    // Should have qualifying structures
     const qualifyingStructures = result.structures.filter((s) => s.stage === QUALIFYING);
-    expect(qualifyingStructures.length).toBeGreaterThanOrEqual(1);
-
-    // Should have WINNER links
+    expect(qualifyingStructures.length).toBe(1);
+    expect(qualifyingStructures[0].positionCount).toBe(32);
     expect(result.linkCount).toBeGreaterThanOrEqual(1);
   });
 

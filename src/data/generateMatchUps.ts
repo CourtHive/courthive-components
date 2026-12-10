@@ -4,7 +4,7 @@ import {
   eventConstants,
   drawDefinitionConstants,
   participantConstants
-} from 'tods-competition-factory';
+} from 'competition-factory';
 
 const { DOUBLES, SINGLES } = eventConstants;
 const { AD_HOC } = drawDefinitionConstants;

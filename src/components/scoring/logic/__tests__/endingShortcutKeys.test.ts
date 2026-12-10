@@ -9,7 +9,7 @@
  * Everything the browser decides — which focused field may receive a shortcut, where focus lands, the
  * panel opening, a refused control refusing its key — is in `ScoreEntryEndingShortcutTests.stories.ts`.
  */
-import { matchUpStatusConstants } from 'tods-competition-factory';
+import { matchUpStatusConstants } from 'competition-factory';
 import { endingForKey } from '../endingShortcutKeys';
 import { describe, expect, it } from 'vitest';
 
