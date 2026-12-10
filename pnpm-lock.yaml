@@ -248,6 +248,9 @@ importers:
       '@commitlint/config-conventional':
         specifier: 21.2.4
         version: 21.2.4
+      '@courthive/competition-catalogue':
+        specifier: ^0.1.0
+        version: 0.1.0
       '@eslint/js':
         specifier: ^10.0.1
         version: 10.0.1(eslint@10.16.0(jiti@2.7.0))
@@ -481,6 +484,10 @@ packages:
   '@conventional-changelog/template@1.4.1':
     resolution: {integrity: sha512-mHyyEL0eIEqJ6+aF24+AdZRo4bu4W5GdUiCiCx5X7kfDY51ye8GQJ264uOINObrRSKxtSRCOWPpl9hbOy4UzxQ==}
     engines: {node: '>=22'}
+
+  '@courthive/competition-catalogue@0.1.0':
+    resolution: {integrity: sha512-Bjv+pyzAcbB0QYttpnter0ywOSsqFEZvp7cTPvWRwJUDyGTp0/Wd/wQGYErLFxk8bWiDuw2tpyUOgNbiMQXQIw==}
+    engines: {node: '>=24'}
 
   '@emnapi/core@1.11.0':
     resolution: {integrity: sha512-l9Oo58x0HOP5znGzVhYW9U3e5wVuA4LAZU2AGezTmkhO1CgQRFDhDg4nneHsu/t3WniXg9QrG2nIXL/ZS8ln8Q==}
@@ -3348,6 +3355,8 @@ snapshots:
       conventional-commits-parser: 7.1.4
 
   '@conventional-changelog/template@1.4.1': {}
+
+  '@courthive/competition-catalogue@0.1.0': {}
 
   '@emnapi/core@1.11.0':
     dependencies:
