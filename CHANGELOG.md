@@ -1,5 +1,17 @@
 # Changelog
 
+## [8.0.0](https://github.com/CourtHive/courthive-components/compare/v7.24.1...v8.0.0) (2026-12-10)
+
+
+### ⚠ BREAKING CHANGES
+
+* the outcome handed to onSubmit carries sideStatusCodes / matchUpStatusCode and, on a clear, clearStatusCodes: true, in place of the positional matchUpStatusCodes array; it requires competition-factory 8.0.0.
+
+### Features
+
+* migrate to competition-factory 8.0.0 ([#1097](https://github.com/CourtHive/courthive-components/issues/1097)) ([c60cb47](https://github.com/CourtHive/courthive-components/commit/c60cb4777133f18ab1bca440ed642a56f3115ed9))
+* **storybook:** explore scheduled matchUp ordering and court assignment ([#1107](https://github.com/CourtHive/courthive-components/issues/1107)) ([5be350b](https://github.com/CourtHive/courthive-components/commit/5be350b0613d93c1117e2d21749990eb7b4a400e))
+
 ## [7.24.1](https://github.com/CourtHive/courthive-components/compare/v7.24.0...v7.24.1) (2026-11-28)
 
 
