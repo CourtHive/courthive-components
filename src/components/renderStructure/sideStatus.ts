@@ -44,13 +44,9 @@ const SIDE_PILL_STATUSES = new Set<string>([
  * sideNumber: 1 }, { sideNumber: 2 }]` — unambiguous that only side 1 exited — and rendered `WO` on
  * both sides.
  *
- * READ ORDER. `sideExitProvenance` is the first-class record and is preferred. It is a declared
- * field on `MatchUp` as of factory 7.0.0, mirrored onto this package's own `MatchUp` in
- * `src/types.ts`, so it is read directly. It used to be read through an `as unknown as` view; the
- * stated reason — that CI resolves the published package, where the field was absent — was a
- * misdiagnosis. A cast is erased at runtime and never governed whether the read found anything, and
- * this package's `MatchUp` carries `[key: string]: any` regardless. The declaration is what makes
- * the read typed; nothing about the access changed.
+ * The factory's in-context match-up projects each stored receipt onto its current side number.
+ * Use that projection for both legacy positions and feeder-keyed records. A receipt for an
+ * ordinary arrival carries no exit status.
  *
  * `matchUpStatusCodes` remains a READ-ONLY fallback, for records written before factory 8.0.0. The
  * factory no longer writes or accepts that positional array, and any 8.x write removes it from the
@@ -66,9 +62,13 @@ const SIDE_PILL_STATUSES = new Set<string>([
  */
 export function sidesCarryingExit(matchUp?: MatchUp): Set<number> | undefined {
   const provenance = matchUp?.sideExitProvenance;
-  if (provenance) {
-    const named = [1, 2].filter((sideNumber) => provenance[sideNumber]);
-    if (named.length) return new Set(named);
+  if (provenance?.[1] || provenance?.[2]) {
+    return new Set(
+      [1, 2].filter((sideNumber) => {
+        const status = provenance[sideNumber]?.matchUpStatus;
+        return status !== undefined && EXIT_STATUSES.has(status);
+      })
+    );
   }
 
   const codes = matchUp?.matchUpStatusCodes;
@@ -104,8 +104,11 @@ export function sidesCarryingExit(matchUp?: MatchUp): Set<number> | undefined {
 export function sideExitStatus(matchUp?: MatchUp, sideNumber?: number): string | undefined {
   if (sideNumber !== 1 && sideNumber !== 2) return undefined;
 
-  const provenanceStatus = matchUp?.sideExitProvenance?.[sideNumber]?.matchUpStatus;
-  if (provenanceStatus) return EXIT_STATUSES.has(provenanceStatus) ? provenanceStatus : undefined;
+  const provenance = matchUp?.sideExitProvenance;
+  if (provenance?.[1] || provenance?.[2]) {
+    const status = provenance[sideNumber]?.matchUpStatus;
+    return status && EXIT_STATUSES.has(status) ? status : undefined;
+  }
 
   const codes = matchUp?.matchUpStatusCodes;
   if (!Array.isArray(codes)) return undefined;

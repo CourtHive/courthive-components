@@ -70,6 +70,7 @@ export interface MatchUp {
   score?: Score;
   schedule?: Schedule;
   readyToScore?: boolean;
+  /** In-context match-ups expose the stored exit receipts under their current side numbers. */
   sideExitProvenance?: SideExitProvenance;
   /** A recording, stream or stats page of this matchUp; see `OnlineResourceSubType`. */
   onlineResources?: OnlineResource[];

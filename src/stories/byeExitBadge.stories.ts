@@ -99,6 +99,24 @@ const CASES: { label: string; note: string; matchUp: MatchUp }[] = [
         2: { matchUpStatus: 'BYE', previousMatchUpStatus: 'BYE', sourceMatchUpId: 'm-1-3' }
       }
     })
+  },
+  {
+    label: 'Side one carries a walkover',
+    note: 'The current side receipt places the badge on the left.',
+    matchUp: matchUp({
+      matchUpStatus: 'BYE',
+      sides: [{ sideNumber: 1 }, { sideNumber: 2, bye: true }],
+      sideExitProvenance: { 1: { matchUpStatus: 'WALKOVER' } }
+    })
+  },
+  {
+    label: 'A played arrival beside a BYE',
+    note: 'A completed receipt takes precedence over an older walkover code.',
+    matchUp: matchUp({
+      matchUpStatus: 'BYE',
+      sideExitProvenance: { 2: { previousMatchUpStatus: 'COMPLETED' } },
+      matchUpStatusCodes: [{ sideNumber: 2, matchUpStatus: 'WALKOVER' }]
+    })
   }
 ];
 
@@ -141,15 +159,17 @@ export const ByeCarryingExit = {
         .filter((side) => side.querySelector('.chc-pill'))
         .map((side) => Number(side.getAttribute('sidenumber')));
 
-    // the three carrying an exit badge side 2 alone; the two controls stay silent
     await expect(badgedSides(blocks[0])).toEqual([2]);
     await expect(badgedSides(blocks[1])).toEqual([2]);
     await expect(badgedSides(blocks[2])).toEqual([2]);
     await expect(badgedSides(blocks[3])).toEqual([]);
     await expect(badgedSides(blocks[4])).toEqual([]);
+    await expect(badgedSides(blocks[5])).toEqual([1]);
+    await expect(badgedSides(blocks[6])).toEqual([]);
 
     // and the pill names the exit the side carries, never the matchUp's own BYE
     await expect(blocks[0].querySelector('.chc-pill')?.textContent?.trim()).toBe('WO');
     await expect(blocks[2].querySelector('.chc-pill')?.textContent?.trim()).toBe('RET');
+    await expect(blocks[5].querySelector('.chc-pill')?.textContent?.trim()).toBe('WO');
   }
 };
