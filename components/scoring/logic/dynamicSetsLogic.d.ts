@@ -1,7 +1,7 @@
-import { MatchUpConfig } from 'tods-competition-factory/score-entry-state';
+import { MatchUpConfig } from 'competition-factory/score-entry-state';
 import { SetScore } from '../types';
-export { matchUpConfigFor, getSetFormatForIndex, isSetTiebreakOnly, isSetTimed, getMaxAllowedScore, isSetComplete, getSetWinner, isMatchComplete, getMatchWinner, calculateComplement, shouldShowTiebreak, buildSetScore } from 'tods-competition-factory/score-entry-state';
-export type { SetFormat, MatchUpConfig } from 'tods-competition-factory/score-entry-state';
+export { matchUpConfigFor, getSetFormatForIndex, isSetTiebreakOnly, isSetTimed, getMaxAllowedScore, isSetComplete, getSetWinner, isMatchComplete, getMatchWinner, calculateComplement, shouldShowTiebreak, buildSetScore } from 'competition-factory/score-entry-state';
+export type { SetFormat, MatchUpConfig } from 'competition-factory/score-entry-state';
 /**
  * Result of smart complement calculation
  */

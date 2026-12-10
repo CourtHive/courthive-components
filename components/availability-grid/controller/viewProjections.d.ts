@@ -1,4 +1,4 @@
-import { availability } from 'tods-competition-factory';
+import { availability } from 'competition-factory';
 type BlockType = availability.BlockType;
 type CourtMeta = availability.CourtMeta;
 type CourtRef = availability.CourtRef;

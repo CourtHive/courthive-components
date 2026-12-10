@@ -15,8 +15,6 @@ export type ScoreOutcome = {
     scoreObject?: any;
     winningSide?: number;
     matchUpStatus?: string;
-    /** Policy reason codes chosen for this outcome, as code strings — e.g. `['RJ']`. */
-    matchUpStatusCodes?: string[];
     error?: string;
     matchUpFormat?: string;
     score?: string;

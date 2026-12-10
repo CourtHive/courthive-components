@@ -1,4 +1,4 @@
-import { DistributionBin, RatingDistributionStats } from 'tods-competition-factory';
+import { DistributionBin, RatingDistributionStats } from 'competition-factory';
 export type RatingDistributionChartMode = 'HISTOGRAM' | 'DONUT';
 export interface RatingDistributionChartOptions {
     mode?: RatingDistributionChartMode;

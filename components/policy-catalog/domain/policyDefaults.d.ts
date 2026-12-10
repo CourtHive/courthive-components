@@ -14,7 +14,6 @@ export declare const POLICY_TYPE_RANKING_POINTS = "rankingPoints";
 export declare const POLICY_TYPE_COMPETITIVE_BANDS = "competitiveBands";
 export declare const POLICY_TYPE_VOLUNTARY_CONSOLATION = "voluntaryConsolation";
 export declare const POLICY_TYPE_PARTICIPANT = "participant";
-export declare const POLICY_TYPE_DISPLAY = "display";
 export declare const POLICY_TYPE_AUDIT = "audit";
 export declare const POLICY_TYPE_PRIVACY = "participant";
 export declare const POLICY_TYPE_METADATA: PolicyTypeMeta[];

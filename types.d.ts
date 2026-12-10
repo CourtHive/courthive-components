@@ -1,6 +1,6 @@
 import { TeamColors } from './components/scorecard/teamPalette';
-import { OnlineResource, SideExitProvenance } from 'tods-competition-factory';
-export type { OnlineResource, SideExitProvenance, SideExitProvenanceEntry } from 'tods-competition-factory';
+import { OnlineResource, SideExitProvenance } from 'competition-factory';
+export type { OnlineResource, SideExitProvenance, SideExitProvenanceEntry } from 'competition-factory';
 /**
  * The `resourceSubType`s the structure renders an icon for, on a matchUp's `onlineResources` entry
  * with `resourceType: 'URL'`. A CODES convention (CA, 2026-10-25), documented in the factory docs
@@ -44,6 +44,7 @@ export interface MatchUp {
     score?: Score;
     schedule?: Schedule;
     readyToScore?: boolean;
+    /** In-context match-ups expose the stored exit receipts under their current side numbers. */
     sideExitProvenance?: SideExitProvenance;
     /** A recording, stream or stats page of this matchUp; see `OnlineResourceSubType`. */
     onlineResources?: OnlineResource[];
@@ -60,7 +61,7 @@ export interface Side {
     participant?: Participant;
     /** Privacy-filtered TEAM identity on a tie-match side. */
     teamParticipant?: Participant;
-    participantFed?: string;
+    participantFed?: boolean;
     sourceMatchUp?: MatchUp;
     qualifier?: boolean;
     bye?: boolean;
@@ -119,7 +120,7 @@ export interface Person {
     addresses?: Address[];
     rankings?: Ranking[];
     ratings?: Rating[];
-    sex?: 'MALE' | 'FEMALE' | 'MIXED';
+    sex?: 'MALE' | 'FEMALE' | 'OTHER' | 'M' | 'F' | 'O';
     [key: string]: any;
 }
 export interface Address {
@@ -150,7 +151,7 @@ export interface Score {
     sets?: SetScore[];
 }
 export interface SetScore {
-    setNumber: number;
+    setNumber?: number;
     side1Score?: number;
     side2Score?: number;
     side1TiebreakScore?: number;

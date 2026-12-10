@@ -107,7 +107,7 @@ export declare function burstChart(options?: BurstChartOptions): {
 };
 /**
  * Convert IOC code to emoji flag
- * Matches fixtures.flagISO() from tods-competition-factory
+ * Matches fixtures.flagISO() from competition-factory
  * @param ioc - IOC nationality code (e.g., "SRB", "GBR", "SUI")
  * @returns Emoji flag
  */

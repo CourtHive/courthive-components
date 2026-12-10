@@ -1,4 +1,4 @@
-import { SeedingProfile as DrawSeedingProfile, PolicySeedingProfile, SeedingProfileUnion, SeedsCountThreshold, SeedingPolicy } from 'tods-competition-factory';
+import { SeedingProfile as DrawSeedingProfile, PolicySeedingProfile, SeedingProfileUnion, SeedsCountThreshold, SeedingPolicy } from 'competition-factory';
 export type { SeedsCountThreshold, PolicySeedingProfile, DrawSeedingProfile };
 /** `'ADJACENT' | 'CLUSTER' | 'SEPARATE' | 'WATERFALL'` — the factory's closed union. */
 export type SeedingPositioning = SeedingProfileUnion;

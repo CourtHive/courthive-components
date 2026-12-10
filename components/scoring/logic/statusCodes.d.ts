@@ -1,7 +1,7 @@
-import { StatusCodeEntry, StatusCodeGroups } from 'tods-competition-factory/score-entry-state';
+import { StatusCodeEntry, StatusCodeGroups } from 'competition-factory/score-entry-state';
 import { RecordedMatchUpReason } from './scoreEntryModel';
-export { normalizeStatusCode } from 'tods-competition-factory/score-entry-state';
-export type { StatusCodeEntry, StatusCodeGroups } from 'tods-competition-factory/score-entry-state';
+export { normalizeStatusCode } from 'competition-factory/score-entry-state';
+export type { StatusCodeEntry, StatusCodeGroups } from 'competition-factory/score-entry-state';
 /** The group a status reads its codes from: a double exit's codes are filed under its base ending. */
 export declare function groupKeyForStatus(matchUpStatus: string | undefined): string | undefined;
 /** The reason code a matchUp recorded, for the control that has to re-display it. */

@@ -1,6 +1,6 @@
-import { ClearGate, EndingIntent, ScoreEntryOutcome, ScoreEntryResolution, ScoreEntryView as FactoryView, ScoreEntryRulesContext as FactoryRulesContext } from 'tods-competition-factory/score-entry-state';
-export { contradictsFinishedScore, scoreLocked, clearScoreForEnding, clearGate, clearHeadline } from 'tods-competition-factory/score-entry-state';
-export type { ScoreEntryOutcome, ClearGateInput, ClearGate } from 'tods-competition-factory/score-entry-state';
+import { ClearGate, EndingIntent, ScoreEntryOutcome, ScoreEntryResolution, ScoreEntryView as FactoryView, ScoreEntryRulesContext as FactoryRulesContext } from 'competition-factory/score-entry-state';
+export { contradictsFinishedScore, scoreLocked, clearScoreForEnding, clearGate, clearHeadline } from 'competition-factory/score-entry-state';
+export type { ScoreEntryOutcome, ClearGateInput, ClearGate } from 'competition-factory/score-entry-state';
 /**
  * What the card's rules read: the model, and what the active region holds that the model cannot. The reported status
  * is held as a string, as Free Score's parser returns it (see `statusBoundary.ts`).

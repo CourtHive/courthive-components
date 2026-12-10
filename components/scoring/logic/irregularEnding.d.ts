@@ -1,6 +1,6 @@
-import { IrregularEndingResolution, WinnerSelection } from 'tods-competition-factory/score-entry-state';
-export { NEITHER_SIDE, SELECTABLE_ENDINGS, WINNER_REQUIRING_STATUSES, NON_DIRECTING_ENDINGS, NO_SCORE_STATUSES, SCORE_PRESERVING_ENDINGS, DOUBLE_EXIT_STATUSES, requiresWinner, coexistsWithScore, carriesNoScore, supportsNeitherSide, resolveIrregularEnding } from 'tods-competition-factory/score-entry-state';
-export type { IrregularEndingResolution, WinnerSelection } from 'tods-competition-factory/score-entry-state';
+import { IrregularEndingResolution, WinnerSelection } from 'competition-factory/score-entry-state';
+export { NEITHER_SIDE, SELECTABLE_ENDINGS, WINNER_REQUIRING_STATUSES, NON_DIRECTING_ENDINGS, NO_SCORE_STATUSES, SCORE_PRESERVING_ENDINGS, DOUBLE_EXIT_STATUSES, requiresWinner, coexistsWithScore, carriesNoScore, supportsNeitherSide, resolveIrregularEnding } from 'competition-factory/score-entry-state';
+export type { IrregularEndingResolution, WinnerSelection } from 'competition-factory/score-entry-state';
 /** Whether this status IS a double exit: no side advances. */
 export declare function isDoubleExitStatus(matchUpStatus: string | undefined): boolean;
 /** The winner implied by a per-side exit control: the side that did not exit. */

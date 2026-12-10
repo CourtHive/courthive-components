@@ -1,4 +1,4 @@
-import { AvailabilityEngine, availability } from 'tods-competition-factory';
+import { AvailabilityEngine, availability } from 'competition-factory';
 import { AvailabilityGridControl, AvailabilityGridControlConfig } from '../controller/availabilityGridControl';
 type DayId = availability.DayId;
 /**

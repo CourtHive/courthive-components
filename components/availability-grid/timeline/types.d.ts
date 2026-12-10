@@ -1,4 +1,4 @@
-import { availability } from 'tods-competition-factory';
+import { availability } from 'competition-factory';
 type CourtRef = availability.CourtRef;
 export interface TimelineGroupData {
     id: string;

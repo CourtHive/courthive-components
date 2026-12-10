@@ -1,4 +1,4 @@
-import { availability, AvailabilityEngine } from 'tods-competition-factory';
+import { availability, AvailabilityEngine } from 'competition-factory';
 import { BlockPopoverManager } from '../ui/blockPopover';
 import { AvailabilityViewState } from '../engine/viewState';
 import { CourtTimeline } from '../timeline/CourtTimeline';

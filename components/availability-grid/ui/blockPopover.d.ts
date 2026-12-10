@@ -1,4 +1,4 @@
-import { AvailabilityEngine } from 'tods-competition-factory';
+import { AvailabilityEngine } from 'competition-factory';
 export interface BlockPopoverOptions {
     itemId: string;
     blockTypes: Array<{

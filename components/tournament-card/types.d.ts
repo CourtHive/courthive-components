@@ -7,7 +7,7 @@ export interface TournamentStatusPill {
 /**
  * Federation-specific competitive tier. Mirrors the factory's
  * `TierClassification` shape (kept in lockstep but duplicated here to
- * avoid pulling tods-competition-factory into the component's runtime
+ * avoid pulling competition-factory into the component's runtime
  * dependency graph).
  *
  * - `system`: federation namespace, e.g. `'ITF_JUNIOR'`, `'ATP'`, `'PPA'`.

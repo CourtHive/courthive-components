@@ -32,8 +32,10 @@ export declare class TopologyBuilderControl {
     private entryChanges;
     /**
      * The path each accepted QUALIFYING entry takes, as the qualifying list's bands assign them (CA, 2026-11-18): held
-     * entries first, then the list down to its line, cut into the cards' bands strongest first. For the host to write with
-     * `setEntryQualifyingPath` on Generate, beside the entry changes; an entry past the last band has no path.
+     * entries first, then the list down to its line, cut into the bands strongest first. For the host to write with
+     * `setEntryQualifyingPath` on Generate, beside the entry changes; an entry past the last band has no path. Parallel
+     * cards share a pool, so they are ONE assignment (`structureNames` lists them): each entry is named once, and which
+     * card it plays is decided when the draw is generated.
      */
     qualifyingPathAssignments(state?: TopologyState): QualifyingPathAssignment[];
     /**

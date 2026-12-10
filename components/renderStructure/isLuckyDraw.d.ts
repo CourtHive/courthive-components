@@ -1,4 +1,4 @@
-import { RoundProfile } from 'tods-competition-factory';
+import { RoundProfile } from 'competition-factory';
 interface IsLuckyDrawParams {
     roundsNotPowerOf2?: boolean;
     hasNoRoundPositions?: boolean;

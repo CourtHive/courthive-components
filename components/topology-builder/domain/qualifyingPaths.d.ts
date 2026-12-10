@@ -23,15 +23,9 @@ export declare function depthLabel(depth: number): string;
 export declare function qualifyingChains(state: TopologyState): QualifyingChain[];
 /** Each qualifying card's path, by node id. A card in no chain to MAIN has none. */
 export declare function qualifyingPaths(state: TopologyState): Map<string, QualifyingPath>;
-/** The warning a parallel chain's head carries, on its card and from the validator. */
-export declare const PARALLEL_QUALIFYING_WARNING: (structureName: string) => string;
-/**
- * Chains into the same MAIN round: their cards' paths coincide (two chains' deepest cards are both sequence 1 to that
- * round), so routing cannot tell their entries apart. CA, 2026-11-18: one card is a draw with sections; parallel cards
- * wait for a real need. Each such chain's head, after the first.
- */
-export declare function parallelQualifying(state: TopologyState): TopologyNode[];
-/** One band of the QUALIFYING acceptance list: the card its entrants play, and how many it takes directly. */
+/** The pool a path's entries belong to: cards with the same key draw from one pool. */
+export declare function pathKey({ roundTarget, entryStageSequence }: Pick<QualifyingPath, 'roundTarget' | 'entryStageSequence'>): string;
+/** One qualifying card's share of the QUALIFYING acceptance list: how many entries it takes directly. */
 export interface QualifyingSlot {
     nodeId: string;
     structureName: string;
@@ -40,22 +34,48 @@ export interface QualifyingSlot {
     entrants: number;
 }
 /**
- * The QUALIFYING acceptance list's bands, strongest first (CA, 2026-11-18): the stronger field earns the later entry
- * point, so a chain into a later MAIN round comes first, and within a chain the card nearest MAIN before its
- * pre-qualifying. Each band is as long as its card's own entrants, so resizing a card moves the cut line after it.
+ * Each qualifying card's slot, strongest first: the stronger field earns the later entry point, so a later MAIN round
+ * comes first, and within a round the cards nearest MAIN before their pre-qualifying. Cards with the same path are
+ * adjacent: they share a pool (`qualifyingBands`).
  */
 export declare function qualifyingSlots(state: TopologyState): QualifyingSlot[];
 /**
- * The accepted QUALIFYING entries, in acceptance order, cut into the slots' bands: the path each participant's entry
- * takes. Entries past the last band have no slot (the draws have no room for them).
+ * One band of the QUALIFYING acceptance list: a pool of entries, and the card or cards that draw from it. Parallel
+ * cards (the same path) are one band as long as their entrants together; the band does not say which of its entries
+ * plays which card.
  */
-export declare function assignQualifyingSlots(participantIds: string[], slots: QualifyingSlot[]): {
-    slot: QualifyingSlot;
+export interface QualifyingBand {
+    roundTarget: number;
+    entryStageSequence: number;
+    /** The cards drawing from the pool; more than one when it is shared. */
+    slots: QualifyingSlot[];
+    /** The pool's size: the sum of its cards' own entrants. */
+    entrants: number;
+    /** The cards' names: `Qualifying 1 + Qualifying 2`. */
+    structureName: string;
+    /** The cards' depth labels: `Qualifying`, or `Pre-qualifying / Qualifying` when a chain's first stage shares. */
+    label: string;
+}
+/** The QUALIFYING acceptance list's bands, strongest first: one per pool, each as long as its cards' entrants. */
+export declare function qualifyingBands(state: TopologyState): QualifyingBand[];
+/** The pool each qualifying card draws from, by node id: its size, and the other cards that share it. */
+export declare function qualifyingPools(state: TopologyState): Map<string, {
+    entrants: number;
+    sharedWith: QualifyingSlot[];
+}>;
+/**
+ * The accepted QUALIFYING entries, in acceptance order, cut into the bands: the path each participant's entry takes.
+ * Each entry is in one band; a shared band's entries are its pool, not yet any one card's. Entries past the last band
+ * have no path (the draws have no room for them).
+ */
+export declare function assignQualifyingBands(participantIds: string[], bands: QualifyingBand[]): {
+    band: QualifyingBand;
     participantIds: string[];
 }[];
 /**
- * Whether the bands route their entries: more than one band, or one into a MAIN round after the first. A lone
- * qualifying structure into round 1 needs no path, and its entries are left as they are.
+ * Whether the bands route their entries: more than one band, or one into a MAIN round after the first. A lone pool
+ * into round 1 (one qualifying structure, or parallel ones sharing it) needs no path, and its entries are left as they
+ * are.
  */
 export declare function routesQualifying(assignments: {
     roundTarget: number;

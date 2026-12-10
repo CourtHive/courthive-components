@@ -1,4 +1,4 @@
-import { availability } from 'tods-competition-factory';
+import { availability } from 'competition-factory';
 type CourtMeta = availability.CourtMeta;
 type CourtRef = availability.CourtRef;
 /** The visibility key, in the controller's resource-id format: `tournamentId|venueId|courtId`. */

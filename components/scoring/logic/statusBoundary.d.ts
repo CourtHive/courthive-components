@@ -1,4 +1,4 @@
-import { MatchUpStatusUnion } from 'tods-competition-factory/score-entry-state';
+import { MatchUpStatusUnion } from 'competition-factory/score-entry-state';
 /** A status as the factory reads it. */
 export declare function asStatus(status: string | undefined): MatchUpStatusUnion | undefined;
 /** A record whose status is held as a string, narrowed as the factory reads it. */

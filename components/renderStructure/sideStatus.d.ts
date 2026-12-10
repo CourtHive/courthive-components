@@ -9,21 +9,15 @@ import { MatchUp, Participant } from '../../types';
  * sideNumber: 1 }, { sideNumber: 2 }]` — unambiguous that only side 1 exited — and rendered `WO` on
  * both sides.
  *
- * READ ORDER. `sideExitProvenance` is the first-class record and is preferred. It is a declared
- * field on `MatchUp` as of factory 7.0.0, mirrored onto this package's own `MatchUp` in
- * `src/types.ts`, so it is read directly. It used to be read through an `as unknown as` view; the
- * stated reason — that CI resolves the published package, where the field was absent — was a
- * misdiagnosis. A cast is erased at runtime and never governed whether the read found anything, and
- * this package's `MatchUp` carries `[key: string]: any` regardless. The declaration is what makes
- * the read typed; nothing about the access changed.
+ * The factory's in-context match-up projects each stored receipt onto its current side number.
+ * Use that projection for both legacy positions and feeder-keyed records. A receipt for an
+ * ordinary arrival carries no exit status.
  *
- * `matchUpStatusCodes` REMAINS the fallback and is deliberately retained (CA, 2026-09-22). Its
- * provenance tenant is deprecated in factory 7.0.0 §24 and will be evicted behind `schemaWriteMode`,
- * but `sideExitProvenance` is a PERSISTED field whose writes are gated on `writeNativeEnabled()` —
- * false under LEGACY mode. So this path is the only one that renders an exit for a matchUp last
- * mutated by factory 6.x, still inside this package's peer range, or by a LEGACY-mode consumer.
- * It is consulted only when provenance is absent, so it costs nothing. Do not remove it without
- * re-opening that decision.
+ * `matchUpStatusCodes` remains a READ-ONLY fallback, for records written before factory 8.0.0. The
+ * factory no longer writes or accepts that positional array, and any 8.x write removes it from the
+ * matchUps it touches, but a record no 8.x write has touched still holds it, and for a matchUp last
+ * mutated by factory 6.x it is the only place the exit is recorded. It is consulted only when
+ * provenance is absent, so it costs nothing on a current record.
  *
  * A BARE `{ sideNumber }` ELEMENT IS A RESERVED SLOT, NOT AN EXIT. It is how the engine records a
  * side whose origin is not yet known, and it is exactly the element that must not raise a badge.

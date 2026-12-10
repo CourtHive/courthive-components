@@ -4,9 +4,9 @@
 export { TopologyBuilderControl } from './controller/topologyBuilderControl';
 export { TopologyStore } from './engine/topologyStore';
 export { topologyToDrawOptions } from './domain/topologyToDrawOptions';
-export type { DrawOptionsResult } from './domain/topologyToDrawOptions';
+export type { DrawOptionsResult, QualifyingDistribution } from './domain/topologyToDrawOptions';
 export { generateDrawFromTopology } from './domain/generateDrawFromTopology';
-export type { GenerationResult, StructureInfo } from './domain/generateDrawFromTopology';
+export type { GenerationOptions, GenerationResult, StructureInfo } from './domain/generateDrawFromTopology';
 export { validateTopology } from './domain/topologyValidator';
 export type { ValidationError } from './domain/topologyValidator';
 export { generatePreviewMatchUps } from './domain/previewGenerator';
@@ -17,8 +17,8 @@ export { playoffOffersFromProfile, playoffOffersByStructure, playoffGenerationPa
 export type { AvailablePlayoffProfile, PlayoffGenerationParams, OfferDrawDefinition } from './domain/playoffOffers';
 export { fitByNode, ledgerText, fitSentence } from './domain/drawFit';
 export { defaultQualifiers, eliminationQualifierCounts, eliminationQualifyingShape, qualifierCounts } from './domain/qualifierCounts';
-export { assignQualifyingSlots, depthLabel, parallelQualifying, qualifyingChains, qualifyingPaths, qualifyingSlots, routesQualifying } from './domain/qualifyingPaths';
-export type { QualifyingChain, QualifyingPath, QualifyingSlot } from './domain/qualifyingPaths';
+export { assignQualifyingBands, depthLabel, qualifyingChains, qualifyingPaths, qualifyingBands, qualifyingPools, qualifyingSlots, routesQualifying } from './domain/qualifyingPaths';
+export type { QualifyingBand, QualifyingChain, QualifyingPath, QualifyingSlot } from './domain/qualifyingPaths';
 export { lateEntry, lateEntryText } from './domain/lateEntry';
 export type { LateEntry, LateEntryRound } from './domain/lateEntry';
 export { eliminationRounds, feedRoundsProfileOf } from './domain/feedRounds';

@@ -1,6 +1,6 @@
-import { ScoreEntryIssue, ScoreEntryModel } from 'tods-competition-factory/score-entry-state';
-export { resolveEnding, enteredSets, completedSets, hasEntry, scoreString, discardedScore, isComplete, winningSide, matchUpStatus, scoreEntryIssue, unrecordedTiebreakSets, columns, isSettled, tiebreakOutstanding, cellValue } from 'tods-competition-factory/score-entry-state';
-export type { ScoreSlot, ColumnOptions, ScoreEntryIssue } from 'tods-competition-factory/score-entry-state';
+import { ScoreEntryIssue, ScoreEntryModel } from 'competition-factory/score-entry-state';
+export { resolveEnding, enteredSets, completedSets, hasEntry, scoreString, discardedScore, isComplete, winningSide, matchUpStatus, scoreEntryIssue, unrecordedTiebreakSets, columns, isSettled, tiebreakOutstanding, cellValue } from 'competition-factory/score-entry-state';
+export type { ScoreSlot, ColumnOptions, ScoreEntryIssue } from 'competition-factory/score-entry-state';
 export type ErrorOptions = {
     /** Names for the two sides, so a message can say who rather than "side 1". */
     sideNames?: [string, string];

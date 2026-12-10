@@ -1,4 +1,4 @@
-import { Tournament } from 'tods-competition-factory';
+import { Tournament } from 'competition-factory';
 import { Participant } from '../types';
 export type RenderCallback = () => void;
 export type DrawAssignmentMethod = 'assignDrawPosition' | 'assignDrawPositionBye' | 'removeDrawPositionAssignment';

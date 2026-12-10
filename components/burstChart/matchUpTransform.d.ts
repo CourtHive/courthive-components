@@ -9,7 +9,7 @@ import { SunburstDrawData } from './burstChart';
  */
 export declare function pickProgressionStructure(structures?: any[]): any | undefined;
 /**
- * Convert a tods-competition-factory `getEventData().drawsData[i].structures[0]`
+ * Convert a competition-factory `getEventData().drawsData[i].structures[0]`
  * object into the TODS-aligned SunburstDrawData that the sunburst consumes.
  */
 export declare function fromFactoryDrawData(structure: any): SunburstDrawData;

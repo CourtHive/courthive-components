@@ -1,4 +1,4 @@
-import { DistributionBin, RatingDistributionStats } from 'tods-competition-factory';
+import { DistributionBin, RatingDistributionStats } from 'competition-factory';
 import { ScaleBand } from 'd3';
 /**
  * The geometry and labels of a rating distribution chart, computed without a DOM. `ratingDistributionChart`
