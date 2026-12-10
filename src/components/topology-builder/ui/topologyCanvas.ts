@@ -3,14 +3,9 @@
  * Handles link creation interaction via port dragging.
  */
 import { buildStructureCard, getPortPosition, getCardWidth, getNumRounds } from './structureCard';
-import { getFeedRoundCapacities } from '../domain/feedRounds';
+import { qualifyingPaths, qualifyingPools, type QualifyingPath } from '../domain/qualifyingPaths';
+import { demandText, feederNames, isShared, overCapacity } from '../domain/qualifierCapacity';
 import { eliminationQualifyingShape, qualifiersOf } from '../domain/qualifierCounts';
-import {
-  PARALLEL_QUALIFYING_WARNING,
-  parallelQualifying,
-  qualifyingPaths,
-  type QualifyingPath
-} from '../domain/qualifyingPaths';
 import {
   carriesQualifiers,
   edgeDisplayType,
@@ -31,8 +26,15 @@ const isRoundRobin = (structureType: string) => structureType === ROUND_ROBIN;
 /**
  * A qualifying card's path, read from where it is drawn (CA, 2026-11-18): its depth, where its qualifiers go, and its
  * sections — one per qualifier, each the size the shape gives it: `Pre-qualifying → Qualifying · 8 sections of 4`.
+ * A card that shares its entries with a parallel card says so, with the pool's size (the cards' entrants together):
+ * `Qualifying → R1 · 4 sections of 4 · shared pool of 32`. Which entries play which card is decided on Generate.
  */
-function qualifyingPathInfo(node: TopologyNode, state: TopologyState, path?: QualifyingPath): string | undefined {
+function qualifyingPathInfo(
+  node: TopologyNode,
+  state: TopologyState,
+  path?: QualifyingPath,
+  sharedPool?: number
+): string | undefined {
   if (!path) return undefined;
   const next = state.edges.find((e) => e.sourceNodeId === node.id && carriesQualifiers(e, state.nodes));
   const target = state.nodes.find((n) => n.id === next?.targetNodeId);
@@ -42,12 +44,18 @@ function qualifyingPathInfo(node: TopologyNode, state: TopologyState, path?: Qua
     !isRoundRobin(node.structureType) && node.structureType !== FEED_IN && qualifiers > 1
       ? ` \u00b7 ${qualifiers} sections of ${eliminationQualifyingShape(node.drawSize, qualifiers).positions / qualifiers}`
       : '';
-  return `${path.label} \u2192 ${goesTo}${sections}`;
+  const shared = sharedPool === undefined ? '' : ` \u00b7 shared pool of ${sharedPool}`;
+  return `${path.label} \u2192 ${goesTo}${sections}${shared}`;
 }
 
-function computeAdvanceInfo(node: TopologyNode, state: TopologyState, path?: QualifyingPath): string | undefined {
+function computeAdvanceInfo(
+  node: TopologyNode,
+  state: TopologyState,
+  path?: QualifyingPath,
+  sharedPool?: number
+): string | undefined {
   if (node.stage === QUALIFYING) {
-    const info = qualifyingPathInfo(node, state, path);
+    const info = qualifyingPathInfo(node, state, path, sharedPool);
     if (info || !isRoundRobin(node.structureType)) return info;
   }
   if (!isRoundRobin(node.structureType)) return undefined;
@@ -250,45 +258,20 @@ export function buildTopologyCanvas(callbacks: CanvasCallbacks): UIPanel<Topolog
     return annotationsByNode;
   }
 
+  /**
+   * A structure sent more qualifiers than a round has positions for: on its card. Parallel qualifying structures into
+   * one round are counted together, as the validator counts them.
+   */
   function computeNodeWarnings(state: TopologyState): Map<string, string[]> {
-    const feedEdgesByTarget = new Map<string, { targetRound: number; qp: number; warning: string }[]>();
-    for (const edge of state.edges) {
-      if (!carriesQualifiers(edge, state.nodes)) continue;
-      const targetRound = edge.targetRoundNumber || 1;
-      if (targetRound <= 1) continue;
-      const source = state.nodes.find((n) => n.id === edge.sourceNodeId);
-      if (!source || source.stage !== QUALIFYING) continue;
-      if (!feedEdgesByTarget.has(edge.targetNodeId)) feedEdgesByTarget.set(edge.targetNodeId, []);
-      const qp = qualifiersOf(source);
-      feedEdgesByTarget.get(edge.targetNodeId)!.push({
-        targetRound,
-        qp,
-        warning: `Round ${targetRound} needs fed drawPositions to accommodate ${source.structureName} link`
-      });
-    }
     const nodeWarnings = new Map<string, string[]>();
-    for (const [targetId, entries] of feedEdgesByTarget) {
-      const target = state.nodes.find((n) => n.id === targetId);
-      if (!target) continue;
-      const feedCapacities = getFeedRoundCapacities(target.drawSize, target.structureOptions);
-      const demandByRound = new Map<number, number>();
-      for (const entry of entries) {
-        demandByRound.set(entry.targetRound, (demandByRound.get(entry.targetRound) || 0) + entry.qp);
-      }
-      const warnings: string[] = [];
-      for (const entry of entries) {
-        const capacity = feedCapacities.get(entry.targetRound) || 0;
-        const demand = demandByRound.get(entry.targetRound) || 0;
-        if (capacity < demand) warnings.push(entry.warning);
-      }
-      if (warnings.length > 0) nodeWarnings.set(targetId, warnings);
+    for (const demand of overCapacity(state)) {
+      const { target, roundNumber, feeders } = demand;
+      const warning =
+        roundNumber > 1 && !isShared(demand)
+          ? `Round ${roundNumber} needs fed drawPositions to accommodate ${feeders[0].node.structureName} link`
+          : `Round ${roundNumber} has ${demandText(demand)} (${feederNames(demand)})`;
+      nodeWarnings.set(target.id, [...(nodeWarnings.get(target.id) ?? []), warning]);
     }
-    // a second qualifying chain into the same MAIN round: the validator's warning, on its card
-    for (const node of parallelQualifying(state))
-      nodeWarnings.set(node.id, [
-        ...(nodeWarnings.get(node.id) ?? []),
-        PARALLEL_QUALIFYING_WARNING(node.structureName)
-      ]);
     return nodeWarnings;
   }
 
@@ -395,6 +378,9 @@ export function buildTopologyCanvas(callbacks: CanvasCallbacks): UIPanel<Topolog
     travelled = following ? (callbacks.journeyEdges?.() ?? new Set()) : new Set();
 
     const paths = qualifyingPaths(state);
+    const pools = qualifyingPools(state);
+    const sharedPool = (nodeId: string) =>
+      pools.get(nodeId)?.sharedWith.length ? pools.get(nodeId)!.entrants : undefined;
     for (const node of state.nodes) {
       const playoffOffers = addingPlayoffs
         ? {
@@ -409,7 +395,7 @@ export function buildTopologyCanvas(callbacks: CanvasCallbacks): UIPanel<Topolog
         nodesWithWinnerLink.has(node.id),
         annotationsByNode.get(node.id),
         nodeWarnings.get(node.id),
-        computeAdvanceInfo(node, state, paths.get(node.id)),
+        computeAdvanceInfo(node, state, paths.get(node.id), sharedPool(node.id)),
         positionChipsByNode.get(node.id),
         {
           playoffOffers,

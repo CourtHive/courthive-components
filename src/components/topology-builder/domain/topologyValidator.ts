@@ -3,10 +3,10 @@
  */
 import { carriesQualifiers, isRoundWinnerEdge, traversesByFinishingPosition } from './edgeTraversal';
 import { getFeedRoundCapacities, getNodeTotalRounds, getNodeLosersForRound } from './feedRounds';
-import { PARALLEL_QUALIFYING_WARNING, parallelQualifying } from './qualifyingPaths';
+import { demandText, feederNames, isShared, overCapacity } from './qualifierCapacity';
 import { defaultProblemMessage } from '../../roundProfile/roundProfileEditor';
 import { validateRoundProfile } from '../../roundProfile/roundProfileLogic';
-import { qualifiersOf } from './qualifierCounts';
+import { pathKey, qualifyingPaths } from './qualifyingPaths';
 
 // constants and types
 import { drawDefinitionConstants } from 'competition-factory';
@@ -46,16 +46,25 @@ export function validateTopology(state: TopologyState): ValidationError[] {
 }
 
 /**
- * A second qualifying chain into the same MAIN round: its entries' path is the first chain's, so the builder cannot
- * tell which structure each belongs to (CA, 2026-11-18). One card is a draw with sections; raise its qualifiers.
+ * Parallel qualifying: several chains into the same MAIN round are valid, and their cards share one pool of entries.
+ * The shape itself raises nothing. Their qualifiers together must fit the round (`validateQualifyingFeedCapacity`),
+ * and the cards of one pool are told apart by name: the generated structures carry the cards' names, and the fit, the
+ * consolation links and the director read a structure by it.
  */
 function validateParallelQualifying(state: TopologyState, errors: ValidationError[]): void {
-  for (const node of parallelQualifying(state)) {
-    errors.push({
-      severity: 'warning',
-      message: PARALLEL_QUALIFYING_WARNING(node.structureName),
-      nodeId: node.id
-    });
+  const named = new Set<string>();
+  for (const [nodeId, path] of qualifyingPaths(state)) {
+    const node = state.nodes.find((n) => n.id === nodeId);
+    if (!node) continue;
+    const key = `${pathKey(path)}:${node.structureName}`;
+    if (named.has(key)) {
+      errors.push({
+        severity: 'error',
+        message: `Two qualifying structures into the same round are named "${node.structureName}": give each its own name`,
+        nodeId
+      });
+    }
+    named.add(key);
   }
 }
 
@@ -238,43 +247,33 @@ function validateQualifyingStructures(
   }
 }
 
+/**
+ * A round takes no more qualifiers than the positions that enter it. The demand on a round is every qualifying
+ * structure linked into it, together: parallel structures share the round's positions. Over a round's positions is an
+ * error, on the structure fed, whether one structure or several send them: the factory refuses the draw, so Generate
+ * would only fail there.
+ */
 function validateQualifyingFeedCapacity(state: TopologyState, errors: ValidationError[]): void {
-  const feedEdgesByTarget = new Map<
-    string,
-    { edgeId: string; targetRound: number; qp: number; sourceName: string }[]
-  >();
-  for (const edge of state.edges) {
-    if (!carriesQualifiers(edge, state.nodes)) continue;
-    const targetRound = edge.targetRoundNumber || 1;
-    if (targetRound <= 1) continue;
-    const source = state.nodes.find((n) => n.id === edge.sourceNodeId);
-    if (!source || source.stage !== QUALIFYING) continue;
-    if (!feedEdgesByTarget.has(edge.targetNodeId)) feedEdgesByTarget.set(edge.targetNodeId, []);
-    const qp = qualifiersOf(source);
-    feedEdgesByTarget
-      .get(edge.targetNodeId)!
-      .push({ edgeId: edge.id, targetRound, qp, sourceName: source.structureName });
-  }
-  for (const [targetId, entries] of feedEdgesByTarget) {
-    const target = state.nodes.find((n) => n.id === targetId);
-    if (!target) continue;
-    const feedCapacities = getFeedRoundCapacities(target.drawSize, target.structureOptions);
-    const demandByRound = new Map<number, number>();
-    for (const entry of entries) {
-      demandByRound.set(entry.targetRound, (demandByRound.get(entry.targetRound) || 0) + entry.qp);
+  for (const demand of overCapacity(state)) {
+    const { target, roundNumber, feeders } = demand;
+    if (isShared(demand)) {
+      errors.push({
+        severity: 'error',
+        message: `"${target.structureName}" round ${roundNumber} has insufficient capacity for the ${feederNames(demand)} links: ${demandText(demand)}`,
+        nodeId: target.id
+      });
+      continue;
     }
-    for (const { edgeId, targetRound, sourceName } of entries) {
-      const capacity = feedCapacities.get(targetRound) || 0;
-      const demand = demandByRound.get(targetRound) || 0;
-      if (capacity < demand) {
-        errors.push({
-          severity: 'warning',
-          message: `"${target.structureName}" round ${targetRound} is not a feed round or has insufficient capacity for ${sourceName} link`,
-          nodeId: targetId,
-          edgeId
-        });
-      }
-    }
+    const [{ edgeId, node }] = feeders;
+    errors.push({
+      severity: 'error',
+      message:
+        roundNumber > 1
+          ? `"${target.structureName}" round ${roundNumber} is not a feed round or has insufficient capacity for ${node.structureName} link`
+          : `"${target.structureName}" round ${roundNumber} has insufficient capacity for ${node.structureName} link: ${demandText(demand)}`,
+      nodeId: target.id,
+      edgeId
+    });
   }
 }
 

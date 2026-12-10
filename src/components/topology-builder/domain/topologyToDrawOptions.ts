@@ -7,6 +7,7 @@
  * structure shape (SE, FEED_IN, ROUND_ROBIN, AD_HOC).
  */
 import { carriesQualifiers, traversesByFinishingPosition } from './edgeTraversal';
+import type { ScaleAttributes, flightConstants } from 'competition-factory';
 import type { TopologyState, TopologyNode, TopologyEdge } from '../types';
 import { drawDefinitionConstants } from 'competition-factory';
 import { defaultQualifiers } from './qualifierCounts';
@@ -88,7 +89,26 @@ function inferFactoryDrawType(state: TopologyState, mainNode: TopologyNode): str
   return SINGLE_ELIMINATION;
 }
 
-export function topologyToDrawOptions(state: TopologyState): DrawOptionsResult {
+type DrawDefinitionConstants = typeof drawDefinitionConstants;
+
+/**
+ * How parallel qualifying structures (several into one MAIN round) share their pool of entries: the host's choice,
+ * forwarded to the factory's `generateDrawDefinition` as given. The builder offers no control for it and sets none of
+ * it: left out, the factory's defaults apply (SEEDED when `scaleAttributes` are given, otherwise RANDOM).
+ */
+export interface QualifyingDistribution {
+  /** SEEDED: split by scale value; RANDOM: shuffled, seeds kept apart; OPERATOR: nobody positioned. */
+  qualifyingGroupMethod?:
+    | DrawDefinitionConstants['QUALIFYING_GROUP_SEEDED']
+    | DrawDefinitionConstants['QUALIFYING_GROUP_RANDOM']
+    | DrawDefinitionConstants['QUALIFYING_GROUP_OPERATOR'];
+  /** SEEDED: how the ordered pool is dealt, as flights are split. */
+  splitMethod?: (typeof flightConstants)['SPLIT_SHUTTLE' | 'SPLIT_WATERFALL' | 'SPLIT_LEVEL_BASED'];
+  /** The scale the pool is ordered by (SEEDED), or whose top entries are kept apart (RANDOM). */
+  scaleAttributes?: ScaleAttributes;
+}
+
+export function topologyToDrawOptions(state: TopologyState, distribution?: QualifyingDistribution): DrawOptionsResult {
   const mainNode = state.nodes.find((n) => n.stage === MAIN);
   if (!mainNode) {
     throw new Error('No main structure node found');
@@ -135,6 +155,11 @@ export function topologyToDrawOptions(state: TopologyState): DrawOptionsResult {
   if (qualifyingNodes.length > 0) {
     applyQualifyingProfiles(drawOptions, qualifyingNodes, state);
   }
+
+  const { qualifyingGroupMethod, splitMethod, scaleAttributes } = distribution ?? {};
+  if (qualifyingGroupMethod !== undefined) drawOptions.qualifyingGroupMethod = qualifyingGroupMethod;
+  if (splitMethod !== undefined) drawOptions.splitMethod = splitMethod;
+  if (scaleAttributes !== undefined) drawOptions.scaleAttributes = scaleAttributes;
 
   const postGenerationMethods: any[] = [];
 
@@ -270,7 +295,8 @@ function buildPlayoffOptions(
  * One qualifying profile per chain into MAIN, its cards deepest first: the factory generates a profile's structures as
  * a chain, each feeding the next (pre-qualifying, then qualifying). Cards were grouped by the round their own edge
  * targets, so a pre-qualifying card joined MAIN's R1 group wherever its chain led, and two parallel cards into one
- * round were generated as a chain.
+ * round were generated as a chain. Chains into the same MAIN round are profiles with the same `roundTarget`: the
+ * factory generates them as parallel qualifying structures sharing that round's pool of entries.
  */
 function applyQualifyingProfiles(drawOptions: any, qualifyingNodes: TopologyNode[], state: TopologyState): void {
   const chains = qualifyingChains(state);
