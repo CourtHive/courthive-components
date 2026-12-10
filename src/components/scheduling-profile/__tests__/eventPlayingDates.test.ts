@@ -1,6 +1,6 @@
 import { filterCatalog, countNotPlayingRounds, roundPlaysOnDate } from '../domain/catalogProjections';
 import type { CatalogRoundItem, SchedulingProfile, RoundProfile } from '../types';
-import { mocksEngine, tournamentEngine } from 'tods-competition-factory';
+import { mocksEngine, tournamentEngine } from 'competition-factory';
 import { validateProfile } from '../domain/validateProfile';
 import { roundKeyString } from '../domain/utils';
 import { ProfileStore } from '../engine/profileStore';

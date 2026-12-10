@@ -9,7 +9,7 @@
 import { TournamentCardData, TournamentEntryFee, TournamentStatusPill } from './types';
 import { extractCourtSvgSport, extractImageURL, formatDateRange, formatVenueLocation } from '../../helpers/cards';
 import { resolveTournamentStatus, type StatusResolverInput } from './statusResolver';
-import { tournamentGovernor } from 'tods-competition-factory';
+import { tournamentGovernor } from 'competition-factory';
 import { CourtSport } from '../courts/courtSvgUtil';
 import { formatFeeRange } from './feeFormatter';
 

@@ -3,11 +3,11 @@
  * SunburstDrawData intermediate format consumed by burstChart.
  *
  * Two adapters:
- * - fromFactoryDrawData: tods-competition-factory getEventData().drawsData structure → SunburstDrawData
+ * - fromFactoryDrawData: competition-factory getEventData().drawsData structure → SunburstDrawData
  * - fromLegacyDraw: legacy TournamentDraw JSON (R128/R64/.../W) → SunburstDrawData
  */
 
-import { drawDefinitionConstants, entryStatusConstants } from 'tods-competition-factory';
+import { drawDefinitionConstants, entryStatusConstants } from 'competition-factory';
 import { competitivenessForMatchUp } from './competitiveness';
 import type { SunburstDrawData, SunburstMatchUp, SunburstSide } from './burstChart';
 
@@ -46,11 +46,11 @@ export function pickProgressionStructure(structures?: any[]): any | undefined {
 }
 
 // ============================================================================
-// fromFactoryDrawData — tods-competition-factory → SunburstDrawData
+// fromFactoryDrawData — competition-factory → SunburstDrawData
 // ============================================================================
 
 /**
- * Convert a tods-competition-factory `getEventData().drawsData[i].structures[0]`
+ * Convert a competition-factory `getEventData().drawsData[i].structures[0]`
  * object into the TODS-aligned SunburstDrawData that the sunburst consumes.
  */
 export function fromFactoryDrawData(structure: any): SunburstDrawData {

@@ -15,7 +15,7 @@ import 'vanillajs-datepicker/css/datepicker.css';
 import { createAvailabilityGrid } from '../../components/availability-grid/ui/availabilityGrid';
 import { openDatepicker, pickDay, datepickerFor } from '../helpers/datepickerHelpers';
 import type { Meta, StoryObj } from '@storybook/html-vite';
-import { mocksEngine } from 'tods-competition-factory';
+import { mocksEngine } from 'competition-factory';
 import { expect, waitFor } from 'storybook/test';
 
 const meta: Meta = {

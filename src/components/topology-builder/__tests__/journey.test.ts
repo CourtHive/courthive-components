@@ -2,7 +2,7 @@
  * Journey mode's reading of a participant's matchUps: steps in play order, the links travelled, a nameless summary.
  */
 import { journeyEdgeIds, journeyStepsFromMatchUps, journeySummary, stepsByNode } from '../domain/journey';
-import { mocksEngine, tournamentEngine, tools } from 'tods-competition-factory';
+import { mocksEngine, tournamentEngine, tools } from 'competition-factory';
 import { describe, expect, it } from 'vitest';
 
 import type { TopologyState } from '../types';

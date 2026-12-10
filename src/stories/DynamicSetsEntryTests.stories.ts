@@ -8,7 +8,7 @@
  * finished set standing in for its fields, the headings standing over their cells, and Enter moving on
  * or submitting.
  */
-import { matchUpStatusConstants } from 'tods-competition-factory';
+import { matchUpStatusConstants } from 'competition-factory';
 import { regionCard, one } from './helpers/scoreRegionCard';
 import { expect, fn, waitFor } from 'storybook/test';
 import { user } from './helpers/trustedUser';

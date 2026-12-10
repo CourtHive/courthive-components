@@ -5,7 +5,7 @@
  */
 
 // ============================================================================
-// Policy Data Shape (matches tods-competition-factory)
+// Policy Data Shape (matches competition-factory)
 // ============================================================================
 
 export interface MinutesEntry {

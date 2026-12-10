@@ -5,7 +5,7 @@
  * in entry mode). The behavior is pinned in the Tests stories; these are the states a reviewer should see.
  */
 
-import { mocksEngine, tournamentEngine, eventConstants } from 'tods-competition-factory';
+import { mocksEngine, tournamentEngine, eventConstants } from 'competition-factory';
 import { renderCollectionCard } from '../components/scorecard/renderCollectionCard';
 import { renderScorecard } from '../components/scorecard/renderScorecard';
 import { compositions } from '../compositions/compositions';

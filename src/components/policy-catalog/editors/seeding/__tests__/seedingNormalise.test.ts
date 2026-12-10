@@ -28,7 +28,10 @@ describe('normaliseSeedingProfile', () => {
   });
 
   it('leaves the object form alone', () => {
-    const profile = { positioning: 'CLUSTER' as const, drawTypes: { RR: { positioning: 'WATERFALL' as const } } };
+    const profile = {
+      positioning: 'CLUSTER' as const,
+      drawTypes: { ROUND_ROBIN: { positioning: 'WATERFALL' as const } }
+    };
     expect(normaliseSeedingProfile(profile)).toEqual(profile);
   });
 
@@ -37,8 +40,10 @@ describe('normaliseSeedingProfile', () => {
   });
 
   it('drops a drawTypes key only when the override itself is absent', () => {
-    const profile = normaliseSeedingProfile({ drawTypes: { RR: undefined as never, SE: 'CLUSTER' } });
-    expect(profile?.drawTypes).toEqual({ SE: { positioning: 'CLUSTER' } });
+    const profile = normaliseSeedingProfile({
+      drawTypes: { ROUND_ROBIN: undefined as never, SINGLE_ELIMINATION: 'CLUSTER' }
+    });
+    expect(profile?.drawTypes).toEqual({ SINGLE_ELIMINATION: { positioning: 'CLUSTER' } });
   });
 });
 

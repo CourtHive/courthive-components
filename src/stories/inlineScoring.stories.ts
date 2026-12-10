@@ -13,7 +13,7 @@
  * - Composition editor: what happens when any composition enters inline scoring mode
  */
 
-import { matchUpStatusConstants, mocksEngine, queryGovernor } from 'tods-competition-factory';
+import { matchUpStatusConstants, mocksEngine, queryGovernor } from 'competition-factory';
 import { renderInlineMatchUp } from '../components/inline-scoring/renderInlineMatchUp';
 import { InlineScoringManager } from '../components/inline-scoring/inlineScoringManager';
 import { renderContainer } from '../components/renderStructure/renderContainer';

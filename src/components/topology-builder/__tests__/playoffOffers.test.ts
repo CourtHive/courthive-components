@@ -12,7 +12,7 @@ import {
   playoffGenerationParams,
   offerStructureName
 } from '../domain/playoffOffers';
-import { mocksEngine, tournamentEngine } from 'tods-competition-factory';
+import { mocksEngine, tournamentEngine } from 'competition-factory';
 import { beforeEach, describe, expect, it } from 'vitest';
 
 const PLAYOFF_1_16 = 'Playoff 1-16';

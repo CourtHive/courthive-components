@@ -1,6 +1,6 @@
 import { applyCompositionColors } from '../../styles/applyCompositionColors';
 import { roundContainerStyle } from '../../styles/roundContainerStyle';
-import { tournamentEngine } from 'tods-competition-factory';
+import { tournamentEngine } from 'competition-factory';
 import { structureStyle } from '../../styles/structureStyle';
 import { roundStyle } from '../../styles/roundStyle';
 import { buildPathIndex } from './structurePaths';

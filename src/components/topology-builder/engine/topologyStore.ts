@@ -2,7 +2,7 @@
  * Topology Store — Observable state management for topology builder.
  * Manages nodes, edges, selection, and auto-layout.
  */
-import { drawDefinitionConstants } from 'tods-competition-factory';
+import { drawDefinitionConstants } from 'competition-factory';
 import { getNodeLosersForRound } from '../domain/feedRounds';
 import { getCardWidth } from '../ui/structureCard';
 import type { TopologyNode, TopologyEdge, TopologyState, TopologyChangeListener, TopologyMode } from '../types';

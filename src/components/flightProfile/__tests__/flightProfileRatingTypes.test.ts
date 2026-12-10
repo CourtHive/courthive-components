@@ -1,5 +1,5 @@
 import { getFlightProfileFormItems, SCALE_NAME, SCALE_TYPE } from '../getFlightProfileFormItems';
-import { factoryConstants } from 'tods-competition-factory';
+import { factoryConstants } from 'competition-factory';
 import { describe, expect, it } from 'vitest';
 
 const { RATING, RANKING } = factoryConstants.scaleConstants;

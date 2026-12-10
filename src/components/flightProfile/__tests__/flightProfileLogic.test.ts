@@ -1,4 +1,4 @@
-import { eventConstants } from 'tods-competition-factory';
+import { eventConstants } from 'competition-factory';
 import { describe, it, expect } from 'vitest';
 
 const { DOUBLES, SINGLES } = eventConstants;

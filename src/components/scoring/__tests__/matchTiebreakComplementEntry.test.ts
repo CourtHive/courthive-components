@@ -6,7 +6,7 @@
  * a paste, the shifted upper row, and entry with complements off — is browser input, asserted in
  * `src/stories/MatchTiebreakEntryTests.stories.ts` and `src/stories/MatchTiebreakComplementTests.stories.ts`.
  */
-import { scoreGovernor } from 'tods-competition-factory';
+import { scoreGovernor } from 'competition-factory';
 import { expect, it } from 'vitest';
 
 it.each([0, 1, 8, 9, 10, 16])('uses the real factory complement for low score %i on either side', (lowValue) => {

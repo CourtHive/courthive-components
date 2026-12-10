@@ -14,8 +14,8 @@
 
 import { getSetFormatForIndex, matchUpConfigFor } from '../dynamicSetsLogic';
 import { MATCH_FORMATS } from '../../../../constants/matchUpFormats';
-import { tools } from 'tods-competition-factory';
 import { describe, it, expect } from 'vitest';
+import { tools } from 'competition-factory';
 
 /**
  * Replicates the getSetFormat logic from dynamicSetsApproach.ts

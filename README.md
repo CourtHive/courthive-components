@@ -395,10 +395,10 @@ openScoreEntryDialog(params);
 
 ## Integration with Competition Factory
 
-Components read the CODES records that [tods-competition-factory](https://www.npmjs.com/package/tods-competition-factory) produces:
+Components read the CODES records that [competition-factory](https://www.npmjs.com/package/competition-factory) produces:
 
 ```javascript
-import { tournamentEngine } from 'tods-competition-factory';
+import { tournamentEngine } from 'competition-factory';
 import { renderMatchUp, openScoreEntryDialog } from 'courthive-components';
 
 // Get match data from factory

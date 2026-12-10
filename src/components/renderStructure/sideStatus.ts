@@ -1,4 +1,4 @@
-import { matchUpStatusConstants } from 'tods-competition-factory';
+import { matchUpStatusConstants } from 'competition-factory';
 
 // constants and types
 import type { MatchUp, Participant } from '../../types';
@@ -44,21 +44,15 @@ const SIDE_PILL_STATUSES = new Set<string>([
  * sideNumber: 1 }, { sideNumber: 2 }]` — unambiguous that only side 1 exited — and rendered `WO` on
  * both sides.
  *
- * READ ORDER. `sideExitProvenance` is the first-class record and is preferred. It is a declared
- * field on `MatchUp` as of factory 7.0.0, mirrored onto this package's own `MatchUp` in
- * `src/types.ts`, so it is read directly. It used to be read through an `as unknown as` view; the
- * stated reason — that CI resolves the published package, where the field was absent — was a
- * misdiagnosis. A cast is erased at runtime and never governed whether the read found anything, and
- * this package's `MatchUp` carries `[key: string]: any` regardless. The declaration is what makes
- * the read typed; nothing about the access changed.
+ * The factory's in-context match-up projects each stored receipt onto its current side number.
+ * Use that projection for both legacy positions and feeder-keyed records. A receipt for an
+ * ordinary arrival carries no exit status.
  *
- * `matchUpStatusCodes` REMAINS the fallback and is deliberately retained (CA, 2026-09-22). Its
- * provenance tenant is deprecated in factory 7.0.0 §24 and will be evicted behind `schemaWriteMode`,
- * but `sideExitProvenance` is a PERSISTED field whose writes are gated on `writeNativeEnabled()` —
- * false under LEGACY mode. So this path is the only one that renders an exit for a matchUp last
- * mutated by factory 6.x, still inside this package's peer range, or by a LEGACY-mode consumer.
- * It is consulted only when provenance is absent, so it costs nothing. Do not remove it without
- * re-opening that decision.
+ * `matchUpStatusCodes` remains a READ-ONLY fallback, for records written before factory 8.0.0. The
+ * factory no longer writes or accepts that positional array, and any 8.x write removes it from the
+ * matchUps it touches, but a record no 8.x write has touched still holds it, and for a matchUp last
+ * mutated by factory 6.x it is the only place the exit is recorded. It is consulted only when
+ * provenance is absent, so it costs nothing on a current record.
  *
  * A BARE `{ sideNumber }` ELEMENT IS A RESERVED SLOT, NOT AN EXIT. It is how the engine records a
  * side whose origin is not yet known, and it is exactly the element that must not raise a badge.
@@ -68,9 +62,13 @@ const SIDE_PILL_STATUSES = new Set<string>([
  */
 export function sidesCarryingExit(matchUp?: MatchUp): Set<number> | undefined {
   const provenance = matchUp?.sideExitProvenance;
-  if (provenance) {
-    const named = [1, 2].filter((sideNumber) => provenance[sideNumber]);
-    if (named.length) return new Set(named);
+  if (provenance?.[1] || provenance?.[2]) {
+    return new Set(
+      [1, 2].filter((sideNumber) => {
+        const status = provenance[sideNumber]?.matchUpStatus;
+        return status !== undefined && EXIT_STATUSES.has(status);
+      })
+    );
   }
 
   const codes = matchUp?.matchUpStatusCodes;
@@ -106,8 +104,11 @@ export function sidesCarryingExit(matchUp?: MatchUp): Set<number> | undefined {
 export function sideExitStatus(matchUp?: MatchUp, sideNumber?: number): string | undefined {
   if (sideNumber !== 1 && sideNumber !== 2) return undefined;
 
-  const provenanceStatus = matchUp?.sideExitProvenance?.[sideNumber]?.matchUpStatus;
-  if (provenanceStatus) return EXIT_STATUSES.has(provenanceStatus) ? provenanceStatus : undefined;
+  const provenance = matchUp?.sideExitProvenance;
+  if (provenance?.[1] || provenance?.[2]) {
+    const status = provenance[sideNumber]?.matchUpStatus;
+    return status && EXIT_STATUSES.has(status) ? status : undefined;
+  }
 
   const codes = matchUp?.matchUpStatusCodes;
   if (!Array.isArray(codes)) return undefined;

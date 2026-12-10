@@ -5,7 +5,7 @@
  */
 import { DisplaySettingsModel, displayToggleChecked, participantDetailValue } from '../displaySettingsModel';
 import { displaySettingsPreviewMatchUps } from '../displaySettingsPreview';
-import { mocksEngine, tournamentEngine } from 'tods-competition-factory';
+import { mocksEngine, tournamentEngine } from 'competition-factory';
 import { compositions } from '../../../compositions/compositions';
 import { describe, expect, it } from 'vitest';
 

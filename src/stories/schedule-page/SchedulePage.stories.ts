@@ -711,7 +711,7 @@ export const GridCellEvents = {
 };
 
 // ============================================================================
-// Factory Backed — full scheduling workflow via tods-competition-factory
+// Factory Backed — full scheduling workflow via competition-factory
 // ============================================================================
 
 export const FactoryBacked = {
@@ -723,7 +723,7 @@ export const FactoryBacked = {
     const info = document.createElement('div');
     info.style.cssText = INFO_STYLE;
     info.innerHTML = [
-      '<strong>Factory-Backed Schedule Page</strong> — wired to tods-competition-factory.',
+      '<strong>Factory-Backed Schedule Page</strong> — wired to competition-factory.',
       '5 events (MS 32, MD 16, WS 32, WD 16, Team 8), 2 venues (12 courts), 4 active weekend dates.',
       'Drag matchUps from the catalog onto the grid to schedule. Drag from grid back to catalog to unschedule.',
       'Date navigation rebuilds the grid from factory state. Conflicts appear in the issues panel.',

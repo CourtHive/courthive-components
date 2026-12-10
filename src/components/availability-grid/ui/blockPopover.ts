@@ -8,7 +8,7 @@
 import tippy, { type Instance as TippyInstance } from 'tippy.js';
 import 'tippy.js/dist/tippy.css';
 import { showModernTimePicker } from './modernTimePicker';
-import { availability, type AvailabilityEngine } from 'tods-competition-factory';
+import { availability, type AvailabilityEngine } from 'competition-factory';
 
 const { BLOCK_TYPES } = availability;
 type BlockType = availability.BlockType;

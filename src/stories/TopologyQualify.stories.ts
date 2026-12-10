@@ -3,7 +3,7 @@ import '../components/topology-builder/ui/topology-builder.css';
 import { TopologyBuilderControl } from '../components/topology-builder/controller/topologyBuilderControl';
 import { topologyToDrawOptions } from '../components/topology-builder/domain/topologyToDrawOptions';
 import type { EntryChange, TopologyNode } from '../components/topology-builder/types';
-import { mocksEngine, tournamentEngine } from 'tods-competition-factory';
+import { mocksEngine, tournamentEngine } from 'competition-factory';
 import type { Meta, StoryObj } from '@storybook/html-vite';
 import { user } from './helpers/trustedUser';
 import { expect } from 'storybook/test';

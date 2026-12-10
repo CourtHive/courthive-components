@@ -2,7 +2,7 @@
  * Test using factory's generateOutcomeFromScoreString with preserveSideOrder: true
  * to replace custom winningSide calculation
  */
-import { tournamentEngine } from 'tods-competition-factory';
+import { tournamentEngine } from 'competition-factory';
 import { describe, it, expect } from 'vitest';
 
 const FORMAT_SET3_TB7 = 'SET3-S:6/TB7';

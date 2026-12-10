@@ -16,7 +16,7 @@ import type {
   SeedingProfileUnion,
   SeedsCountThreshold,
   SeedingPolicy
-} from 'tods-competition-factory';
+} from 'competition-factory';
 
 export type { SeedsCountThreshold, PolicySeedingProfile, DrawSeedingProfile };
 

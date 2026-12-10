@@ -3,7 +3,7 @@
  * (`statusOutOfScope`, from the host's `SCORE` action); this module only says so, in the host's labels. The DOM
  * notice that shows these sentences is `statusScopeNotice.ts`, kept apart so this stays importable without a DOM.
  */
-import { statusOutOfScope } from 'tods-competition-factory/score-entry-state';
+import { statusOutOfScope } from 'competition-factory/score-entry-state';
 import { endingLabels } from './irregularEnding';
 
 import type { ScoringModalLabels } from '../types';

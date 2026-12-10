@@ -5,7 +5,7 @@
 import { renderContainer } from '../components/renderStructure/renderContainer';
 import { renderStructure } from '../components/renderStructure/renderStructure';
 import { compositions } from '../compositions/compositions';
-import { mocksEngine, drawDefinitionConstants, participantConstants } from 'tods-competition-factory';
+import { mocksEngine, drawDefinitionConstants, participantConstants } from 'competition-factory';
 
 const { SINGLE_ELIMINATION, FEED_IN, MAIN, QUALIFYING } = drawDefinitionConstants;
 const { INDIVIDUAL } = participantConstants;

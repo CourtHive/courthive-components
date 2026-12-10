@@ -15,7 +15,7 @@
  * seventh ending added to the vocabulary is covered the day it is added rather than the day someone
  * remembers.
  */
-import { matchUpStatusConstants } from 'tods-competition-factory';
+import { matchUpStatusConstants } from 'competition-factory';
 import { describe, it, expect } from 'vitest';
 import {
   applyIrregularEndingToValidation,

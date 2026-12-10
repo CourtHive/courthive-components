@@ -1,7 +1,7 @@
 /**
  * Toolbar — Top bar using controlBar with barButton/dropDownButton.
  */
-import { drawDefinitionConstants } from 'tods-competition-factory';
+import { drawDefinitionConstants } from 'competition-factory';
 import { controlBar } from '../../controlBar/controlBar';
 import { validateTopology } from '../domain/topologyValidator';
 import type { TopologyMode, TopologyState, TopologyTemplate, UIPanel } from '../types';

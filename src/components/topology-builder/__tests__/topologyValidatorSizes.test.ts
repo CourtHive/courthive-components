@@ -1,5 +1,5 @@
-import { mocksEngine, tournamentEngine } from 'tods-competition-factory';
 import { topologyToDrawOptions } from '../domain/topologyToDrawOptions';
+import { mocksEngine, tournamentEngine } from 'competition-factory';
 import { validateTopology } from '../domain/topologyValidator';
 import { standardTemplates } from '../domain/templates';
 import { describe, expect, it } from 'vitest';

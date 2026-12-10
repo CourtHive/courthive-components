@@ -18,7 +18,7 @@ import type {
 } from '../types';
 import { roundKeyString, roundLabel, pickRoundKey } from './utils';
 
-import { drawDefinitionConstants } from 'tods-competition-factory';
+import { drawDefinitionConstants } from 'competition-factory';
 
 const { ROUND_ROBIN, ROUND_ROBIN_WITH_PLAYOFF } = drawDefinitionConstants;
 

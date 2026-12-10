@@ -1,5 +1,5 @@
 import { renderIndividual } from '../components/renderStructure/renderIndividual';
-import { genderConstants, entryStatusConstants } from 'tods-competition-factory';
+import { genderConstants, entryStatusConstants } from 'competition-factory';
 
 const { MALE, FEMALE } = genderConstants;
 const { LUCKY_LOSER } = entryStatusConstants;

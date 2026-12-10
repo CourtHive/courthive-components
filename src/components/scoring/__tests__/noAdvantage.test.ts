@@ -18,8 +18,8 @@
  * keeps agreeing if the engine's rule ever changes. The literal is stated in the comment so a reader
  * can see what is meant without running anything.
  */
-import { scoreGovernor, tools } from 'tods-competition-factory';
 import { completeTiebreakOnly } from '../logic/tiebreakEntry';
+import { scoreGovernor, tools } from 'competition-factory';
 import { describe, it, expect } from 'vitest';
 import {
   shouldApplySmartComplement,
@@ -57,7 +57,7 @@ describe('the parsed format carries `NoAD`, and this module now reads it', () =>
 describe('a no-advantage GAMES complement', () => {
   it("completes a 5 to the factory's answer, which for S:6NOAD is 7 — NOAD is about games, not the set margin", () => {
     const setFormat = getSetFormatForIndex(0, matchUpConfigFor(SET_NOAD));
-    const expected = scoreGovernor.getSetComplement({ lowValue: 5, setTo: 6, NoAD: true, isSide1: true });
+    const expected = scoreGovernor.getSetComplement({ lowValue: 5, setTo: 6, isSide1: true });
 
     // `NOAD` on a set is no-advantage GAMES; the set is still won by two, so a 5 faces a 7 exactly as in
     // an advantage set. Factory #5076 (CA, 2026-10-01) settled it — the one-game set margin is `WB1`.

@@ -55,6 +55,15 @@ describe('the exit pill belongs to the exiting side', () => {
     expect(pillCount(matchUp)).toBe(1);
   });
 
+  it('keeps the walkover on the exiting side when the other receipt is a played arrival', () => {
+    const matchUp = base({
+      matchUpStatus: 'WALKOVER',
+      sideExitProvenance: { 1: { previousMatchUpStatus: 'COMPLETED' }, 2: { matchUpStatus: 'WALKOVER' } },
+      matchUpStatusCodes: [{ sideNumber: 1, matchUpStatus: 'WALKOVER' }]
+    });
+    expect(pillSides(matchUp)).toEqual([2]);
+  });
+
   it('prefers sideExitProvenance when present', () => {
     const matchUp = base({
       matchUpStatus: 'WALKOVER',

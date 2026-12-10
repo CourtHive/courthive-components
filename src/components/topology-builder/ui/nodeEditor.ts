@@ -14,7 +14,7 @@ import { renderForm } from '../../forms/renderForm';
 
 // constants and types
 import type { TopologyEdge, TopologyNode, TopologyState, UIPanel } from '../types';
-import { drawDefinitionConstants } from 'tods-competition-factory';
+import { drawDefinitionConstants } from 'competition-factory';
 
 const {
   SINGLE_ELIMINATION,

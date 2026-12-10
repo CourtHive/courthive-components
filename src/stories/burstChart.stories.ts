@@ -11,12 +11,7 @@
  * This replaces the broken D3v3-based BurstChart story.
  */
 
-import {
-  mocksEngine,
-  tournamentEngine,
-  drawDefinitionConstants,
-  matchUpStatusConstants
-} from 'tods-competition-factory';
+import { mocksEngine, tournamentEngine, drawDefinitionConstants, matchUpStatusConstants } from 'competition-factory';
 import { fromLegacyDraw, fromFactoryDrawData } from '../components/burstChart/matchUpTransform';
 import type { BurstChartInstance, BurstColorMode } from '../components/burstChart/burstChart';
 import { burstChart } from '../components/burstChart/burstChart';
@@ -397,7 +392,7 @@ export const GrandSlamComparison: Story = {
 };
 
 /**
- * Generated Tournament - Factory-powered random tournament using tods-competition-factory
+ * Generated Tournament - Factory-powered random tournament using competition-factory
  */
 export const GeneratedTournament: Story = {
   args: {

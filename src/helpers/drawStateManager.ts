@@ -1,6 +1,6 @@
 /** Draw assignment UI state. Hosts own the record and mutation authority through an adapter. */
-import { drawsGovernor, queryGovernor, globalState, tools } from 'tods-competition-factory';
-import type { Tournament } from 'tods-competition-factory';
+import { drawsGovernor, queryGovernor, globalState, tools } from 'competition-factory';
+import type { Tournament } from 'competition-factory';
 import type { Participant } from '../types';
 
 export type RenderCallback = () => void;

@@ -18,8 +18,8 @@
 
 import { renderStructure } from '../components/renderStructure/renderStructure';
 import { renderMatchUp } from '../components/renderStructure/renderMatchUp';
-import { matchUpStatusConstants } from 'tods-competition-factory';
 import { generateEventData } from '../data/generateEventData';
+import { matchUpStatusConstants } from 'competition-factory';
 import { compositions } from '../compositions/compositions';
 import type { Meta, StoryObj } from '@storybook/html-vite';
 import type { Composition } from '../types';

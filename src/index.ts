@@ -466,7 +466,7 @@ export {
 export type { CompetitiveBands } from './components/burstChart/competitiveness';
 
 // Rating Distribution Chart — histogram + donut visualization for the format wizard
-// (data shape comes from tods-competition-factory: RatingDistributionStats / DistributionBin)
+// (data shape comes from competition-factory: RatingDistributionStats / DistributionBin)
 export { buildRatingDistributionChart } from './components/ratingDistributionChart';
 export { buildLadderChart } from './components/ladderChart';
 export type {
@@ -479,7 +479,7 @@ export type { RatingDistributionChartOptions, RatingDistributionChartMode } from
 
 // Pressure Chart — projected vs actual path difficulty across the rounds.
 // `getProjectedPressure` is pure and dependency-light on purpose: it is a
-// candidate for promotion into tods-competition-factory.
+// candidate for promotion into competition-factory.
 import './components/pressureChart/pressure-chart.css';
 export {
   buildPressureSmallMultiples,
@@ -641,11 +641,12 @@ export {
   eliminationQualifyingShape,
   qualifierCounts,
   depthLabel,
-  parallelQualifying,
   qualifyingChains,
   qualifyingPaths,
+  qualifyingBands,
+  qualifyingPools,
   qualifyingSlots,
-  assignQualifyingSlots,
+  assignQualifyingBands,
   routesQualifying,
   lateEntry,
   lateEntryText,
@@ -674,7 +675,9 @@ export type {
   JourneyMatchUp,
   TopologyTemplate,
   DrawOptionsResult,
+  QualifyingDistribution,
   ValidationError,
+  QualifyingBand,
   QualifyingChain,
   QualifyingPath,
   QualifyingSlot,

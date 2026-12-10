@@ -7,7 +7,7 @@
  * the factory is the source: the score line, the validation messages, the set winners.
  */
 import { deepFreeze, frozen, enter, typed, G, TB } from './scoreEntryModelTestHelpers';
-import { matchUpStatusConstants } from 'tods-competition-factory';
+import { matchUpStatusConstants } from 'competition-factory';
 import { chooseEnding, setCell } from '../scoreEntryModel';
 import { describe, it, expect } from 'vitest';
 import {

@@ -27,7 +27,7 @@
  *      participant's actual placement.
  */
 
-import { drawDefinitionConstants, mocksEngine, tournamentEngine } from 'tods-competition-factory';
+import { drawDefinitionConstants, mocksEngine, tournamentEngine } from 'competition-factory';
 
 import { buildLadderChart } from '../components/ladderChart';
 import type { LadderChartDatum } from '../components/ladderChart';

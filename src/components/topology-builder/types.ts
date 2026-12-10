@@ -300,12 +300,16 @@ export interface FitProposal {
 }
 
 /**
- * A band of the QUALIFYING acceptance list: the entries that play one qualifying card, and the path they take to MAIN
- * (CA, 2026-11-18). The host writes it with `setEntryQualifyingPath` on Generate, and `drawFit` is asked with it, so the
- * fit reads the entries as Generate will make them.
+ * A band of the QUALIFYING acceptance list: the entries of one pool, and the path they take to MAIN (CA, 2026-11-18).
+ * The host writes it with `setEntryQualifyingPath` on Generate, and `drawFit` is asked with it, so the fit reads the
+ * entries as Generate will make them. A pool is one qualifying card's entries, or, for parallel cards into the same
+ * round, the entries they share: the assignment does not say which of them plays which card.
  */
 export interface QualifyingPathAssignment {
+  /** The card the pool's entries play; parallel cards' names joined (`Qualifying 1 + Qualifying 2`). */
   structureName: string;
+  /** Each card drawing from the pool: more than one when it is shared. */
+  structureNames: string[];
   participantIds: string[];
   roundTarget: number;
   entryStageSequence: number;

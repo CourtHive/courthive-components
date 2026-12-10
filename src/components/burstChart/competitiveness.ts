@@ -1,7 +1,7 @@
 /**
  * Competitiveness classification + palette for burst-chart segments.
  *
- * Mirrors tods-competition-factory's default competitive-band logic
+ * Mirrors competition-factory's default competitive-band logic
  * (getScoreComponents + getBand) so the sunburst can classify a matchUp without
  * depending on a factory export that may not be present in every consumer's
  * installed/published build. Thresholds match POLICY_COMPETITIVE_BANDS_DEFAULT
@@ -11,7 +11,7 @@
  * `competitivenessBar` component so competitiveness reads the same everywhere.
  */
 
-import { scoreGovernor } from 'tods-competition-factory';
+import { scoreGovernor } from 'competition-factory';
 
 import { CompetitivenessBucket } from '../competitivenessBar/types';
 

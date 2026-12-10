@@ -1,7 +1,7 @@
 import { buildRatingDistributionChart } from '../components/ratingDistributionChart';
 
 // constants and types
-import { RatingDistributionStats } from 'tods-competition-factory';
+import { RatingDistributionStats } from 'competition-factory';
 
 export default { title: 'Charts/Rating Distribution' };
 
