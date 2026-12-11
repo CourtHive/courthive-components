@@ -20,5 +20,9 @@ export declare function catalogTimeBlock(catalog: CatalogMatchUpItem[], schedule
  * already numbered writes a few matchUps rather than all of them. A block that was never ordered is
  * numbered in full on its first move: its displayed order came from readiness, which changes as
  * results arrive, and the operator has now fixed it.
+ *
+ * `shown`, when given, is the matchUpIds on screen in screen order; the block is read in that order
+ * first (see `displayedOrder`), so the move lands where the operator saw it and a move that leaves the
+ * screen order as it was reports nothing.
  */
-export declare function reorderCatalogTimeBlock(block: CatalogMatchUpItem[], move: CatalogReorderMove): CatalogReorderChange | undefined;
+export declare function reorderCatalogTimeBlock(block: CatalogMatchUpItem[], move: CatalogReorderMove, shown?: string[]): CatalogReorderChange | undefined;
