@@ -136,13 +136,29 @@ function compareReadiness(a: CatalogMatchUpItem, b: CatalogMatchUpItem): number 
   return sideReadiness(b) - sideReadiness(a) || ascending(rankOf(a), rankOf(b));
 }
 
-// Stable readiness sort within a group: ready matches first, TBD last, then the
-// consumer's rank, otherwise preserve the incoming (factory-traversal) order.
-function sortItemsByReadiness(items: CatalogMatchUpItem[]): CatalogMatchUpItem[] {
+/** The operator's order within a time block; an item without one sorts after any item with one. */
+function timeOrderOf(item: CatalogMatchUpItem): number {
+  return item.timeOrder ?? Number.POSITIVE_INFINITY;
+}
+
+// Stable sort within a group: the operator's `timeOrder` first when the mode honours it, then ready
+// matches first, TBD last, then the consumer's rank, otherwise preserve the incoming (factory-traversal)
+// order.
+function sortGroupItems(items: CatalogMatchUpItem[], byTimeOrder: boolean): CatalogMatchUpItem[] {
   return items
     .map((item, index) => ({ item, index }))
-    .sort((a, b) => compareReadiness(a.item, b.item) || a.index - b.index)
+    .sort(
+      (a, b) =>
+        (byTimeOrder ? ascending(timeOrderOf(a.item), timeOrderOf(b.item)) : 0) ||
+        compareReadiness(a.item, b.item) ||
+        a.index - b.index
+    )
     .map((entry) => entry.item);
+}
+
+/** A group's readiest matchUp, whatever order its items are displayed in; the first of equals. */
+function readiestOf(items: CatalogMatchUpItem[]): CatalogMatchUpItem {
+  return items.reduce((best, next) => (compareReadiness(next, best) < 0 ? next : best), items[0]);
 }
 
 // Qualifying feeds the main draw, which feeds everything else.
@@ -250,27 +266,40 @@ export function groupMatchUpCatalog(
   //      `structuralComparator`). Readiness never outranks it: Round 1 stays
   //      above Round 2 even when Round 2 is the readier.
   //   2. Readiness — side readiness (a group with a fully-ready match above one
-  //      with only partial/TBD matches), then the consumer's `readinessRank`.
+  //      with only partial/TBD matches), then the consumer's `readinessRank`,
+  //      measured on the group's readiest matchUp.
   //   3. Earliest scheduledTime — the group whose next matchUp starts soonest
   //      sits higher; unscheduled groups sink.
   //   4. Natural-numeric alpha on the key so "Round 2" precedes "Round 10".
-  // Items within each group are readiness-sorted too (ready above TBD).
-  const groups = [...m.entries()].map(([key, arr]): Group => [key, sortItemsByReadiness(arr)]);
+  // Items within each group are readiness-sorted too (ready above TBD), stable
+  // otherwise. Grouped by time, the operator's `timeOrder` comes first: ordered
+  // matchUps lead, ascending, and the rest follow in readiness order. It orders
+  // items only, never groups — a time group's place is its clock — and no other
+  // mode reads it, because orders from different time blocks do not compare.
+  const byTimeOrder = mode === 'time';
+  const groups = [...m.entries()].map(([key, arr]) => ({
+    key,
+    items: sortGroupItems(arr, byTimeOrder),
+    readiest: readiestOf(arr)
+  }));
   const structural = structuralComparator(mode);
   return new Map(
-    groups.sort((a, b) => {
-      const s = structural(a, b);
-      if (s !== 0) return s;
-      // A group is as ready as its readiest matchUp, which the readiness sort above has put first.
-      const r = compareReadiness(a[1][0], b[1][0]);
-      if (r !== 0) return r;
-      const at = minTimeInGroup(a[1]);
-      const bt = minTimeInGroup(b[1]);
-      if (at !== undefined && bt !== undefined && at !== bt) return at.localeCompare(bt);
-      if (at !== undefined && bt === undefined) return -1;
-      if (at === undefined && bt !== undefined) return 1;
-      return a[0].localeCompare(b[0], undefined, { numeric: true });
-    })
+    groups
+      .sort((a, b) => {
+        const s = structural([a.key, a.items], [b.key, b.items]);
+        if (s !== 0) return s;
+        // A group is as ready as its readiest matchUp — measured explicitly, so the order the items are
+        // displayed in (which `timeOrder` can lead) never moves the group.
+        const r = compareReadiness(a.readiest, b.readiest);
+        if (r !== 0) return r;
+        const at = minTimeInGroup(a.items);
+        const bt = minTimeInGroup(b.items);
+        if (at !== undefined && bt !== undefined && at !== bt) return at.localeCompare(bt);
+        if (at !== undefined && bt === undefined) return -1;
+        if (at === undefined && bt !== undefined) return 1;
+        return a.key.localeCompare(b.key, undefined, { numeric: true });
+      })
+      .map(({ key, items }): Group => [key, items])
   );
 }
 

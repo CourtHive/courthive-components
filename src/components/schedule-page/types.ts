@@ -68,6 +68,11 @@ export interface CatalogMatchUpItem {
    *  so on, so compass West sits beside a feed-in consolation rather than tying with every other
    *  non-main structure. Absent falls back to the stage: main first, then the rest. */
   structureSequence?: number;
+  /** The operator's order for this matchUp within its time block, lower first (the factory's
+   *  `schedule.timeOrder`). Opaque to the catalog beyond ordering. Grouped by time, it outranks side
+   *  readiness and `readinessRank` within a group; it never moves a group, and no other grouping reads
+   *  it, because orders from different time blocks do not compare. Absent sorts after present. */
+  timeOrder?: number;
 }
 
 // ============================================================================
@@ -166,6 +171,25 @@ export interface GridMatchUpDragPayload {
 export type SchedulePageDragPayload = CatalogMatchUpDragPayload | GridMatchUpDragPayload;
 
 // ============================================================================
+// Catalog Reorder
+// ============================================================================
+
+/**
+ * A reorder of one time block, reported by `onCatalogReorder`. The catalog renumbers the whole block
+ * 0..n-1 in its new order, so the consumer never has to read or reconcile existing `timeOrder` values.
+ */
+export interface CatalogReorderChange {
+  /** The time block that was reordered: the `scheduledTime` every matchUp in it shares. */
+  scheduledTime: string;
+  /** Every matchUpId in the block, in its new order — including matchUps the catalog's search and
+   *  filters were hiding, which keep their places relative to each other. */
+  order: string[];
+  /** Only the matchUps whose `timeOrder` changes under the renumbering; `timeOrder` is the index in
+   *  `order`. Write exactly these (TMX: `schedule: { timeOrder }` per entry) and push a new catalog. */
+  timeOrders: { matchUpId: string; timeOrder: number }[];
+}
+
+// ============================================================================
 // Configuration
 // ============================================================================
 
@@ -254,6 +278,13 @@ export interface SchedulePageConfig {
   onMatchUpDrop?: (payload: SchedulePageDragPayload, event: DragEvent) => void;
   onMatchUpRemove?: (matchUpId: string) => void;
   onMatchUpSelected?: (matchUp: CatalogMatchUpItem | null) => void;
+  /** Opt in to reordering matchUps within a time block. While the catalog is grouped by time, a card
+   *  in a time group (never "Unscheduled") can be dragged before or after another card in the same
+   *  group, or moved one place with Alt+ArrowUp / Alt+ArrowDown from its body. Called once per move
+   *  with the block's new order; the catalog does not reorder itself — push the updated catalog
+   *  (`setMatchUpCatalog`) with the new `timeOrder` values. Fires immediately in both scheduling modes.
+   *  Omit to leave cards as they are. */
+  onCatalogReorder?: (change: CatalogReorderChange) => void;
   /** Called in 'bulk' mode when the user triggers save — receives all pending actions */
   onBulkSave?: (actions: PendingScheduleAction[]) => void;
 }

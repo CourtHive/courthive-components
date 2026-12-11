@@ -876,3 +876,17 @@
 .spl-layout[data-catalog-placement='left'].spl-left-collapsed:has(> .spl-left) {
   grid-template-columns: 40px 340px minmax(0, 1fr);
 }
+
+/* Reorder within a time group: where the dragged card will land. --sp-accent is themed for light and dark. */
+.sp-catalog .spl-matchup-card[data-reorder-insert='before'] {
+  box-shadow: 0 -3px 0 0 var(--sp-accent);
+}
+.sp-catalog .spl-matchup-card[data-reorder-insert='after'] {
+  box-shadow: 0 3px 0 0 var(--sp-accent);
+}
+.spl-layout[data-catalog-placement='bottom'] .sp-catalog .spl-matchup-card[data-reorder-insert='before'] {
+  box-shadow: -3px 0 0 0 var(--sp-accent);
+}
+.spl-layout[data-catalog-placement='bottom'] .sp-catalog .spl-matchup-card[data-reorder-insert='after'] {
+  box-shadow: 3px 0 0 0 var(--sp-accent);
+}

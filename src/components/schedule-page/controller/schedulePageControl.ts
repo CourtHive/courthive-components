@@ -69,7 +69,8 @@ export class SchedulePageControl {
       },
       renderCardExtra: config.renderCardExtra,
       relatedMatchUpIds: config.relatedMatchUpIds,
-      onToggleGroupCollapsed: (groupKey: string) => this.store.toggleCatalogGroupCollapsed(groupKey)
+      onToggleGroupCollapsed: (groupKey: string) => this.store.toggleCatalogGroupCollapsed(groupKey),
+      onReorder: config.onCatalogReorder
     });
 
     const inspectorPanel = buildScheduleInspectorPanel({ renderExtra: config.renderInspectorExtra });
