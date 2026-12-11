@@ -11,7 +11,7 @@
 import { wrapSearchWithClear, syncClearVisibility } from '../../../helpers/searchClearButton';
 import { DRAG_PAYLOAD_MIME, parseDragPayload } from '../domain/dragPayload';
 import { clearRelatedHighlight } from './matchUpHighlight';
-import { catalogReorder } from './catalogReorder';
+import { attachCatalogReorder } from './catalogReorder';
 import { buildMatchUpCard } from './matchUpCard';
 import type {
   CatalogReorderChange,
@@ -364,7 +364,7 @@ export function buildMatchUpCatalog(callbacks: MatchUpCatalogCallbacks): UIPanel
 
   const onReorder = callbacks.onReorder;
   const reorder = onReorder
-    ? catalogReorder(body, { catalog: () => lastState?.matchUpCatalog ?? [], onReorder })
+    ? attachCatalogReorder(body, { catalog: () => lastState?.matchUpCatalog ?? [], onReorder })
     : undefined;
 
   function markSelection(selectedId: string | undefined): void {
@@ -477,5 +477,10 @@ export function buildMatchUpCatalog(callbacks: MatchUpCatalogCallbacks): UIPanel
     reorder?.restoreFocus();
   }
 
-  return { element: root, update, destroy: destroyFilterTip };
+  function destroy(): void {
+    destroyFilterTip();
+    reorder?.destroy();
+  }
+
+  return { element: root, update, destroy };
 }
