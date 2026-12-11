@@ -126,3 +126,46 @@ describe('reorderCatalogTimeBlock', () => {
     expect(block).toEqual(before);
   });
 });
+
+describe('reorderCatalogTimeBlock — read in the order on screen', () => {
+  // The catalog's block order is a, b, c, d (by timeOrder); `p` is placed on a court and not shown.
+  const block = [item('a', 0), item('p', 1), item('b', 2), item('c', 3)];
+
+  it('reads the shown cards in screen order, keeping hidden matchUps in their slots', () => {
+    // A consumer-built list shows c, a, b (its own ranking). Dragging b before c means b first on screen.
+    const change = reorderCatalogTimeBlock(block, { matchUpId: 'b', anchorMatchUpId: 'c', edge: 'before' }, [
+      'c',
+      'a',
+      'b'
+    ]);
+    // Screen order c, a, b fills the shown slots (0, 2, 3): c, p, a, b. Moving b before c: b, c, p, a.
+    expect(change?.order).toEqual(['b', 'c', 'p', 'a']);
+  });
+
+  it('reports nothing for a move that leaves the screen order as it was, whatever the catalog order', () => {
+    // On screen: c, a, b. Dropping a after c changes nothing the operator can see.
+    expect(
+      reorderCatalogTimeBlock(block, { matchUpId: 'a', anchorMatchUpId: 'c', edge: 'after' }, ['c', 'a', 'b'])
+    ).toBeUndefined();
+  });
+
+  it('renumbers to the screen order even when the only change on screen is the move', () => {
+    const change = reorderCatalogTimeBlock(block, { matchUpId: 'a', anchorMatchUpId: 'b', edge: 'after' }, [
+      'c',
+      'a',
+      'b'
+    ]);
+    expect(change?.order).toEqual(['c', 'p', 'b', 'a']);
+    expect(change?.timeOrders).toEqual([
+      { matchUpId: 'c', timeOrder: 0 },
+      { matchUpId: 'a', timeOrder: 3 }
+    ]);
+  });
+
+  it('ignores shown ids outside the block and duplicates, and an empty list means the block order', () => {
+    const move = { matchUpId: 'c', anchorMatchUpId: 'a', edge: 'before' } as const;
+    const plain = reorderCatalogTimeBlock(block, move);
+    expect(reorderCatalogTimeBlock(block, move, [])).toEqual(plain);
+    expect(reorderCatalogTimeBlock(block, move, ['zz', 'a', 'a', 'b', 'c'])).toEqual(plain);
+  });
+});

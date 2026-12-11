@@ -58,6 +58,8 @@ export type {
 export { buildScheduleDateStrip } from './ui/dateStrip';
 export { buildScheduleIssuesPanel } from './ui/issuesPanel';
 export { buildMatchUpCatalog } from './ui/matchUpCatalog';
+export { attachCatalogReorder } from './ui/catalogReorder';
+export type { CatalogReorderHandle, CatalogReorderOptions } from './ui/catalogReorder';
 export { buildMatchUpCard } from './ui/matchUpCard';
 export type { CardTimeStatus, MatchUpCardCallbacks, MatchUpCardOptions } from './ui/matchUpCard';
 export { applyRelatedHighlight, clearRelatedHighlight, RELATED_HIGHLIGHT } from './ui/matchUpHighlight';
