@@ -11,8 +11,16 @@
 import { wrapSearchWithClear, syncClearVisibility } from '../../../helpers/searchClearButton';
 import { DRAG_PAYLOAD_MIME, parseDragPayload } from '../domain/dragPayload';
 import { clearRelatedHighlight } from './matchUpHighlight';
+import { catalogReorder } from './catalogReorder';
 import { buildMatchUpCard } from './matchUpCard';
-import type { SchedulePageState, UIPanel, MatchUpCatalogGroupBy, CatalogMatchUpItem, CatalogFilters } from '../types';
+import type {
+  CatalogReorderChange,
+  SchedulePageState,
+  UIPanel,
+  MatchUpCatalogGroupBy,
+  CatalogMatchUpItem,
+  CatalogFilters
+} from '../types';
 import {
   catalogCardInputs,
   catalogRenderGroups,
@@ -53,6 +61,8 @@ export interface MatchUpCatalogCallbacks {
   relatedMatchUpIds?: (matchUp: CatalogMatchUpItem) => string[];
   /** A group header was clicked. The collapsed set is store state (`catalogCollapsedGroups`). */
   onToggleGroupCollapsed?: (groupKey: string) => void;
+  /** Opt in to reordering within a time group while grouped by time. See `SchedulePageConfig.onCatalogReorder`. */
+  onReorder?: (change: CatalogReorderChange) => void;
 }
 
 /** Extract unique sorted values for a field from the catalog. */
@@ -84,6 +94,8 @@ export function buildMatchUpCatalog(callbacks: MatchUpCatalogCallbacks): UIPanel
   // ── Entire panel is a drop target for returning matchUps ──
 
   root.addEventListener('dragover', (e) => {
+    // A reorder drag is not a return: dropped outside its own group, it is refused.
+    if (reorder?.dragging()) return;
     e.preventDefault();
     root.classList.add(CATALOG_DROP_OVER);
     e.dataTransfer.dropEffect = 'move';
@@ -96,6 +108,7 @@ export function buildMatchUpCatalog(callbacks: MatchUpCatalogCallbacks): UIPanel
   });
   root.addEventListener('drop', (e) => {
     root.classList.remove(CATALOG_DROP_OVER);
+    if (reorder?.dragging()) return;
     e.preventDefault();
     if (!callbacks.onDropRemove) return;
 
@@ -149,7 +162,8 @@ export function buildMatchUpCatalog(callbacks: MatchUpCatalogCallbacks): UIPanel
     ['event', 'By Event'],
     ['draw', 'By Draw'],
     ['round', 'By Round'],
-    ['structure', 'By Structure']
+    ['structure', 'By Structure'],
+    ['time', 'By Time']
   ] as const) {
     const opt = document.createElement('option');
     opt.value = val;
@@ -348,6 +362,11 @@ export function buildMatchUpCatalog(callbacks: MatchUpCatalogCallbacks): UIPanel
   body.className = spCatalogStyle();
   root.appendChild(body);
 
+  const onReorder = callbacks.onReorder;
+  const reorder = onReorder
+    ? catalogReorder(body, { catalog: () => lastState?.matchUpCatalog ?? [], onReorder })
+    : undefined;
+
   function markSelection(selectedId: string | undefined): void {
     for (const card of body.querySelectorAll<HTMLElement>('[data-match-up-id]')) {
       card.classList.toggle('selected', card.dataset.matchUpId === selectedId);
@@ -392,7 +411,10 @@ export function buildMatchUpCatalog(callbacks: MatchUpCatalogCallbacks): UIPanel
     // Any card the pointer was over is about to be destroyed without firing a
     // `mouseleave`, which would strand its highlight on the grid.
     clearRelatedHighlight();
+    reorder?.reset();
     body.innerHTML = '';
+    // Reordering is within a time block, so it exists only while the catalog is grouped by time.
+    const reorderable = state.catalogGroupBy === 'time' ? reorder : undefined;
 
     for (const { groupKey: gk, items, collapsed: isCollapsed, cards } of groups) {
       const group = document.createElement('div');
@@ -439,6 +461,8 @@ export function buildMatchUpCatalog(callbacks: MatchUpCatalogCallbacks): UIPanel
         );
 
         card.dataset.matchUpId = item.matchUpId;
+        // A real time group only: "Unscheduled" has no block to order.
+        if (item.scheduledTime) reorderable?.enable(card, item);
         if (state.selectedMatchUp?.matchUpId === item.matchUpId) {
           card.classList.add('selected');
         }
@@ -450,6 +474,7 @@ export function buildMatchUpCatalog(callbacks: MatchUpCatalogCallbacks): UIPanel
       group.appendChild(gb);
       body.appendChild(group);
     }
+    reorder?.restoreFocus();
   }
 
   return { element: root, update, destroy: destroyFilterTip };

@@ -353,3 +353,64 @@ describe('groupMatchUpCatalog — structureSequence (play order within a draw)',
     expect([...groupMatchUpCatalog(items, 'event').keys()]).toEqual(['Alpha', 'Bravo']);
   });
 });
+
+describe('groupMatchUpCatalog — timeOrder (the operator’s order within a time block)', () => {
+  // `timeOrder` is set alongside the slim factory so the factory's own fields stay as they are.
+  const at = (matchUpId: string, timeOrder?: number, overrides: Partial<CatalogMatchUpItem> = {}) => ({
+    ...item({ matchUpId, scheduledTime: '09:00', sides: BOTH, ...overrides }),
+    timeOrder
+  });
+  const ids = (items: CatalogMatchUpItem[], key = '09:00') =>
+    groupMatchUpCatalog(items, 'time')
+      .get(key)!
+      .map((i) => i.matchUpId);
+
+  it('orders a time group by timeOrder ahead of side readiness and readinessRank', () => {
+    const items = [
+      at('ready-first', 2, { readinessRank: 0 }),
+      at('tbd', 0, { sides: NONE }),
+      at('partial', 1, { sides: ONE, readinessRank: 900 })
+    ];
+    expect(ids(items)).toEqual(['tbd', 'partial', 'ready-first']);
+  });
+
+  it('puts items without a timeOrder after those with one, in readiness order', () => {
+    const items = [
+      at('loose-tbd', undefined, { sides: NONE }),
+      at('loose-slow', undefined, { readinessRank: 30 }),
+      at('second', 1, { sides: NONE }),
+      at('loose-fast', undefined, { readinessRank: 2 }),
+      at('first', 0, { sides: ONE })
+    ];
+    expect(ids(items)).toEqual(['first', 'second', 'loose-fast', 'loose-slow', 'loose-tbd']);
+  });
+
+  it('keeps the incoming order between items that tie on timeOrder and readiness', () => {
+    const items = [at('c', 1), at('a', 0), at('b', 1), at('d', 1)];
+    expect(ids(items)).toEqual(['a', 'c', 'b', 'd']);
+  });
+
+  it('never moves a time group: the clock orders groups whatever the items lead with', () => {
+    const items = [
+      at('late', 0, { scheduledTime: '10:00', readinessRank: 0 }),
+      at('early-tbd', 0, { sides: NONE }),
+      at('early-ready', 1, { readinessRank: 0 }),
+      at('unscheduled', 0, { scheduledTime: undefined, readinessRank: 0 })
+    ];
+    const groups = groupMatchUpCatalog(items, 'time');
+    expect([...groups.keys()]).toEqual(['09:00', '10:00', 'Unscheduled']);
+    expect(groups.get('09:00')!.map((i) => i.matchUpId)).toEqual(['early-tbd', 'early-ready']);
+  });
+
+  it('is ignored outside time grouping, where orders from different blocks do not compare', () => {
+    const items = [
+      at('tbd-at-nine', 0, { sides: NONE }),
+      at('ready-at-ten', 5, { scheduledTime: '10:00' }),
+      at('unordered', undefined, { readinessRank: 0 })
+    ];
+    const order = groupMatchUpCatalog(items, 'event')
+      .get('Event')!
+      .map((i) => i.matchUpId);
+    expect(order).toEqual(['unordered', 'ready-at-ten', 'tbd-at-nine']);
+  });
+});
