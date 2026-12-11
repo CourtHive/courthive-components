@@ -28,6 +28,8 @@ export {
   computeBaseRoundByEvent,
   isCompletedStatus
 } from './domain/matchUpCatalogProjections';
+export { catalogTimeBlock, reorderCatalogTimeBlock } from './domain/catalogReorder';
+export type { CatalogReorderMove } from './domain/catalogReorder';
 export { buildScheduleIssueIndex } from './domain/scheduleIssues';
 export { matchUpLabel, participantLabel, matchUpSearchKey, memberNamesLabel, deepClone } from './domain/utils';
 export {
@@ -104,6 +106,7 @@ export type {
   SchedulingMode,
   PendingScheduleAction,
   CatalogMatchUpDragPayload,
+  CatalogReorderChange,
   GridMatchUpDragPayload,
   SchedulePageDragPayload,
   SchedulePageConfig,
