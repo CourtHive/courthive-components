@@ -1,5 +1,17 @@
 # Changelog
 
+## [8.1.0](https://github.com/CourtHive/courthive-components/compare/v8.0.1...v8.1.0) (2026-12-11)
+
+
+### Features
+
+* **schedule-page:** order matchUps within a time block and reorder them in the catalog ([#1118](https://github.com/CourtHive/courthive-components/issues/1118)) ([ee50bcc](https://github.com/CourtHive/courthive-components/commit/ee50bcc28644fcad93e5286c970f3cf90bb83942))
+
+
+### Bug Fixes
+
+* **deps:** update competition-factory to 8.1.0 ([#1117](https://github.com/CourtHive/courthive-components/issues/1117)) ([2a3677a](https://github.com/CourtHive/courthive-components/commit/2a3677a47e73059e61578ea215d0e9ee42cbfefb))
+
 ## [8.0.1](https://github.com/CourtHive/courthive-components/compare/v8.0.0...v8.0.1) (2026-12-10)
 
 
