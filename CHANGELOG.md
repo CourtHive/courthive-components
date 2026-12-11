@@ -1,5 +1,12 @@
 # Changelog
 
+## [8.2.0](https://github.com/CourtHive/courthive-components/compare/v8.1.0...v8.2.0) (2026-12-11)
+
+
+### Features
+
+* **schedule-page:** export attachCatalogReorder for consumer-built card lists ([#1122](https://github.com/CourtHive/courthive-components/issues/1122)) ([6b7723a](https://github.com/CourtHive/courthive-components/commit/6b7723a080c404b429a1a2e0b1446b37df88efa2))
+
 ## [8.1.0](https://github.com/CourtHive/courthive-components/compare/v8.0.1...v8.1.0) (2026-12-11)
 
 
