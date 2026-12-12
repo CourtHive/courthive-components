@@ -113,6 +113,32 @@ export const SelectionKeepsCards: StoryObj = {
   }
 };
 
+export const GroupHeaderTakesSharedGender: StoryObj = {
+  render: () => {
+    const gendered = (matchUpId: string, eventName: string, gender: string) => ({
+      ...item(matchUpId, eventName),
+      gender
+    });
+    store = new SchedulePageStore({
+      matchUpCatalog: [gendered('W1', 'Women', 'FEMALE'), gendered('M1', 'Men', 'MALE'), item('O1', 'Open')],
+      scheduleDates: []
+    });
+    return mountPanel(store, false);
+  },
+  play: async ({ canvasElement }) => {
+    const labelColor = (name: string) => getComputedStyle(groupHeader(canvasElement, name).lastElementChild!).color;
+    await expect(groupHeader(canvasElement, 'Women').dataset.gender).toBe('FEMALE');
+    await expect(groupHeader(canvasElement, 'Men').dataset.gender).toBe('MALE');
+    await expect(groupHeader(canvasElement, 'Open').dataset.gender).toBeUndefined();
+    await expect(new Set([labelColor('Women'), labelColor('Men'), labelColor('Open')]).size).toBe(3);
+
+    // One round group holding all three events has no single gender, so its label is uncoloured.
+    store.setCatalogGroupBy('round');
+    await waitFor(() => expect(groupHeader(canvasElement, 'Round 1')).toBeTruthy());
+    await expect(groupHeader(canvasElement, 'Round 1').dataset.gender).toBeUndefined();
+  }
+};
+
 export const HeaderClickCollapses: StoryObj = {
   render: () => {
     extras = 0;

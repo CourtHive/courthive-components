@@ -26,6 +26,7 @@ export {
   visibleCatalogGroups,
   allCatalogGroupsCollapsed,
   computeBaseRoundByEvent,
+  sharedGender,
   isCompletedStatus
 } from './domain/matchUpCatalogProjections';
 export { catalogTimeBlock, reorderCatalogTimeBlock } from './domain/catalogReorder';

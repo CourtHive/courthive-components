@@ -21,6 +21,8 @@ export type SharedMatchUpCardData = Readonly<{
   timeStatus?: CardTimeStatus;
   timeTitle?: string;
   roundOffset?: number;
+  /** Event gender (`MALE` | `FEMALE` | `MIXED`). Colours the sides line, as the schedule grid colours names. */
+  gender?: string;
 }>;
 const ARIA_LABEL = 'aria-label';
 function span(className: string, text?: string) {
@@ -48,6 +50,7 @@ export function buildSharedMatchUpCard(
   if (card instanceof HTMLButtonElement) card.type = 'button';
   card.className = 'spl-matchup-card';
   card.dataset.matchupId = data.id;
+  if (data.gender) card.dataset.gender = data.gender;
   if (options.compact) card.classList.add('spl-matchup-card--compact');
   const content = inner ? document.createElement('button') : card;
   if (content instanceof HTMLButtonElement) content.type = 'button';

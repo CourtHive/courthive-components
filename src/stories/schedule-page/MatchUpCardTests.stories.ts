@@ -79,6 +79,52 @@ function renderCard(
   return wrap;
 }
 
+// ── Gender colour ──
+
+const sidesColor = (root: HTMLElement) => getComputedStyle(root.querySelector('.spl-card-sides')!).color;
+/** What a CSS colour value computes to here, so the assertion follows the active theme. */
+function computedColor(root: HTMLElement, value: string): string {
+  const probe = document.createElement('span');
+  probe.style.color = value;
+  root.appendChild(probe);
+  const color = getComputedStyle(probe).color;
+  probe.remove();
+  return color;
+}
+
+export const GenderColoursSides: StoryObj = {
+  name: 'gender → sides line takes the gender colour, title keeps its round tier',
+  render: () => {
+    const wrap = document.createElement('div');
+    wrap.append(
+      renderCard({ matchUpId: 'f', gender: 'FEMALE' }, { roundOffset: 0 }),
+      renderCard({ matchUpId: 'm', gender: 'MALE' }),
+      renderCard({ matchUpId: 'x', gender: 'MIXED' }),
+      renderCard({ matchUpId: 'none' }),
+      renderCard({ matchUpId: 'done', gender: 'FEMALE', matchUpStatus: 'COMPLETED' })
+    );
+    return wrap;
+  },
+  play: async ({ canvasElement }) => {
+    const card = (id: string) => canvasElement.querySelector<HTMLElement>(`[data-matchup-id="${id}"]`)!;
+    const female = computedColor(canvasElement, 'var(--chc-gender-female)');
+    const male = computedColor(canvasElement, 'var(--chc-gender-male)');
+    const mixed = computedColor(canvasElement, 'var(--chc-gender-mixed)');
+    await expect(new Set([female, male, mixed, sidesColor(card('none'))]).size).toBe(4);
+
+    await expect(card('f').dataset.gender).toBe('FEMALE');
+    await expect(sidesColor(card('f'))).toBe(female);
+    await expect(sidesColor(card('m'))).toBe(male);
+    await expect(sidesColor(card('x'))).toBe(mixed);
+    await expect(card('none').dataset.gender).toBeUndefined();
+    // The title colour stays the round tier's, not the gender's.
+    await expect(card('f').querySelector(TITLE_SELECTOR)?.classList.contains(CLASS_ROUND_CURRENT)).toBe(true);
+    await expect(getComputedStyle(card('f').querySelector(TITLE_SELECTOR)!).color).not.toBe(female);
+    // A completed card keeps its muted sides.
+    await expect(sidesColor(card('done'))).not.toBe(female);
+  }
+};
+
 // ── Round-emphasis class tier ──
 
 export const RoundOffsetCurrent: StoryObj = {
