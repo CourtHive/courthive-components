@@ -135,6 +135,19 @@
   color: var(--sp-text, var(--chc-text-primary, #172b3a));
 }
 
+/* Gender colours: the sides line, never the title. The title colour is the round-emphasis tier
+ * above; the schedule grid colours participant names the same way (schedule-grid-cell.css).
+ * A completed card keeps its muted, struck-through sides. */
+.spl-matchup-card[data-gender='MALE']:not(.completed) .spl-card-sides {
+  color: var(--chc-gender-male);
+}
+.spl-matchup-card[data-gender='FEMALE']:not(.completed) .spl-card-sides {
+  color: var(--chc-gender-female);
+}
+.spl-matchup-card[data-gender='MIXED']:not(.completed) .spl-card-sides {
+  color: var(--chc-gender-mixed);
+}
+
 .spl-card-meta {
   margin-top: 4px;
   font-size: 0.6875rem;

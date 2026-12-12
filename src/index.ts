@@ -725,6 +725,7 @@ export {
   visibleCatalogGroups,
   allCatalogGroupsCollapsed,
   computeBaseRoundByEvent,
+  sharedGender,
   isCompletedStatus,
   catalogTimeBlock,
   reorderCatalogTimeBlock,

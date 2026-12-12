@@ -47,7 +47,8 @@ export function buildMatchUpCard(
       time: options.prominentTime ? item.scheduledTime : undefined,
       timeStatus: options.timeStatus,
       timeTitle: options.timeTitle,
-      roundOffset: options.roundOffset
+      roundOffset: options.roundOffset,
+      gender: item.gender
     },
     // `inner`: the card stays a draggable container (TMX's drag source is unchanged) and a button inside it
     // carries activation, so consumer extras sit beside that button rather than inside it.

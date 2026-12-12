@@ -416,7 +416,7 @@ export function buildMatchUpCatalog(callbacks: MatchUpCatalogCallbacks): UIPanel
     // Reordering is within a time block, so it exists only while the catalog is grouped by time.
     const reorderable = state.catalogGroupBy === 'time' ? reorder : undefined;
 
-    for (const { groupKey: gk, items, collapsed: isCollapsed, cards } of groups) {
+    for (const { groupKey: gk, items, collapsed: isCollapsed, cards, gender } of groups) {
       const group = document.createElement('div');
       group.className = spGroupStyle();
 
@@ -431,6 +431,8 @@ export function buildMatchUpCatalog(callbacks: MatchUpCatalogCallbacks): UIPanel
       chevron.textContent = isCollapsed ? '\u25B6' : '\u25BC';
 
       const ghLabel = document.createElement('span');
+      ghLabel.className = 'sp-group-label';
+      if (gender) gh.dataset.gender = gender;
       ghLabel.textContent = `${gk} (${items.length})`;
 
       gh.appendChild(chevron);

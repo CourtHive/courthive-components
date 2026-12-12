@@ -862,6 +862,16 @@
 .spl-layout.spl-sidebar-collapsed {
   grid-template-areas: 'grid';
 }
+/* A group that holds one gender takes that gender's colour on its label (see `sharedGender`). */
+.sp-group-header[data-gender='MALE'] .sp-group-label {
+  color: var(--chc-gender-male);
+}
+.sp-group-header[data-gender='FEMALE'] .sp-group-label {
+  color: var(--chc-gender-female);
+}
+.sp-group-header[data-gender='MIXED'] .sp-group-label {
+  color: var(--chc-gender-mixed);
+}
 .sp-group-header[type='button'] {
   width: 100%;
   color: inherit;
