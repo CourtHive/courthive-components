@@ -94,11 +94,17 @@
   opacity: 0.6;
 }
 
+/* Beside a time the title wraps rather than truncating: it reads "Event — Round", so an ellipsis
+ * cut the round first, the part that tells two cards of one event apart. Two lines at most, so a
+ * long event name adds one line to the card and no more. The time stays whole on the first line. */
 .spl-card-title-text {
   min-width: 0;
   overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
+  overflow-wrap: anywhere;
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  line-clamp: 2;
 }
 
 .spl-card-time-header {

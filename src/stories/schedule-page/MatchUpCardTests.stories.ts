@@ -312,6 +312,62 @@ export const TimeLateBoxesTheTime: StoryObj = {
   }
 };
 
+export const LongTitleWrapsBesideTheTime: StoryObj = {
+  name: 'long title beside a late time → wraps to two lines, time stays whole, extras stay inside the card',
+  render: () => {
+    const wrap = document.createElement('div');
+    wrap.style.cssText = 'display: flex; align-items: stretch; gap: 8px;';
+    const options = (label?: string) => ({
+      prominentTime: true,
+      timeLate: label ? { label } : undefined,
+      renderExtra: () => {
+        const badge = document.createElement('span');
+        badge.dataset.test = 'card-extra';
+        badge.textContent = '6h 56m';
+        return badge;
+      }
+    });
+    const long = renderCard(
+      {
+        matchUpId: 'long',
+        eventName: "Women's Open Singles Championship Flight",
+        roundName: 'R64',
+        scheduledTime: '10:00',
+        sides: [
+          { participantName: 'Alexandria Montgomery-Fitzgerald [24]' },
+          { participantName: 'Juan Pablo Aldea Montalbetti' }
+        ]
+      },
+      options('+1h 15m')
+    );
+    const short = renderCard({ matchUpId: 'short', eventName: 'Singles', scheduledTime: '10:00' }, options());
+    for (const host of [long, short]) host.style.cssText += 'width: 280px; box-sizing: border-box;';
+    wrap.append(long, short);
+    return wrap;
+  },
+  play: async ({ canvasElement }) => {
+    const card = (id: string) => canvasElement.querySelector<HTMLElement>(`[data-matchup-id="${id}"]`)!;
+    const text = (id: string) => card(id).querySelector<HTMLElement>('.spl-card-title-text')!;
+    const header = (id: string) => card(id).querySelector<HTMLElement>(TIME_HEADER_SELECTOR)!;
+    const oneLine = text('short').getBoundingClientRect().height;
+
+    // Two lines, and no more than two.
+    await expect(text('long').getBoundingClientRect().height).toBeGreaterThan(oneLine * 1.5);
+    await expect(text('long').getBoundingClientRect().height).toBeLessThan(oneLine * 2.5);
+    // The time is whole, on one line, and to the right of the title.
+    await expect(header('long').scrollWidth).toBeLessThanOrEqual(header('long').clientWidth + 1);
+    await expect(header('long').getBoundingClientRect().height).toBeLessThan(oneLine * 2);
+    await expect(header('long').getBoundingClientRect().left).toBeGreaterThanOrEqual(
+      text('long').getBoundingClientRect().right
+    );
+    // Nothing spills: the card grows to hold its wrapped title, wrapped sides and the extra.
+    const extra = card('long').querySelector<HTMLElement>(EXTRA_MARKER_SELECTOR)!;
+    await expect(extra.getBoundingClientRect().bottom).toBeLessThanOrEqual(card('long').getBoundingClientRect().bottom);
+    await expect(card('long').scrollHeight).toBeLessThanOrEqual(card('long').clientHeight + 1);
+    await expect(card('long').scrollWidth).toBeLessThanOrEqual(card('long').clientWidth + 1);
+  }
+};
+
 // ── timeStatus ──
 
 export const TimeStatusAlertPaintsModifier: StoryObj = {
