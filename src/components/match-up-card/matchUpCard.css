@@ -122,6 +122,21 @@
   color: var(--sp-err-text, #ba3845);
 }
 
+/* A time that has passed with the matchUp still waiting — see `CardTimeLate`. A box and the elapsed
+ * time, never a colour: the colour above already answers "can this time be met", and a time can be
+ * late whether or not it can. The border follows the text colour, so it carries the same contrast. */
+.spl-card-time-header--late {
+  padding: 0 5px;
+  border: 1.5px solid currentColor;
+  border-radius: 4px;
+}
+.spl-card-time-late {
+  margin-left: 5px;
+  font-size: 0.75rem;
+  font-weight: 700;
+  letter-spacing: 0;
+}
+
 /* Scheduled-tab card whose matchUp has a date but no scheduledTime —
  * dashed border + softened opacity hint that a time still needs to be set. */
 .spl-matchup-card.no-time {

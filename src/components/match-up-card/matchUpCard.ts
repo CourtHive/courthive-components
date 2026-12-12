@@ -1,6 +1,12 @@
 import './matchUpCard.css';
 
 export type CardTimeStatus = 'ok' | 'warn' | 'alert';
+/**
+ * A scheduled time that has passed. `label` is the elapsed time the host has already formatted
+ * (`+25m`); `title` says the same in words for hover and assistive technology. The host decides
+ * when a time counts as late; the card only draws it.
+ */
+export type CardTimeLate = Readonly<{ label: string; title?: string }>;
 export type MatchUpCardSide = Readonly<{
   name: string;
   seed?: string;
@@ -20,6 +26,7 @@ export type SharedMatchUpCardData = Readonly<{
   time?: string;
   timeStatus?: CardTimeStatus;
   timeTitle?: string;
+  timeLate?: CardTimeLate;
   roundOffset?: number;
   /** Event gender (`MALE` | `FEMALE` | `MIXED`). Colours the sides line, as the schedule grid colours names. */
   gender?: string;
@@ -99,15 +106,47 @@ function titleRow(data: SharedMatchUpCardData): HTMLElement | undefined {
         time.dataset.timeStatus = data.timeStatus;
         if (data.timeStatus !== 'ok') time.classList.add(`spl-card-time-header--${data.timeStatus}`);
       }
-      if (data.timeTitle) {
-        time.title = data.timeTitle;
-        time.setAttribute(ARIA_LABEL, `${data.time} · ${data.timeTitle}`);
-      }
+      // Kept on the element so `setCardTimeLate` can rewrite the header later without the card data.
+      time.dataset.time = data.time;
+      if (data.timeTitle) time.dataset.timeTitle = data.timeTitle;
+      describeTime(time);
+      if (data.timeLate) paintTimeLate(time, data.timeLate);
       title.append(time);
     } else title.textContent = data.title ?? '';
     return title;
   }
   return undefined;
+}
+
+/** Hover and accessible text for a time header: the lateness first, then the host's grading. */
+function describeTime(time: HTMLElement, late?: CardTimeLate): void {
+  const reasons = [late?.title, time.dataset.timeTitle].filter(Boolean);
+  if (reasons.length) time.title = reasons.join('\n');
+  else time.removeAttribute('title');
+  const spoken = [[time.dataset.time, late?.label].filter(Boolean).join(' '), ...reasons];
+  if (spoken.length > 1) time.setAttribute(ARIA_LABEL, spoken.join(' · '));
+  else time.removeAttribute(ARIA_LABEL);
+}
+
+function paintTimeLate(time: HTMLElement, late?: CardTimeLate): void {
+  time.querySelector('.spl-card-time-late')?.remove();
+  time.classList.toggle('spl-card-time-header--late', !!late);
+  if (late) {
+    time.dataset.timeLate = late.label;
+    time.append(span('spl-card-time-late', late.label));
+  } else delete time.dataset.timeLate;
+  describeTime(time, late);
+}
+
+/**
+ * Mark, update or clear the lateness on a built card's time header, in place. A host calls this on
+ * its clock tick, so a card ages without being rebuilt (a rebuild would cancel a drag in progress
+ * and re-run the host's per-card work). A card with no time header is left alone.
+ */
+export function setCardTimeLate(card: HTMLElement, late?: CardTimeLate): void {
+  const time = card.querySelector<HTMLElement>('.spl-card-time-header');
+  if (!time || (time.dataset.timeLate ?? '') === (late?.label ?? '')) return;
+  paintTimeLate(time, late);
 }
 
 function sideRows(data: SharedMatchUpCardData): HTMLElement {

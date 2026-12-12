@@ -24,7 +24,7 @@
  * Run as tests:      `pnpm test:stories` (Storybook's Vitest integration, headless Chromium)
  */
 
-import { buildMatchUpCard } from '../../components/schedule-page/ui/matchUpCard';
+import { buildMatchUpCard, setCardTimeLate } from '../../components/schedule-page/ui/matchUpCard';
 import type { CatalogMatchUpItem } from '../../components/schedule-page';
 import type { Meta, StoryObj } from '@storybook/html-vite';
 import { user } from '../helpers/trustedUser';
@@ -257,6 +257,61 @@ export const ProminentTimeWithoutScheduledTimeNoHeader: StoryObj = {
   }
 };
 
+// ── timeLate ──
+
+const ON_COURT = 'Player on court';
+const LATE_TITLE = 'Scheduled 14:30, 25 minutes ago.';
+const CLASS_TIME_ALERT = 'spl-card-time-header--alert';
+
+export const TimeLateBoxesTheTime: StoryObj = {
+  name: 'timeLate → boxed time with the elapsed label, colour still the status tier',
+  render: () => {
+    const wrap = document.createElement('div');
+    const late = { label: '+25m', title: LATE_TITLE };
+    wrap.append(
+      renderCard(
+        { matchUpId: 'late', scheduledTime: '14:30', isScheduled: true },
+        { prominentTime: true, timeStatus: 'alert', timeTitle: ON_COURT, timeLate: late }
+      ),
+      renderCard({ matchUpId: 'due', scheduledTime: '14:30', isScheduled: true }, { prominentTime: true }),
+      renderCard({ matchUpId: 'chip', scheduledTime: '14:30', isScheduled: true }, { timeLate: late })
+    );
+    return wrap;
+  },
+  play: async ({ canvasElement }) => {
+    const card = (id: string) => canvasElement.querySelector<HTMLElement>(`[data-matchup-id="${id}"]`)!;
+    const header = (id: string) => card(id).querySelector<HTMLElement>(TIME_HEADER_SELECTOR)!;
+    const boxed = (id: string) => getComputedStyle(header(id)).borderTopStyle === 'solid';
+
+    await expect(header('late').textContent).toBe('14:30+25m');
+    await expect(boxed('late')).toBe(true);
+    // Lateness is a shape, not a colour: the border and the text both keep the alert tier's colour.
+    await expect(header('late').classList.contains(CLASS_TIME_ALERT)).toBe(true);
+    await expect(getComputedStyle(header('late')).borderTopColor).toBe(getComputedStyle(header('late')).color);
+    await expect(header('late').title).toBe(`${LATE_TITLE}\n${ON_COURT}`);
+    await expect(header('late').getAttribute(ARIA_LABEL)).toBe(`14:30 +25m · ${LATE_TITLE} · ${ON_COURT}`);
+    await expect(boxed('due')).toBe(false);
+    // Without the prominent time there is no header to box.
+    await expect(card('chip').querySelector(TIME_HEADER_SELECTOR)).toBeNull();
+
+    // A host ages a card in place on its clock tick.
+    setCardTimeLate(card('due'), { label: '+10m' });
+    await expect(header('due').textContent).toBe('14:30+10m');
+    await expect(boxed('due')).toBe(true);
+    setCardTimeLate(card('due'), { label: '+11m' });
+    await expect(header('due').textContent).toBe('14:30+11m');
+    setCardTimeLate(card('due'));
+    await expect(header('due').textContent).toBe('14:30');
+    await expect(boxed('due')).toBe(false);
+    await expect(header('due').hasAttribute('title')).toBe(false);
+    // Clearing restores the host's own grading text.
+    setCardTimeLate(card('late'));
+    await expect(header('late').title).toBe(ON_COURT);
+    await expect(header('late').getAttribute(ARIA_LABEL)).toBe(`14:30 · ${ON_COURT}`);
+    setCardTimeLate(card('chip'), { label: '+10m' });
+  }
+};
+
 // ── timeStatus ──
 
 export const TimeStatusAlertPaintsModifier: StoryObj = {
@@ -268,7 +323,7 @@ export const TimeStatusAlertPaintsModifier: StoryObj = {
     ),
   play: async ({ canvasElement }) => {
     const timeHeader = canvasElement.querySelector<HTMLElement>(TIME_HEADER_SELECTOR);
-    expect(timeHeader?.classList.contains('spl-card-time-header--alert')).toBe(true);
+    expect(timeHeader?.classList.contains(CLASS_TIME_ALERT)).toBe(true);
     expect(timeHeader?.dataset.timeStatus).toBe('alert');
     expect(timeHeader?.title).toBe('Waiting on Quarterfinal — not before 15:30');
   }
@@ -280,7 +335,7 @@ export const TimeStatusWarnPaintsModifier: StoryObj = {
   play: async ({ canvasElement }) => {
     const timeHeader = canvasElement.querySelector<HTMLElement>(TIME_HEADER_SELECTOR);
     expect(timeHeader?.classList.contains('spl-card-time-header--warn')).toBe(true);
-    expect(timeHeader?.classList.contains('spl-card-time-header--alert')).toBe(false);
+    expect(timeHeader?.classList.contains(CLASS_TIME_ALERT)).toBe(false);
   }
 };
 

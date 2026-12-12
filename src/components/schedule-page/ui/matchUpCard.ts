@@ -5,9 +5,10 @@ import { attachRelatedHighlight } from './matchUpHighlight';
 import { matchUpLabel } from '../domain/utils';
 
 // constants and types
-import type { CardTimeStatus } from '../../match-up-card/matchUpCard';
+import type { CardTimeLate, CardTimeStatus } from '../../match-up-card/matchUpCard';
 import type { CatalogMatchUpItem } from '../types';
-export type { CardTimeStatus } from '../../match-up-card/matchUpCard';
+export type { CardTimeLate, CardTimeStatus } from '../../match-up-card/matchUpCard';
+export { setCardTimeLate } from '../../match-up-card/matchUpCard';
 export interface MatchUpCardCallbacks {
   onClick?: (matchUp: CatalogMatchUpItem) => void;
 }
@@ -17,6 +18,8 @@ export interface MatchUpCardOptions {
   roundOffset?: number;
   timeStatus?: CardTimeStatus;
   timeTitle?: string;
+  /** The time has passed and the matchUp is still waiting. Needs `prominentTime`. See `CardTimeLate`. */
+  timeLate?: CardTimeLate;
   relatedMatchUpIds?: (item: CatalogMatchUpItem) => string[];
 }
 export function buildMatchUpCard(
@@ -47,6 +50,7 @@ export function buildMatchUpCard(
       time: options.prominentTime ? item.scheduledTime : undefined,
       timeStatus: options.timeStatus,
       timeTitle: options.timeTitle,
+      timeLate: options.prominentTime ? options.timeLate : undefined,
       roundOffset: options.roundOffset,
       gender: item.gender
     },
