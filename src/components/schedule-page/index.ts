@@ -84,6 +84,14 @@ export type {
 // ============================================================================
 
 export { buildScheduleGridCell, mapMatchUpToCellData, DEFAULT_SCHEDULE_CELL_CONFIG } from './ui/scheduleGridCell';
+export {
+  defaultScheduleCellLayout,
+  scheduleCellState,
+  sideSetScores,
+  DEFAULT_LAYOUT_LABELS,
+  LAYOUT_COURT_LIMIT
+} from './ui/scheduleGridCellLayouts';
+export type { ScheduleCellState, SideSetScore } from './ui/scheduleGridCellLayouts';
 
 export { activateScheduleCellTypeAhead } from './ui/scheduleCellTypeAhead';
 export type { ScheduleCellTypeAheadOptions } from './ui/scheduleCellTypeAhead';
@@ -118,6 +126,9 @@ export type {
   SchedulePageChangeListener,
   UIPanel,
   ScheduleCellConfig,
+  ScheduleCellLayout,
+  ScheduleCellLayoutLabels,
+  ScheduleCellSet,
   ScheduleCellField,
   ParticipantDisplayConfig,
   ScheduleCellData,
