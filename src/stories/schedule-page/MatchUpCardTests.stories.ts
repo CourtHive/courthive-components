@@ -24,7 +24,7 @@
  * Run as tests:      `pnpm test:stories` (Storybook's Vitest integration, headless Chromium)
  */
 
-import { buildMatchUpCard } from '../../components/schedule-page/ui/matchUpCard';
+import { buildMatchUpCard, setCardTimeLate } from '../../components/schedule-page/ui/matchUpCard';
 import type { CatalogMatchUpItem } from '../../components/schedule-page';
 import type { Meta, StoryObj } from '@storybook/html-vite';
 import { user } from '../helpers/trustedUser';
@@ -78,6 +78,52 @@ function renderCard(
   wrap.appendChild(card);
   return wrap;
 }
+
+// ── Gender colour ──
+
+const sidesColor = (root: HTMLElement) => getComputedStyle(root.querySelector('.spl-card-sides')!).color;
+/** What a CSS colour value computes to here, so the assertion follows the active theme. */
+function computedColor(root: HTMLElement, value: string): string {
+  const probe = document.createElement('span');
+  probe.style.color = value;
+  root.appendChild(probe);
+  const color = getComputedStyle(probe).color;
+  probe.remove();
+  return color;
+}
+
+export const GenderColoursSides: StoryObj = {
+  name: 'gender → sides line takes the gender colour, title keeps its round tier',
+  render: () => {
+    const wrap = document.createElement('div');
+    wrap.append(
+      renderCard({ matchUpId: 'f', gender: 'FEMALE' }, { roundOffset: 0 }),
+      renderCard({ matchUpId: 'm', gender: 'MALE' }),
+      renderCard({ matchUpId: 'x', gender: 'MIXED' }),
+      renderCard({ matchUpId: 'none' }),
+      renderCard({ matchUpId: 'done', gender: 'FEMALE', matchUpStatus: 'COMPLETED' })
+    );
+    return wrap;
+  },
+  play: async ({ canvasElement }) => {
+    const card = (id: string) => canvasElement.querySelector<HTMLElement>(`[data-matchup-id="${id}"]`)!;
+    const female = computedColor(canvasElement, 'var(--chc-gender-female)');
+    const male = computedColor(canvasElement, 'var(--chc-gender-male)');
+    const mixed = computedColor(canvasElement, 'var(--chc-gender-mixed)');
+    await expect(new Set([female, male, mixed, sidesColor(card('none'))]).size).toBe(4);
+
+    await expect(card('f').dataset.gender).toBe('FEMALE');
+    await expect(sidesColor(card('f'))).toBe(female);
+    await expect(sidesColor(card('m'))).toBe(male);
+    await expect(sidesColor(card('x'))).toBe(mixed);
+    await expect(card('none').dataset.gender).toBeUndefined();
+    // The title colour stays the round tier's, not the gender's.
+    await expect(card('f').querySelector(TITLE_SELECTOR)?.classList.contains(CLASS_ROUND_CURRENT)).toBe(true);
+    await expect(getComputedStyle(card('f').querySelector(TITLE_SELECTOR)!).color).not.toBe(female);
+    // A completed card keeps its muted sides.
+    await expect(sidesColor(card('done'))).not.toBe(female);
+  }
+};
 
 // ── Round-emphasis class tier ──
 
@@ -211,6 +257,120 @@ export const ProminentTimeWithoutScheduledTimeNoHeader: StoryObj = {
   }
 };
 
+// ── timeLate ──
+
+const ON_COURT = 'Player on court';
+const LATE_TITLE = 'Scheduled 14:30, 25 minutes ago.';
+const CLASS_TIME_ALERT = 'spl-card-time-header--alert';
+
+export const TimeLateBoxesTheTime: StoryObj = {
+  name: 'timeLate → boxed time with the elapsed label, colour still the status tier',
+  render: () => {
+    const wrap = document.createElement('div');
+    const late = { label: '+25m', title: LATE_TITLE };
+    wrap.append(
+      renderCard(
+        { matchUpId: 'late', scheduledTime: '14:30', isScheduled: true },
+        { prominentTime: true, timeStatus: 'alert', timeTitle: ON_COURT, timeLate: late }
+      ),
+      renderCard({ matchUpId: 'due', scheduledTime: '14:30', isScheduled: true }, { prominentTime: true }),
+      renderCard({ matchUpId: 'chip', scheduledTime: '14:30', isScheduled: true }, { timeLate: late })
+    );
+    return wrap;
+  },
+  play: async ({ canvasElement }) => {
+    const card = (id: string) => canvasElement.querySelector<HTMLElement>(`[data-matchup-id="${id}"]`)!;
+    const header = (id: string) => card(id).querySelector<HTMLElement>(TIME_HEADER_SELECTOR)!;
+    const boxed = (id: string) => getComputedStyle(header(id)).borderTopStyle === 'solid';
+
+    await expect(header('late').textContent).toBe('14:30+25m');
+    await expect(boxed('late')).toBe(true);
+    // Lateness is a shape, not a colour: the border and the text both keep the alert tier's colour.
+    await expect(header('late').classList.contains(CLASS_TIME_ALERT)).toBe(true);
+    await expect(getComputedStyle(header('late')).borderTopColor).toBe(getComputedStyle(header('late')).color);
+    await expect(header('late').title).toBe(`${LATE_TITLE}\n${ON_COURT}`);
+    await expect(header('late').getAttribute(ARIA_LABEL)).toBe(`14:30 +25m · ${LATE_TITLE} · ${ON_COURT}`);
+    await expect(boxed('due')).toBe(false);
+    // Lateness is not a status tier, so it adds no `--` modifier class of its own.
+    await expect(header('late').className).toBe(`spl-card-time-header ${CLASS_TIME_ALERT}`);
+    await expect(header('late').dataset.timeLate).toBe('+25m');
+    // Without the prominent time there is no header to box.
+    await expect(card('chip').querySelector(TIME_HEADER_SELECTOR)).toBeNull();
+
+    // A host ages a card in place on its clock tick.
+    setCardTimeLate(card('due'), { label: '+10m' });
+    await expect(header('due').textContent).toBe('14:30+10m');
+    await expect(boxed('due')).toBe(true);
+    setCardTimeLate(card('due'), { label: '+11m' });
+    await expect(header('due').textContent).toBe('14:30+11m');
+    setCardTimeLate(card('due'));
+    await expect(header('due').textContent).toBe('14:30');
+    await expect(boxed('due')).toBe(false);
+    await expect(header('due').hasAttribute('title')).toBe(false);
+    // Clearing restores the host's own grading text.
+    setCardTimeLate(card('late'));
+    await expect(header('late').title).toBe(ON_COURT);
+    await expect(header('late').getAttribute(ARIA_LABEL)).toBe(`14:30 · ${ON_COURT}`);
+    setCardTimeLate(card('chip'), { label: '+10m' });
+  }
+};
+
+export const LongTitleWrapsBesideTheTime: StoryObj = {
+  name: 'long title beside a late time → wraps to two lines, time stays whole, extras stay inside the card',
+  render: () => {
+    const wrap = document.createElement('div');
+    wrap.style.cssText = 'display: flex; align-items: stretch; gap: 8px;';
+    const options = (label?: string) => ({
+      prominentTime: true,
+      timeLate: label ? { label } : undefined,
+      renderExtra: () => {
+        const badge = document.createElement('span');
+        badge.dataset.test = 'card-extra';
+        badge.textContent = '6h 56m';
+        return badge;
+      }
+    });
+    const long = renderCard(
+      {
+        matchUpId: 'long',
+        eventName: "Women's Open Singles Championship Flight",
+        roundName: 'R64',
+        scheduledTime: '10:00',
+        sides: [
+          { participantName: 'Alexandria Montgomery-Fitzgerald [24]' },
+          { participantName: 'Juan Pablo Aldea Montalbetti' }
+        ]
+      },
+      options('+1h 15m')
+    );
+    const short = renderCard({ matchUpId: 'short', eventName: 'Singles', scheduledTime: '10:00' }, options());
+    for (const host of [long, short]) host.style.cssText += 'width: 280px; box-sizing: border-box;';
+    wrap.append(long, short);
+    return wrap;
+  },
+  play: async ({ canvasElement }) => {
+    const card = (id: string) => canvasElement.querySelector<HTMLElement>(`[data-matchup-id="${id}"]`)!;
+    const text = (id: string) => card(id).querySelector<HTMLElement>('.spl-card-title-text')!;
+    const header = (id: string) => card(id).querySelector<HTMLElement>(TIME_HEADER_SELECTOR)!;
+    const oneLine = text('short').getBoundingClientRect().height;
+
+    // Two lines, and no more than two.
+    await expect(text('long').getBoundingClientRect().height).toBeGreaterThan(oneLine * 1.5);
+    await expect(text('long').getBoundingClientRect().height).toBeLessThan(oneLine * 2.5);
+    // The time is whole, on one line, and to the right of the title.
+    await expect(header('long').scrollWidth).toBeLessThanOrEqual(header('long').clientWidth + 1);
+    await expect(header('long').getBoundingClientRect().height).toBeLessThan(oneLine * 2);
+    await expect(header('long').getBoundingClientRect().left).toBeGreaterThanOrEqual(
+      text('long').getBoundingClientRect().right
+    );
+    // Nothing spills: the card grows to hold its wrapped title, wrapped sides and the extra.
+    const extra = card('long').querySelector<HTMLElement>(EXTRA_MARKER_SELECTOR)!;
+    await expect(extra.getBoundingClientRect().bottom).toBeLessThanOrEqual(card('long').getBoundingClientRect().bottom);
+    await expect(card('long').scrollHeight).toBeLessThanOrEqual(card('long').clientHeight + 1);
+    await expect(card('long').scrollWidth).toBeLessThanOrEqual(card('long').clientWidth + 1);
+  }
+};
+
 // ── timeStatus ──
 
 export const TimeStatusAlertPaintsModifier: StoryObj = {
@@ -222,7 +382,7 @@ export const TimeStatusAlertPaintsModifier: StoryObj = {
     ),
   play: async ({ canvasElement }) => {
     const timeHeader = canvasElement.querySelector<HTMLElement>(TIME_HEADER_SELECTOR);
-    expect(timeHeader?.classList.contains('spl-card-time-header--alert')).toBe(true);
+    expect(timeHeader?.classList.contains(CLASS_TIME_ALERT)).toBe(true);
     expect(timeHeader?.dataset.timeStatus).toBe('alert');
     expect(timeHeader?.title).toBe('Waiting on Quarterfinal — not before 15:30');
   }
@@ -234,7 +394,7 @@ export const TimeStatusWarnPaintsModifier: StoryObj = {
   play: async ({ canvasElement }) => {
     const timeHeader = canvasElement.querySelector<HTMLElement>(TIME_HEADER_SELECTOR);
     expect(timeHeader?.classList.contains('spl-card-time-header--warn')).toBe(true);
-    expect(timeHeader?.classList.contains('spl-card-time-header--alert')).toBe(false);
+    expect(timeHeader?.classList.contains(CLASS_TIME_ALERT)).toBe(false);
   }
 };
 

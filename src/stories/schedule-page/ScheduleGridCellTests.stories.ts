@@ -11,9 +11,10 @@
  *
  * Run as tests: `pnpm test:stories src/stories/schedule-page/ScheduleGridCellTests.stories.ts`
  */
-import { buildScheduleGridCell } from '../../components/schedule-page';
+import { buildScheduleGridCell, DEFAULT_SCHEDULE_CELL_CONFIG } from '../../components/schedule-page';
 import type { Meta, StoryObj } from '@storybook/html-vite';
 import { applyThemePalette } from '../../theme/palettes';
+import { TIE_SINGLES_COMPLETED } from './cellData';
 import { expect } from 'storybook/test';
 
 const meta: Meta = {
@@ -38,6 +39,49 @@ function cellHost(cells: Record<string, HTMLElement>): HTMLElement {
 }
 
 const find = (root: HTMLElement, name: string) => root.querySelector<HTMLElement>(`[data-test-cell="${name}"]`)!;
+
+/**
+ * A team matchUp carries a team name under each participant, so its cell has more lines than the row
+ * height most grids start from. The zones must stack; the body used to shrink under its own content
+ * and spill over the time above and the score below.
+ */
+export const ZonesNeverOverlap: StoryObj = {
+  render: () => {
+    const config = {
+      ...DEFAULT_SCHEDULE_CELL_CONFIG,
+      participantDisplay: { ...DEFAULT_SCHEDULE_CELL_CONFIG.participantDisplay, showSeed: true, showNationality: true }
+    };
+    const wrap = document.createElement('div');
+    wrap.style.cssText = 'display: flex; gap: 12px; align-items: flex-start; padding: 16px; background: var(--sp-bg);';
+    // `fixed` cannot grow, as in a grid with a set row height; `row` can, as a row sized by its content.
+    for (const [name, style] of Object.entries({ fixed: 'height: 80px;', row: 'min-height: 80px; display: flex;' })) {
+      const box = document.createElement('div');
+      box.dataset.testCell = name;
+      box.style.cssText = `width: 160px; overflow: hidden; ${style}`;
+      box.appendChild(buildScheduleGridCell(TIE_SINGLES_COMPLETED, config));
+      wrap.appendChild(box);
+    }
+    return wrap;
+  },
+  play: async ({ canvasElement }) => {
+    for (const name of ['fixed', 'row']) {
+      const box = find(canvasElement, name);
+      const rect = (selector: string) => box.querySelector(selector)!.getBoundingClientRect();
+      const header = rect('.spl-grid-cell__header');
+      const body = rect('.spl-grid-cell__body');
+      const footer = rect('.spl-grid-cell__footer');
+      await expect(body.top).toBeGreaterThanOrEqual(header.bottom - 0.5);
+      await expect(footer.top).toBeGreaterThanOrEqual(body.bottom - 0.5);
+      // Inside the body the lines stack too: the first name starts below the time.
+      await expect(rect('.spl-grid-cell__name').top).toBeGreaterThanOrEqual(rect('.spl-grid-cell__time').bottom - 0.5);
+    }
+    // Given room, the whole cell shows: the score is inside the box.
+    const row = find(canvasElement, 'row');
+    await expect(row.querySelector('.spl-grid-cell__score')!.getBoundingClientRect().bottom).toBeLessThanOrEqual(
+      row.getBoundingClientRect().bottom + 0.5
+    );
+  }
+};
 
 export const ReservedCell: StoryObj = {
   render: () =>

@@ -10,6 +10,18 @@ Framework-independent TypeScript UI components for tournament management and com
 [![npm version](https://img.shields.io/npm/v/courthive-components.svg)](https://www.npmjs.com/package/courthive-components)
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](https://opensource.org/licenses/MIT)
 
+## For AI agents and integrators
+
+CourtHive is built on [`competition-factory`](https://github.com/CourtHive/competition-factory), the engine that
+holds the rules for draws, entries, seeding, scheduling, scoring and publishing. To build on CourtHive, or to have an
+agent do it, start from the factory's agent skills: task-shaped instructions whose code examples run in its CI.
+
+- **Index for agents:** [llms.txt](https://courthive.github.io/competition-factory/llms.txt), or the skills and the
+  core API reference in one file, [llms-full.txt](https://courthive.github.io/competition-factory/llms-full.txt)
+- **The skills:** [`skills/`](https://github.com/CourtHive/competition-factory/tree/master/skills), one `SKILL.md`
+  per task. They also ship in the npm package, at `node_modules/competition-factory/skills/`
+- **Documentation:** <https://courthive.github.io/competition-factory/>
+
 ## Overview
 
 This library provides the UI components of the CourtHive competition management platform. Components are framework-agnostic (vanilla TypeScript) and render **CODES** records — CourtHive's canonical competition data standard, a superset of the ITF's TODS — as produced by the [Competition Factory](https://github.com/CourtHive/competition-factory) engine.

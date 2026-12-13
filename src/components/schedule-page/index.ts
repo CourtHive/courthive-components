@@ -26,6 +26,7 @@ export {
   visibleCatalogGroups,
   allCatalogGroupsCollapsed,
   computeBaseRoundByEvent,
+  sharedGender,
   isCompletedStatus
 } from './domain/matchUpCatalogProjections';
 export { catalogTimeBlock, reorderCatalogTimeBlock } from './domain/catalogReorder';
@@ -60,8 +61,8 @@ export { buildScheduleIssuesPanel } from './ui/issuesPanel';
 export { buildMatchUpCatalog } from './ui/matchUpCatalog';
 export { attachCatalogReorder } from './ui/catalogReorder';
 export type { CatalogReorderHandle, CatalogReorderOptions } from './ui/catalogReorder';
-export { buildMatchUpCard } from './ui/matchUpCard';
-export type { CardTimeStatus, MatchUpCardCallbacks, MatchUpCardOptions } from './ui/matchUpCard';
+export { buildMatchUpCard, setCardTimeLate } from './ui/matchUpCard';
+export type { CardTimeLate, CardTimeStatus, MatchUpCardCallbacks, MatchUpCardOptions } from './ui/matchUpCard';
 export { applyRelatedHighlight, clearRelatedHighlight, RELATED_HIGHLIGHT } from './ui/matchUpHighlight';
 export { buildScheduleInspectorPanel } from './ui/inspectorPanel';
 export type { ScheduleInspectorPanelOptions } from './ui/inspectorPanel';
@@ -83,6 +84,14 @@ export type {
 // ============================================================================
 
 export { buildScheduleGridCell, mapMatchUpToCellData, DEFAULT_SCHEDULE_CELL_CONFIG } from './ui/scheduleGridCell';
+export {
+  defaultScheduleCellLayout,
+  scheduleCellState,
+  sideSetScores,
+  DEFAULT_LAYOUT_LABELS,
+  LAYOUT_COURT_LIMIT
+} from './ui/scheduleGridCellLayouts';
+export type { ScheduleCellState, SideSetScore } from './ui/scheduleGridCellLayouts';
 
 export { activateScheduleCellTypeAhead } from './ui/scheduleCellTypeAhead';
 export type { ScheduleCellTypeAheadOptions } from './ui/scheduleCellTypeAhead';
@@ -117,6 +126,9 @@ export type {
   SchedulePageChangeListener,
   UIPanel,
   ScheduleCellConfig,
+  ScheduleCellLayout,
+  ScheduleCellLayoutLabels,
+  ScheduleCellSet,
   ScheduleCellField,
   ParticipantDisplayConfig,
   ScheduleCellData,
