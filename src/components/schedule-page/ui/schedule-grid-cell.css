@@ -31,14 +31,17 @@
   flex-shrink: 0;
 }
 
+/* The body grows into spare height but never shrinks below its content. When it could (`flex: 1` with
+ * `min-height: 0`), a cell with more lines than its row had room for, a team matchUp above all, kept
+ * its three zones at their nominal heights and let the centred body spill over the time above it and
+ * the score below. Now the zones stack, and a cell that cannot grow is cut off at the bottom instead. */
 .spl-grid-cell__body {
   width: 100%;
-  flex: 1;
+  flex: 1 0 auto;
   display: flex;
   flex-direction: column;
   align-items: center;
   justify-content: center;
-  min-height: 0;
 }
 
 .spl-grid-cell__footer {

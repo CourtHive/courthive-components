@@ -79,7 +79,8 @@ const FLEX_GAP_12 = 'display: flex; gap: 12px; flex-wrap: wrap;';
 
 function cellWrapper(data: ScheduleCellData, config?: ScheduleCellConfig, size = CELL_SIZE): HTMLElement {
   const wrap = document.createElement('div');
-  wrap.style.cssText = `width: ${size.width}; height: ${size.height}; border: 1px solid var(--sp-line); border-radius: 4px; overflow: hidden;`;
+  // A minimum, as a grid row is: a cell with more lines (a team matchUp) makes its row taller.
+  wrap.style.cssText = `display: flex; width: ${size.width}; min-height: ${size.height}; border: 1px solid var(--sp-line); border-radius: 4px; overflow: hidden;`;
   wrap.appendChild(buildScheduleGridCell(data, config));
   return wrap;
 }
@@ -489,7 +490,7 @@ export const SearchHighlight = {
       outer.appendChild(lbl);
 
       const wrap = document.createElement('div');
-      wrap.style.cssText = `width: ${WIDE_CELL.width}; height: ${WIDE_CELL.height}; border: 1px solid var(--sp-line); border-radius: 4px; overflow: hidden;`;
+      wrap.style.cssText = `display: flex; width: ${WIDE_CELL.width}; min-height: ${WIDE_CELL.height}; border: 1px solid var(--sp-line); border-radius: 4px; overflow: hidden;`;
       const cell = buildScheduleGridCell(data, searchConfig);
       if (highlight) {
         cell.classList.add('spl-cell--search-match');

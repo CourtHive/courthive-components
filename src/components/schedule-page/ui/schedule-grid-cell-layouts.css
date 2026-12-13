@@ -1,0 +1,508 @@
+/**
+ * Schedule Grid Cell — the fixed layouts (Cards, Tiles, Draw). See scheduleGridCellLayouts.ts.
+ *
+ * Every selector starts `.spl-grid-cell.spl-grid-cell--…` so it outranks the classic cell's
+ * single-class rules whichever stylesheet the bundle happens to emit first.
+ * Colours are --sp-* / --chc-* tokens only, so light, dark and the palettes all follow.
+ */
+
+/* ── Every cell of a layout grid: matchUp, booking, reserved or open ── */
+
+/* --gc-surface is a cell that is still in play; --gc-recess is the quieter fill of one that is over,
+ * and of the small boxes (status pill, score box). Mixed from the text colour so both themes follow. */
+.spl-grid-cell.spl-grid-cell--layout {
+  --gc-surface: var(--sp-panel-bg);
+  --gc-recess: color-mix(in srgb, var(--sp-text) 7%, transparent);
+  --gc-quiet-ring: color-mix(in srgb, var(--sp-line) 70%, transparent);
+  /* The ring every state draws with is the border: 2px always, transparent until a state colours it.
+   * It is a border, not a box-shadow or an outline, for two reasons. A host marks cells with its own
+   * inset box-shadows (a planned or locked matchUp) and the highlights below use the outline, so both
+   * stay free. And a border is never covered by the cell's own children, as an inset shadow is. */
+  border: 2px solid transparent;
+  border-radius: 10px;
+}
+.spl-grid-cell.spl-grid-cell--layout .spl-grid-cell__block-type,
+.spl-grid-cell.spl-grid-cell--layout .spl-grid-cell__reserved-type {
+  font-size: 0.8125rem;
+}
+.spl-grid-cell.spl-grid-cell--layout
+  :is(
+    .spl-grid-cell__block-notes,
+    .spl-grid-cell__block-rows,
+    .spl-grid-cell__reserved-name,
+    .spl-grid-cell__reserved-time
+  ) {
+  font-size: 0.75rem;
+}
+
+.spl-grid-cell.spl-grid-cell--layout.spl-cell--empty {
+  /* An open slot on a court is somewhere to drop a matchUp, so it stays visible in every layout. */
+  background: transparent;
+  border-color: var(--gc-quiet-ring);
+  min-height: 6.5rem;
+}
+
+/* ── A matchUp cell ── */
+
+.spl-grid-cell.spl-grid-cell--layout[data-state] {
+  align-items: stretch;
+  justify-content: flex-start;
+  text-align: start;
+  gap: 8px;
+  padding: 10px 12px;
+  min-height: 0;
+  font-size: 0.875rem;
+  background: var(--gc-surface);
+}
+
+.spl-gc-top,
+.spl-gc-foot {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+}
+.spl-gc-top {
+  min-height: 1.5rem;
+}
+.spl-gc-foot {
+  min-height: 1.125rem;
+  font-size: 0.71875rem;
+  color: var(--sp-muted);
+}
+
+.spl-gc-time {
+  flex: none;
+  font-size: 0.9375rem;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+/* The time has passed and the matchUp is still waiting: a box and the elapsed time, never a colour. */
+.spl-gc-time[data-late] {
+  padding: 0 6px;
+  border: 1.5px solid currentColor;
+  border-radius: 5px;
+}
+.spl-gc-late {
+  margin-inline-start: 6px;
+  font-size: 0.75rem;
+}
+
+.spl-gc-mod,
+.spl-gc-event,
+.spl-gc-name {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.spl-gc-mod {
+  font-size: 0.6875rem;
+  font-weight: 600;
+  color: var(--sp-muted);
+}
+.spl-gc-event {
+  font-size: 0.71875rem;
+  color: var(--sp-muted);
+}
+.spl-gc-status {
+  flex: none;
+  font-size: 0.6875rem;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  white-space: nowrap;
+  color: var(--sp-muted);
+}
+.spl-gc-scoreline {
+  flex: none;
+  margin-inline-start: auto;
+  font-weight: 600;
+  white-space: nowrap;
+  color: var(--sp-text);
+}
+
+.spl-gc-sides {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  min-width: 0;
+}
+.spl-gc-side {
+  display: flex;
+  align-items: baseline;
+  gap: 6px;
+  min-height: 1.375rem;
+  min-width: 0;
+}
+.spl-gc-name {
+  font-weight: 600;
+}
+.spl-gc-side[data-tbd] .spl-gc-name {
+  font-size: 0.8125rem;
+  font-style: italic;
+  font-weight: 400;
+  color: var(--sp-muted);
+}
+.spl-gc-seed {
+  flex: none;
+  font-size: 0.6875rem;
+  color: var(--sp-muted);
+}
+/* The winner is told by weight (below) and, in Draw, an edge mark. This is its name for assistive tech. */
+.spl-gc-win {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+.spl-gc-sets {
+  display: flex;
+  flex: none;
+  gap: 8px;
+  margin-inline-start: auto;
+  padding-inline-start: 8px;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+/* A fixed column, so the two rows line up whatever each side scored (a match tiebreak runs to two digits). */
+.spl-gc-set {
+  width: 1.25em;
+  text-align: center;
+  white-space: nowrap;
+}
+.spl-gc-tiebreak {
+  margin-inline-start: 1px;
+  font-size: 0.6em;
+  font-weight: 500;
+}
+/* The side that did not win recedes: weight as well as colour, so it does not rest on colour alone. */
+.spl-gc-side[data-winner='false'] .spl-gc-name,
+.spl-gc-side[data-winner='false'] .spl-gc-sets {
+  font-weight: 400;
+  color: var(--sp-muted);
+}
+
+/* ── Live, in every layout: the one state to find from across the room ── */
+
+.spl-grid-cell.spl-grid-cell--cards[data-state='live'],
+.spl-grid-cell.spl-grid-cell--tiles[data-state='live'] {
+  background: var(--chc-container-primary);
+  color: var(--chc-on-primary);
+}
+.spl-grid-cell.spl-grid-cell--cards[data-state='live']
+  :is(.spl-gc-mod, .spl-gc-event, .spl-gc-seed, .spl-gc-foot, .spl-gc-scoreline),
+.spl-grid-cell.spl-grid-cell--tiles[data-state='live']
+  :is(.spl-gc-mod, .spl-gc-event, .spl-gc-seed, .spl-gc-foot, .spl-gc-scoreline, .spl-gc-status) {
+  color: inherit;
+}
+
+/* ── Cards ── */
+
+.spl-grid-cell.spl-grid-cell--cards .spl-gc-status {
+  margin-inline-start: auto;
+  padding: 3px 8px;
+  border-radius: 999px;
+  background: var(--gc-recess);
+}
+.spl-grid-cell.spl-grid-cell--cards[data-state='live'] .spl-gc-status {
+  background: var(--chc-on-primary);
+  color: var(--chc-container-primary);
+}
+.spl-grid-cell.spl-grid-cell--cards[data-state='called'] {
+  border-color: var(--sp-accent);
+}
+.spl-grid-cell.spl-grid-cell--cards[data-state='called'] .spl-gc-status {
+  background: var(--sp-accent-subtle);
+  color: var(--sp-accent-text);
+}
+.spl-grid-cell.spl-grid-cell--cards[data-state='done'],
+.spl-grid-cell.spl-grid-cell--cards[data-state='off'] {
+  background: transparent;
+  border-color: var(--gc-quiet-ring);
+}
+/* A dot beside the event name. Decoration: the event name already says which event it is. */
+.spl-gc-gender {
+  flex: none;
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--sp-muted);
+}
+.spl-grid-cell[data-gender='MALE'] .spl-gc-gender {
+  background: var(--chc-gender-male);
+}
+.spl-grid-cell[data-gender='FEMALE'] .spl-gc-gender {
+  background: var(--chc-gender-female);
+}
+.spl-grid-cell[data-gender='MIXED'] .spl-gc-gender {
+  background: var(--chc-gender-mixed);
+}
+.spl-grid-cell.spl-grid-cell--cards[data-state='live'] .spl-gc-gender {
+  background: currentColor;
+}
+
+/* ── Tiles ── */
+
+.spl-grid-cell.spl-grid-cell--tiles[data-state] {
+  border-radius: 12px;
+}
+.spl-grid-cell.spl-grid-cell--tiles .spl-gc-event {
+  flex: 1;
+  font-weight: 600;
+}
+.spl-grid-cell.spl-grid-cell--tiles .spl-gc-time {
+  font-size: 1rem;
+}
+.spl-grid-cell.spl-grid-cell--tiles .spl-gc-side {
+  min-height: 1.4375rem;
+  font-size: 0.9375rem;
+}
+.spl-grid-cell.spl-grid-cell--tiles .spl-gc-sets {
+  font-weight: 700;
+}
+.spl-grid-cell.spl-grid-cell--tiles[data-state='live'] .spl-gc-sets {
+  font-size: 1.125rem;
+}
+.spl-grid-cell.spl-grid-cell--tiles[data-state='called'] {
+  background: var(--sp-accent-subtle);
+  border-color: var(--sp-accent);
+}
+.spl-grid-cell.spl-grid-cell--tiles[data-state='called'] .spl-gc-status {
+  color: var(--sp-accent-text);
+}
+.spl-grid-cell.spl-grid-cell--tiles[data-state='done'],
+.spl-grid-cell.spl-grid-cell--tiles[data-state='off'] {
+  background: var(--gc-recess);
+}
+/* Tiles prints the elapsed time beside the status word, so the event keeps its room on the top line. */
+.spl-grid-cell.spl-grid-cell--tiles .spl-gc-foot .spl-gc-late {
+  margin-inline-start: 0;
+  font-weight: 700;
+  color: var(--sp-text);
+}
+.spl-grid-cell.spl-grid-cell--tiles[data-state='done'] .spl-gc-time {
+  font-weight: 500;
+  color: var(--sp-muted);
+}
+/* Names keep the classic grid's gender colours while the matchUp is still to be played. */
+.spl-grid-cell.spl-grid-cell--tiles[data-gender='MALE']:is(
+    [data-state='scheduled'],
+    [data-state='called'],
+    [data-state='waiting']
+  )
+  .spl-gc-side:not([data-tbd])
+  .spl-gc-name {
+  color: var(--chc-gender-male);
+}
+.spl-grid-cell.spl-grid-cell--tiles[data-gender='FEMALE']:is(
+    [data-state='scheduled'],
+    [data-state='called'],
+    [data-state='waiting']
+  )
+  .spl-gc-side:not([data-tbd])
+  .spl-gc-name {
+  color: var(--chc-gender-female);
+}
+.spl-grid-cell.spl-grid-cell--tiles[data-gender='MIXED']:is(
+    [data-state='scheduled'],
+    [data-state='called'],
+    [data-state='waiting']
+  )
+  .spl-gc-side:not([data-tbd])
+  .spl-gc-name {
+  color: var(--chc-gender-mixed);
+}
+
+/* ── Draw ── */
+
+.spl-grid-cell.spl-grid-cell--draw[data-state] {
+  flex-direction: row;
+  gap: 0;
+  padding: 0;
+  border-radius: 8px;
+}
+.spl-gc-panel {
+  display: flex;
+  flex: none;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  box-sizing: border-box;
+  width: 4.25rem;
+  padding: 10px 4px;
+  text-align: center;
+  background: var(--gc-recess);
+}
+/* In the narrow panel the elapsed time goes under the clock, inside the same box. */
+.spl-gc-panel .spl-gc-time[data-late] {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: 2px 6px;
+  line-height: 1.2;
+}
+.spl-gc-panel .spl-gc-late {
+  margin-inline-start: 0;
+}
+.spl-gc-panel .spl-gc-mod {
+  max-width: 100%;
+  font-size: 0.625rem;
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
+.spl-gc-round {
+  font-size: 0.6875rem;
+  font-weight: 700;
+  letter-spacing: 0.05em;
+}
+.spl-grid-cell[data-gender='MALE'] .spl-gc-panel {
+  background: color-mix(in srgb, var(--chc-gender-male) 12%, transparent);
+}
+.spl-grid-cell[data-gender='FEMALE'] .spl-gc-panel {
+  background: color-mix(in srgb, var(--chc-gender-female) 12%, transparent);
+}
+.spl-grid-cell[data-gender='MIXED'] .spl-gc-panel {
+  background: color-mix(in srgb, var(--chc-gender-mixed) 12%, transparent);
+}
+.spl-grid-cell[data-gender='MALE'] .spl-gc-round {
+  color: var(--chc-gender-male);
+}
+.spl-grid-cell[data-gender='FEMALE'] .spl-gc-round {
+  color: var(--chc-gender-female);
+}
+.spl-grid-cell[data-gender='MIXED'] .spl-gc-round {
+  color: var(--chc-gender-mixed);
+}
+.spl-gc-main {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  min-width: 0;
+}
+.spl-grid-cell.spl-grid-cell--draw .spl-gc-sides {
+  gap: 0;
+}
+.spl-grid-cell.spl-grid-cell--draw .spl-gc-side {
+  align-items: center;
+  position: relative;
+  min-height: 2.125rem;
+  padding: 0 8px;
+  font-size: 0.8125rem;
+  border-bottom: 1px solid var(--sp-line);
+}
+/* The winner's row is marked on its leading edge: no width taken from the name. */
+.spl-grid-cell.spl-grid-cell--draw .spl-gc-side[data-winner='true'] {
+  box-shadow: inset 3px 0 0 var(--sp-accent);
+}
+.spl-grid-cell.spl-grid-cell--draw .spl-gc-sets {
+  gap: 3px;
+  padding: 3px 4px;
+  border-radius: 4px;
+  background: var(--gc-recess);
+  font-weight: 700;
+}
+.spl-grid-cell.spl-grid-cell--draw .spl-gc-foot {
+  flex: 1;
+  min-height: 1.875rem;
+  padding: 0 10px;
+}
+.spl-grid-cell.spl-grid-cell--draw .spl-gc-status {
+  margin-inline-start: auto;
+}
+/* Live: the panel takes the fill, and the cell an accent ring. */
+.spl-grid-cell.spl-grid-cell--draw[data-state='live'] {
+  border-color: var(--chc-container-primary);
+}
+.spl-grid-cell.spl-grid-cell--draw[data-state='live'] .spl-gc-panel {
+  background: var(--chc-container-primary);
+  color: var(--chc-on-primary);
+}
+.spl-grid-cell.spl-grid-cell--draw[data-state='live'] .spl-gc-panel :is(.spl-gc-round, .spl-gc-mod) {
+  color: inherit;
+}
+.spl-grid-cell.spl-grid-cell--draw[data-state='live'] .spl-gc-status,
+.spl-grid-cell.spl-grid-cell--draw[data-state='called'] .spl-gc-status {
+  color: var(--sp-accent-text);
+}
+.spl-grid-cell.spl-grid-cell--draw[data-state='called'] {
+  border-color: var(--sp-accent);
+}
+.spl-grid-cell.spl-grid-cell--draw[data-state='done'],
+.spl-grid-cell.spl-grid-cell--draw[data-state='off'] {
+  background: transparent;
+  border-color: var(--gc-quiet-ring);
+}
+
+/* ── Compact: the Now strip ──
+ * No bottom line, tighter padding. The top line holds the clock and the event together. */
+
+.spl-grid-cell.spl-grid-cell--layout.spl-grid-cell--compact[data-state] {
+  gap: 4px;
+  padding: 6px 10px;
+}
+.spl-grid-cell.spl-grid-cell--compact .spl-gc-top {
+  min-height: 1.25rem;
+}
+.spl-grid-cell.spl-grid-cell--compact .spl-gc-top .spl-gc-event {
+  flex: 1;
+}
+.spl-grid-cell.spl-grid-cell--cards.spl-grid-cell--compact .spl-gc-top .spl-gc-event {
+  text-align: end;
+}
+.spl-grid-cell.spl-grid-cell--draw.spl-grid-cell--compact[data-state] {
+  padding: 0;
+}
+.spl-grid-cell.spl-grid-cell--draw.spl-grid-cell--compact .spl-gc-side:last-child {
+  border-bottom: 0;
+}
+.spl-grid-cell.spl-grid-cell--draw.spl-grid-cell--compact .spl-gc-side {
+  min-height: 1.875rem;
+}
+
+/* ── Schedule issues ──
+ * The classic cell marks an issue with a left edge and a tint. A rounded card takes a ring in the same
+ * colour, and the clock takes the colour too unless the cell is filled; the issue itself is still
+ * named by the cell's hover and the issues panel. These come after the state rules, so an issue's
+ * ring wins over a state's. */
+
+.spl-grid-cell.spl-grid-cell--layout:is(.spl-cell--error, .spl-cell--double-booking) {
+  border-color: var(--sp-err);
+}
+.spl-grid-cell.spl-grid-cell--layout.spl-cell--conflict {
+  border-color: var(--sp-err-border);
+}
+.spl-grid-cell.spl-grid-cell--layout.spl-cell--warning {
+  border-color: var(--sp-warn);
+}
+.spl-grid-cell.spl-grid-cell--layout.spl-cell--issue {
+  border-color: var(--sp-accent);
+}
+.spl-grid-cell.spl-grid-cell--layout:is(.spl-cell--error, .spl-cell--double-booking):not([data-state='live'])
+  .spl-gc-time {
+  color: var(--sp-err-text);
+}
+.spl-grid-cell.spl-grid-cell--layout.spl-cell--warning:not([data-state='live']) .spl-gc-time {
+  color: var(--sp-warn-text);
+}
+
+/* ── Search match ──
+ * The classic rule's highlight fill, restated at this stylesheet's specificity so it beats every
+ * state's fill, a live cell's included. The text goes back to the ordinary text colour with it: a
+ * filled cell's on-colour would not read on the highlight. The outline comes from the classic rule. */
+.spl-grid-cell.spl-grid-cell--layout.spl-cell--search-match[data-state] {
+  background: var(--chc-bg-highlight);
+  color: var(--sp-text);
+}
+.spl-grid-cell.spl-grid-cell--layout.spl-cell--search-match[data-state]
+  :is(.spl-gc-mod, .spl-gc-event, .spl-gc-seed, .spl-gc-foot, .spl-gc-status) {
+  color: var(--sp-muted);
+}
+/* Cards' status pill on a highlighted cell goes back to the quiet pill, whatever the state made it. */
+.spl-grid-cell.spl-grid-cell--cards.spl-cell--search-match[data-state] .spl-gc-status {
+  background: var(--gc-recess);
+}

@@ -10,6 +10,7 @@
 
 import type { ScheduleCellConfig, ScheduleCellData, ScheduleCellSide, ParticipantDisplayConfig } from '../types';
 import { timeModifierLabels } from '../domain/timeModifierLabels';
+import { fillLayoutCell } from './scheduleGridCellLayouts';
 import { memberNamesLabel } from '../domain/utils';
 
 import './schedule-grid-cell.css';
@@ -42,6 +43,14 @@ export const DEFAULT_SCHEDULE_CELL_CONFIG: ScheduleCellConfig = {
 export function buildScheduleGridCell(data: ScheduleCellData, config?: ScheduleCellConfig): HTMLElement {
   const cfg = config ?? DEFAULT_SCHEDULE_CELL_CONFIG;
 
+  const cell = buildCell(data, cfg);
+  // Every kind of cell carries the layout, so a booking or an open slot is drawn to match its neighbours.
+  const layout = cfg.layout ?? 'classic';
+  if (layout !== 'classic') cell.classList.add('spl-grid-cell--layout', `spl-grid-cell--${layout}`);
+  return cell;
+}
+
+function buildCell(data: ScheduleCellData, cfg: ScheduleCellConfig): HTMLElement {
   if (data.isBlocked) return buildBlockedCell(data);
   if (data.isReserved) return buildReservedCell(data);
   if (data.matchUpId) return buildMatchUpCell(data, cfg);
@@ -172,6 +181,13 @@ function buildMatchUpCell(data: ScheduleCellData, cfg: ScheduleCellConfig): HTML
   // Status modifier classes
   applyStatusClasses(cell, data);
 
+  // A fixed layout fills the cell itself; the zones below are the classic cell's.
+  if (cfg.layout && cfg.layout !== 'classic') {
+    fillLayoutCell(cell, data, cfg, { formatName });
+    attachConflictHover(cell, data);
+    return cell;
+  }
+
   // Header zone
   if (cfg.header.length) {
     const header = document.createElement('div');
@@ -196,7 +212,12 @@ function buildMatchUpCell(data: ScheduleCellData, cfg: ScheduleCellConfig): HTML
     cell.appendChild(footer);
   }
 
-  // Conflict hover
+  attachConflictHover(cell, data);
+  return cell;
+}
+
+/** Hovering a cell with schedule issues highlights it and every cell its issues name. */
+function attachConflictHover(cell: HTMLElement, data: ScheduleCellData): void {
   if (data.issueIds?.length) {
     cell.addEventListener('mouseenter', () => {
       cell.classList.add(CONFLICT_HIGHLIGHT);
@@ -213,8 +234,6 @@ function buildMatchUpCell(data: ScheduleCellData, cfg: ScheduleCellConfig): HTML
       }
     });
   }
-
-  return cell;
 }
 
 // ============================================================================
@@ -631,13 +650,15 @@ export function mapMatchUpToCellData(matchUp: any): ScheduleCellData {
           courtAnnotation: matchUp.schedule.courtAnnotation,
           courtId: matchUp.schedule.courtId,
           courtOrder: matchUp.schedule.courtOrder,
-          venueId: matchUp.schedule.venueId
+          venueId: matchUp.schedule.venueId,
+          calledAt: matchUp.schedule.calledAt
         }
       : undefined,
     score: matchUp.score
       ? {
           scoreStringSide1: matchUp.score.scoreStringSide1,
-          scoreStringSide2: matchUp.score.scoreStringSide2
+          scoreStringSide2: matchUp.score.scoreStringSide2,
+          sets: matchUp.score.sets
         }
       : undefined,
     umpire: matchUp.umpire?.participantName ?? matchUp.umpireName,
