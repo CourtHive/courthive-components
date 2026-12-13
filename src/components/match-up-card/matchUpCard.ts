@@ -129,8 +129,8 @@ function describeTime(time: HTMLElement, late?: CardTimeLate): void {
 }
 
 function paintTimeLate(time: HTMLElement, late?: CardTimeLate): void {
+  // A data attribute, not a `--late` class: the `spl-card-time-header--*` classes are the status tiers.
   time.querySelector('.spl-card-time-late')?.remove();
-  time.classList.toggle('spl-card-time-header--late', !!late);
   if (late) {
     time.dataset.timeLate = late.label;
     time.append(span('spl-card-time-late', late.label));

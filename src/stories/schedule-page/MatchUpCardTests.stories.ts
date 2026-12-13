@@ -291,6 +291,9 @@ export const TimeLateBoxesTheTime: StoryObj = {
     await expect(header('late').title).toBe(`${LATE_TITLE}\n${ON_COURT}`);
     await expect(header('late').getAttribute(ARIA_LABEL)).toBe(`14:30 +25m · ${LATE_TITLE} · ${ON_COURT}`);
     await expect(boxed('due')).toBe(false);
+    // Lateness is not a status tier, so it adds no `--` modifier class of its own.
+    await expect(header('late').className).toBe(`spl-card-time-header ${CLASS_TIME_ALERT}`);
+    await expect(header('late').dataset.timeLate).toBe('+25m');
     // Without the prominent time there is no header to box.
     await expect(card('chip').querySelector(TIME_HEADER_SELECTOR)).toBeNull();
 

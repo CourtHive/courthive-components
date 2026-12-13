@@ -131,7 +131,7 @@
 /* A time that has passed with the matchUp still waiting — see `CardTimeLate`. A box and the elapsed
  * time, never a colour: the colour above already answers "can this time be met", and a time can be
  * late whether or not it can. The border follows the text colour, so it carries the same contrast. */
-.spl-card-time-header--late {
+.spl-card-time-header[data-time-late] {
   padding: 0 5px;
   border: 1.5px solid currentColor;
   border-radius: 4px;
