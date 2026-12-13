@@ -1,4 +1,13 @@
 export type CardTimeStatus = 'ok' | 'warn' | 'alert';
+/**
+ * A scheduled time that has passed. `label` is the elapsed time the host has already formatted
+ * (`+25m`); `title` says the same in words for hover and assistive technology. The host decides
+ * when a time counts as late; the card only draws it.
+ */
+export type CardTimeLate = Readonly<{
+    label: string;
+    title?: string;
+}>;
 export type MatchUpCardSide = Readonly<{
     name: string;
     seed?: string;
@@ -25,7 +34,10 @@ export type SharedMatchUpCardData = Readonly<{
     time?: string;
     timeStatus?: CardTimeStatus;
     timeTitle?: string;
+    timeLate?: CardTimeLate;
     roundOffset?: number;
+    /** Event gender (`MALE` | `FEMALE` | `MIXED`). Colours the sides line, as the schedule grid colours names. */
+    gender?: string;
 }>;
 /**
  * Where activation lives. `root`: the card itself is the `<button>` (a self-contained row).
@@ -40,3 +52,9 @@ export declare function buildSharedMatchUpCard(data: SharedMatchUpCardData, opti
     compact?: boolean;
     activator?: CardActivator;
 }): HTMLElement;
+/**
+ * Mark, update or clear the lateness on a built card's time header, in place. A host calls this on
+ * its clock tick, so a card ages without being rebuilt (a rebuild would cancel a drag in progress
+ * and re-run the host's per-card work). A card with no time header is left alone.
+ */
+export declare function setCardTimeLate(card: HTMLElement, late?: CardTimeLate): void;

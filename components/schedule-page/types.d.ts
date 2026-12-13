@@ -294,10 +294,49 @@ export interface ParticipantDisplayConfig {
  * 3 fixed zones (header, body, footer), each containing an ordered array of field identifiers.
  * Safe for factory extensions and publishing data.
  */
+/**
+ * How a matchUp cell is drawn. `classic` is the configurable cell (`header` / `body` / `footer`), built
+ * for a grid of twenty or more courts. The others are fixed layouts with larger type for a grid of few
+ * courts; see `scheduleGridCellLayouts.ts`.
+ */
+export type ScheduleCellLayout = 'classic' | 'cards' | 'tiles' | 'draw';
+/** The words the fixed layouts print. English by default; a host passes its own translations. */
+export interface ScheduleCellLayoutLabels {
+    final: string;
+    retired: string;
+    defaulted: string;
+    walkover: string;
+    doubleWalkover: string;
+    abandoned: string;
+    cancelled: string;
+    live: string;
+    called: string;
+    waiting: string;
+    tbd: string;
+    bye: string;
+    /** Accessible name of the winner mark. */
+    winner: string;
+}
+/** One set as the factory scores it. A match tiebreak carries tiebreak points and no games. */
+export interface ScheduleCellSet {
+    side1Score?: number;
+    side2Score?: number;
+    side1TiebreakScore?: number;
+    side2TiebreakScore?: number;
+    winningSide?: number;
+}
 export interface ScheduleCellConfig {
     header: ScheduleCellField[];
     body: ScheduleCellField[];
     footer: ScheduleCellField[];
+    /** Default `classic`. A fixed layout ignores `header`, `body` and `footer`. */
+    layout?: ScheduleCellLayout;
+    /**
+     * A fixed layout without its bottom line, for a surface that states the matchUp's status itself and
+     * has little height to give: the Now strip above the grid. The classic cell ignores it.
+     */
+    compact?: boolean;
+    layoutLabels?: Partial<ScheduleCellLayoutLabels>;
     participantDisplay?: ParticipantDisplayConfig;
     /** Localized time modifiers; short labels fit the grid, full labels explain them on hover and to assistive tech. */
     timeModifierLabels?: Record<string, {
@@ -355,10 +394,22 @@ export interface ScheduleCellData {
         courtId?: string;
         courtOrder?: number;
         venueId?: string;
+        /** When the matchUp was called to court. The fixed layouts show a called matchUp as its own state. */
+        calledAt?: string;
+    };
+    /**
+     * The scheduled time has passed and the matchUp is still waiting. The host decides that and formats
+     * the label (`+25m`); the fixed layouts box the time and print it. The classic cell ignores it.
+     */
+    timeLate?: {
+        label: string;
+        title?: string;
     };
     score?: {
         scoreStringSide1?: string;
         scoreStringSide2?: string;
+        /** Structured sets, which the fixed layouts print per side in aligned columns. */
+        sets?: ScheduleCellSet[];
     };
     umpire?: string;
     /** Conflict state injected by proConflicts */
