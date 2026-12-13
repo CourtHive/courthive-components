@@ -29,3 +29,12 @@ export const Highlights: StoryObj = {
     return wrap;
   }
 };
+
+/** The compact form of each layout, as the Now strip above the grid draws it: no bottom line. */
+export const Compact: StoryObj = {
+  render: () => {
+    const wrap = document.createElement('div');
+    for (const layout of ['tiles', 'cards', 'draw'] as const) wrap.append(buildLayoutDay(layout, 6, true));
+    return wrap;
+  }
+};

@@ -414,6 +414,11 @@ export interface ScheduleCellConfig {
   footer: ScheduleCellField[];
   /** Default `classic`. A fixed layout ignores `header`, `body` and `footer`. */
   layout?: ScheduleCellLayout;
+  /**
+   * A fixed layout without its bottom line, for a surface that states the matchUp's status itself and
+   * has little height to give: the Now strip above the grid. The classic cell ignores it.
+   */
+  compact?: boolean;
   layoutLabels?: Partial<ScheduleCellLayoutLabels>;
   participantDisplay?: ParticipantDisplayConfig;
   /** Localized time modifiers; short labels fit the grid, full labels explain them on hover and to assistive tech. */

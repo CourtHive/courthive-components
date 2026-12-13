@@ -438,6 +438,32 @@
   border-color: var(--gc-quiet-ring);
 }
 
+/* ── Compact: the Now strip ──
+ * No bottom line, tighter padding. The top line holds the clock and the event together. */
+
+.spl-grid-cell.spl-grid-cell--layout.spl-grid-cell--compact[data-state] {
+  gap: 4px;
+  padding: 6px 10px;
+}
+.spl-grid-cell.spl-grid-cell--compact .spl-gc-top {
+  min-height: 1.25rem;
+}
+.spl-grid-cell.spl-grid-cell--compact .spl-gc-top .spl-gc-event {
+  flex: 1;
+}
+.spl-grid-cell.spl-grid-cell--cards.spl-grid-cell--compact .spl-gc-top .spl-gc-event {
+  text-align: end;
+}
+.spl-grid-cell.spl-grid-cell--draw.spl-grid-cell--compact[data-state] {
+  padding: 0;
+}
+.spl-grid-cell.spl-grid-cell--draw.spl-grid-cell--compact .spl-gc-side:last-child {
+  border-bottom: 0;
+}
+.spl-grid-cell.spl-grid-cell--draw.spl-grid-cell--compact .spl-gc-side {
+  min-height: 1.875rem;
+}
+
 /* ── Schedule issues ──
  * The classic cell marks an issue with a left edge and a tint. A rounded card takes a ring in the same
  * colour, and the clock takes the colour too unless the cell is filled; the issue itself is still

@@ -123,7 +123,7 @@ export const DAY_ROWS: ScheduleCellData[][] = [
 ];
 
 /** The day as a grid with no ruled lines: the gaps between cells are the grid. */
-export function buildLayoutDay(layout: ScheduleCellLayout, courts = 6): HTMLElement {
+export function buildLayoutDay(layout: ScheduleCellLayout, courts = 6, compact = false): HTMLElement {
   const host = document.createElement('div');
   host.dataset.layoutDay = layout;
   host.style.cssText = `display: grid; grid-template-columns: 2rem repeat(${courts}, minmax(0, 1fr)); gap: 10px; padding: 24px; background: var(--sp-bg); color: var(--sp-text); min-width: ${courts * 13}rem;`;
@@ -136,7 +136,8 @@ export function buildLayoutDay(layout: ScheduleCellLayout, courts = 6): HTMLElem
   host.append(label(''));
   for (let court = 1; court <= courts; court++)
     host.append(label(`Court ${court}`, 'letter-spacing: 0.06em; text-transform: uppercase; padding: 0 4px;'));
-  const config = { ...DEFAULT_SCHEDULE_CELL_CONFIG, layout };
+  const config = { ...DEFAULT_SCHEDULE_CELL_CONFIG, layout, compact };
+  if (compact) host.dataset.compact = 'true';
   DAY_ROWS.forEach((cells, index) => {
     host.append(label(String(index + 1), 'text-align: center; padding-top: 14px;'));
     for (const data of cells.slice(0, courts)) {

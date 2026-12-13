@@ -268,3 +268,43 @@ export const HighlightsInDark: StoryObj = {
     }
   }
 };
+
+/**
+ * The compact form, which the Now strip uses: no bottom line, and what only that line carried has
+ * moved up. The strip states a matchUp's status itself, so the status word is not repeated.
+ */
+export const CompactDropsTheBottomLine: StoryObj = {
+  render: () => {
+    const wrap = document.createElement('div');
+    wrap.style.cssText = WIDTH;
+    for (const layout of LAYOUTS) wrap.append(buildLayoutDay(layout, 6, true), buildLayoutDay(layout));
+    return wrap;
+  },
+  play: async ({ canvasElement }) => {
+    for (const layout of LAYOUTS) {
+      const days = canvasElement.querySelectorAll<HTMLElement>(`[data-layout-day="${layout}"]`);
+      const [compact, full] = [days[0], days[1]];
+      await expect(compact.dataset.compact).toBe('true');
+      const cell = (day: HTMLElement, name: string) => day.querySelector<HTMLElement>(`[data-test-cell="${name}"]`)!;
+
+      await expect(compact.querySelectorAll('.spl-gc-foot')).toHaveLength(0);
+      await expect(compact.querySelectorAll(STATUS)).toHaveLength(0);
+      await expect(cell(compact, 'live').classList.contains('spl-grid-cell--compact')).toBe(true);
+      await expect(cell(full, 'live').classList.contains('spl-grid-cell--compact')).toBe(false);
+      // Still the same state, names and scores.
+      await expect(cell(compact, 'live').dataset.state).toBe('live');
+      await expect(names(cell(compact, 'final'))).toEqual(names(cell(full, 'final')));
+      await expect(sets(cell(compact, 'final'), 1)).toEqual(['6', '6']);
+      // The elapsed time is still printed once, now always with the clock.
+      const late = cell(compact, 'waiting').querySelectorAll('.spl-gc-late');
+      await expect([...late].map(text)).toEqual(['+25m']);
+      await expect(late[0].closest('.spl-gc-time') !== null).toBe(true);
+      // Cards keeps its event name by moving it to the top line.
+      if (layout !== 'draw') await expect(text(cell(compact, 'final').querySelector('.spl-gc-event'))).toContain('R32');
+      // And it is shorter.
+      await expect(cell(compact, 'scheduled').getBoundingClientRect().height).toBeLessThan(
+        cell(full, 'scheduled').getBoundingClientRect().height
+      );
+    }
+  }
+};

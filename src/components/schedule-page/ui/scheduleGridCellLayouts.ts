@@ -242,10 +242,18 @@ function sidesPart(parts: Parts): HTMLElement {
 // ── Layouts ──
 
 const FOOT = 'spl-gc-foot';
+const TOP = 'spl-gc-top';
+
+// Compact drops the bottom line. What that line alone carried moves up: the event (Cards), and the
+// elapsed time (Tiles). The status word goes: a compact cell's host states the status itself.
 
 function fillCards(cell: HTMLElement, parts: Parts): void {
+  if (parts.cfg.compact) {
+    cell.append(row(TOP, timePart(parts), modifierPart(parts), eventPart(parts)), sidesPart(parts));
+    return;
+  }
   cell.append(
-    row('spl-gc-top', timePart(parts), modifierPart(parts), statusPart(parts)),
+    row(TOP, timePart(parts), modifierPart(parts), statusPart(parts)),
     sidesPart(parts),
     row(FOOT, el('span', 'spl-gc-gender'), eventPart(parts), scoreLinePart(parts))
   );
@@ -254,8 +262,12 @@ function fillCards(cell: HTMLElement, parts: Parts): void {
 function fillTiles(cell: HTMLElement, parts: Parts): void {
   // The elapsed time sits beside the status word, leaving the top line to the event and the clock.
   const lateLabel = parts.data.timeLate ? el('span', 'spl-gc-late', parts.data.timeLate.label) : null;
+  if (parts.cfg.compact) {
+    cell.append(row(TOP, eventPart(parts), modifierPart(parts), timePart(parts)), sidesPart(parts));
+    return;
+  }
   cell.append(
-    row('spl-gc-top', eventPart(parts), timePart(parts, false)),
+    row(TOP, eventPart(parts), timePart(parts, false)),
     sidesPart(parts),
     row(FOOT, statusPart(parts), lateLabel, modifierPart(parts), scoreLinePart(parts))
   );
@@ -265,7 +277,11 @@ function fillDraw(cell: HTMLElement, parts: Parts): void {
   const round = parts.data.roundName ? el('span', 'spl-gc-round', parts.data.roundName) : null;
   cell.append(
     row('spl-gc-panel', timePart(parts), modifierPart(parts), round),
-    row('spl-gc-main', sidesPart(parts), row(FOOT, eventPart(parts, false), scoreLinePart(parts), statusPart(parts)))
+    row(
+      'spl-gc-main',
+      sidesPart(parts),
+      parts.cfg.compact ? null : row(FOOT, eventPart(parts, false), scoreLinePart(parts), statusPart(parts))
+    )
   );
 }
 
@@ -282,5 +298,6 @@ export function fillLayoutCell(
   const labels = { ...DEFAULT_LAYOUT_LABELS, ...cfg.layoutLabels };
   const { state, label } = scheduleCellState(data);
   cell.dataset.state = state;
+  if (cfg.compact) cell.classList.add('spl-grid-cell--compact');
   FILL[layout](cell, { data, cfg, labels, state, statusText: label ? labels[label] : '', helpers });
 }
