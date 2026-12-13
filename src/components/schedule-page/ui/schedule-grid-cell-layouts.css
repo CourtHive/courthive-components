@@ -289,7 +289,7 @@
   color: var(--sp-muted);
 }
 /* Names keep the classic grid's gender colours while the matchUp is still to be played. */
-.spl-grid-cell.spl-grid-cell--tiles[data-gender='MALE']:is(
+.spl-grid-cell.spl-grid-cell--tiles[data-gender='MALE']:not(.spl-cell--search-match):is(
     [data-state='scheduled'],
     [data-state='called'],
     [data-state='waiting']
@@ -298,7 +298,7 @@
   .spl-gc-name {
   color: var(--chc-gender-male);
 }
-.spl-grid-cell.spl-grid-cell--tiles[data-gender='FEMALE']:is(
+.spl-grid-cell.spl-grid-cell--tiles[data-gender='FEMALE']:not(.spl-cell--search-match):is(
     [data-state='scheduled'],
     [data-state='called'],
     [data-state='waiting']
@@ -307,7 +307,7 @@
   .spl-gc-name {
   color: var(--chc-gender-female);
 }
-.spl-grid-cell.spl-grid-cell--tiles[data-gender='MIXED']:is(
+.spl-grid-cell.spl-grid-cell--tiles[data-gender='MIXED']:not(.spl-cell--search-match):is(
     [data-state='scheduled'],
     [data-state='called'],
     [data-state='waiting']
@@ -498,9 +498,22 @@
   background: var(--chc-bg-highlight);
   color: var(--sp-text);
 }
+/* Every line of a matched cell is the ordinary text colour. The muted grey and the gender colours do
+ * not reach the AA ratio on the highlight in dark mode, so on a match the secondary lines and the
+ * side that did not win are told by size and weight alone. */
 .spl-grid-cell.spl-grid-cell--layout.spl-cell--search-match[data-state]
-  :is(.spl-gc-mod, .spl-gc-event, .spl-gc-seed, .spl-gc-foot, .spl-gc-status) {
-  color: var(--sp-muted);
+  :is(
+    .spl-gc-mod,
+    .spl-gc-event,
+    .spl-gc-seed,
+    .spl-gc-foot,
+    .spl-gc-status,
+    .spl-gc-name,
+    .spl-gc-sets,
+    .spl-gc-time,
+    .spl-gc-round
+  ) {
+  color: inherit;
 }
 /* Cards' status pill on a highlighted cell goes back to the quiet pill, whatever the state made it. */
 .spl-grid-cell.spl-grid-cell--cards.spl-cell--search-match[data-state] .spl-gc-status {
