@@ -301,9 +301,10 @@ export const CompactDropsTheBottomLine: StoryObj = {
       await expect(late[0].closest('.spl-gc-time') !== null).toBe(true);
       // Cards keeps its event name by moving it to the top line.
       if (layout !== 'draw') await expect(text(cell(compact, 'final').querySelector('.spl-gc-event'))).toContain('R32');
-      // And it is shorter.
-      await expect(cell(compact, 'scheduled').getBoundingClientRect().height).toBeLessThan(
-        cell(full, 'scheduled').getBoundingClientRect().height
+      // And it is shorter. Measured on the first row, which holds only matchUps: a row with an open
+      // slot is held to that slot's minimum height in both forms.
+      await expect(cell(compact, 'final').getBoundingClientRect().height).toBeLessThan(
+        cell(full, 'final').getBoundingClientRect().height
       );
     }
   }
