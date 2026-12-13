@@ -31,6 +31,7 @@
 }
 
 .spl-grid-cell.spl-grid-cell--layout.spl-cell--empty {
+  /* An open slot on a court is somewhere to drop a matchUp, so it stays visible in every layout. */
   background: transparent;
   box-shadow: inset 0 0 0 1px var(--sp-line);
   min-height: 6.5rem;
@@ -283,9 +284,6 @@
 .spl-grid-cell.spl-grid-cell--tiles[data-state='done'] .spl-gc-time {
   font-weight: 500;
   color: var(--sp-muted);
-}
-.spl-grid-cell.spl-grid-cell--tiles.spl-cell--empty {
-  box-shadow: none;
 }
 /* Names keep the classic grid's gender colours while the matchUp is still to be played. */
 .spl-grid-cell.spl-grid-cell--tiles[data-gender='MALE']:is(
