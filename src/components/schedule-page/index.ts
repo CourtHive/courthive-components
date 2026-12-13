@@ -26,6 +26,7 @@ export {
   visibleCatalogGroups,
   allCatalogGroupsCollapsed,
   computeBaseRoundByEvent,
+  sharedGender,
   isCompletedStatus
 } from './domain/matchUpCatalogProjections';
 export { catalogTimeBlock, reorderCatalogTimeBlock } from './domain/catalogReorder';
@@ -60,8 +61,8 @@ export { buildScheduleIssuesPanel } from './ui/issuesPanel';
 export { buildMatchUpCatalog } from './ui/matchUpCatalog';
 export { attachCatalogReorder } from './ui/catalogReorder';
 export type { CatalogReorderHandle, CatalogReorderOptions } from './ui/catalogReorder';
-export { buildMatchUpCard } from './ui/matchUpCard';
-export type { CardTimeStatus, MatchUpCardCallbacks, MatchUpCardOptions } from './ui/matchUpCard';
+export { buildMatchUpCard, setCardTimeLate } from './ui/matchUpCard';
+export type { CardTimeLate, CardTimeStatus, MatchUpCardCallbacks, MatchUpCardOptions } from './ui/matchUpCard';
 export { applyRelatedHighlight, clearRelatedHighlight, RELATED_HIGHLIGHT } from './ui/matchUpHighlight';
 export { buildScheduleInspectorPanel } from './ui/inspectorPanel';
 export type { ScheduleInspectorPanelOptions } from './ui/inspectorPanel';

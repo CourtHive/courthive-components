@@ -4,7 +4,8 @@ import {
   allCatalogGroupsCollapsed,
   catalogCardInputs,
   catalogRenderGroups,
-  sameCatalogCardInputs
+  sameCatalogCardInputs,
+  sharedGender
 } from '../domain/matchUpCatalogProjections';
 
 import type { CatalogMatchUpItem, SchedulePageState } from '../types';
@@ -193,5 +194,32 @@ describe('collapsed groups are store state', () => {
       initialCatalogState: { catalogCollapsedGroups: ['Alpha'] }
     });
     expect(collapsedOf(store.getState())).toEqual({ Alpha: true, Bravo: false });
+  });
+
+  it('gives a group a gender only when every matchUp in it shares one', () => {
+    const women = { ...item('W1', 'Women'), gender: 'FEMALE' };
+    const men = { ...item('M1', 'Men'), gender: 'MALE' };
+    expect(sharedGender([women, { ...women, matchUpId: 'W2' }])).toBe('FEMALE');
+    expect(sharedGender([women, men])).toBeUndefined();
+    expect(sharedGender([women, item('X1', 'Women')])).toBeUndefined();
+    expect(sharedGender([item('X1', 'Open')])).toBeUndefined();
+    expect(sharedGender([])).toBeUndefined();
+
+    const store = new SchedulePageStore({ matchUpCatalog: [women, men], scheduleDates: [] });
+    const genders = () => catalogRenderGroups(store.getState()).map((group) => [group.groupKey, group.gender]);
+    expect(genders()).toEqual([
+      ['Men', 'MALE'],
+      ['Women', 'FEMALE']
+    ]);
+    // Both events fall in "Round 1": the round group holds two genders, so it takes neither.
+    store.setCatalogGroupBy('round');
+    expect(genders()).toEqual([['Round 1', undefined]]);
+    // A collapsed group builds no cards but keeps its colour.
+    store.setCatalogGroupBy('event');
+    store.setAllCatalogGroupsCollapsed(true);
+    expect(genders()).toEqual([
+      ['Men', 'MALE'],
+      ['Women', 'FEMALE']
+    ]);
   });
 });

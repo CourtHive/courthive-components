@@ -94,11 +94,17 @@
   opacity: 0.6;
 }
 
+/* Beside a time the title wraps rather than truncating: it reads "Event — Round", so an ellipsis
+ * cut the round first, the part that tells two cards of one event apart. Two lines at most, so a
+ * long event name adds one line to the card and no more. The time stays whole on the first line. */
 .spl-card-title-text {
   min-width: 0;
   overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
+  overflow-wrap: anywhere;
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  line-clamp: 2;
 }
 
 .spl-card-time-header {
@@ -122,6 +128,21 @@
   color: var(--sp-err-text, #ba3845);
 }
 
+/* A time that has passed with the matchUp still waiting — see `CardTimeLate`. A box and the elapsed
+ * time, never a colour: the colour above already answers "can this time be met", and a time can be
+ * late whether or not it can. The border follows the text colour, so it carries the same contrast. */
+.spl-card-time-header[data-time-late] {
+  padding: 0 5px;
+  border: 1.5px solid currentColor;
+  border-radius: 4px;
+}
+.spl-card-time-late {
+  margin-left: 5px;
+  font-size: 0.75rem;
+  font-weight: 700;
+  letter-spacing: 0;
+}
+
 /* Scheduled-tab card whose matchUp has a date but no scheduledTime —
  * dashed border + softened opacity hint that a time still needs to be set. */
 .spl-matchup-card.no-time {
@@ -133,6 +154,19 @@
   margin-top: 4px;
   font-size: 0.6875rem;
   color: var(--sp-text, var(--chc-text-primary, #172b3a));
+}
+
+/* Gender colours: the sides line, never the title. The title colour is the round-emphasis tier
+ * above; the schedule grid colours participant names the same way (schedule-grid-cell.css).
+ * A completed card keeps its muted, struck-through sides. */
+.spl-matchup-card[data-gender='MALE']:not(.completed) .spl-card-sides {
+  color: var(--chc-gender-male);
+}
+.spl-matchup-card[data-gender='FEMALE']:not(.completed) .spl-card-sides {
+  color: var(--chc-gender-female);
+}
+.spl-matchup-card[data-gender='MIXED']:not(.completed) .spl-card-sides {
+  color: var(--chc-gender-mixed);
 }
 
 .spl-card-meta {

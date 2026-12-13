@@ -375,6 +375,18 @@ export interface CatalogRenderGroup {
   collapsed: boolean;
   /** The matchUps to build cards for, in order: none for a collapsed group. */
   cards: CatalogMatchUpItem[];
+  /** The gender all of `items` share, if they do; colours the header label. */
+  gender?: string;
+}
+
+/**
+ * The gender every item of a group shares, or undefined when they differ or any item has none.
+ * A group header is coloured only when the colour is true of the whole group: an event group
+ * always is, a round or time group only when it happens to hold one gender.
+ */
+export function sharedGender(items: readonly CatalogMatchUpItem[]): string | undefined {
+  const gender = items[0]?.gender;
+  return gender && items.every((item) => item.gender === gender) ? gender : undefined;
 }
 
 /** The groups the catalog draws for a state, in display order, with what each one builds. */
@@ -384,6 +396,6 @@ export function catalogRenderGroups(
   const collapsedGroups = new Set(state.catalogCollapsedGroups ?? []);
   return [...visibleCatalogGroups(state)].map(([groupKey, items]) => {
     const collapsed = collapsedGroups.has(groupKey);
-    return { groupKey, items, collapsed, cards: collapsed ? [] : items };
+    return { groupKey, items, collapsed, cards: collapsed ? [] : items, gender: sharedGender(items) };
   });
 }
