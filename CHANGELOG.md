@@ -1,5 +1,25 @@
 # Changelog
 
+## [8.3.0](https://github.com/CourtHive/courthive-components/compare/v8.2.0...v8.3.0) (2026-12-13)
+
+
+### Features
+
+* **schedule-page:** Cards, Tiles and Draw layouts for the schedule grid cell ([#1129](https://github.com/CourtHive/courthive-components/issues/1129)) ([5e34ccf](https://github.com/CourtHive/courthive-components/commit/5e34ccf2f4aae55bdfd4603d295dae43a394f11b))
+* **schedule-page:** gender colours in the catalog and a late-time marker on cards ([#1128](https://github.com/CourtHive/courthive-components/issues/1128)) ([2cb5e84](https://github.com/CourtHive/courthive-components/commit/2cb5e84a93a056060f3e79dafeff5c70c10ec170))
+
+
+### Bug Fixes
+
+* **deps:** update competition-factory to 8.1.1 ([#1127](https://github.com/CourtHive/courthive-components/issues/1127)) ([0d67744](https://github.com/CourtHive/courthive-components/commit/0d67744552ba3949ba0e2c5f8d82f50433583796))
+* **deps:** update competition-factory to 8.1.2 ([#1132](https://github.com/CourtHive/courthive-components/issues/1132)) ([7919cf7](https://github.com/CourtHive/courthive-components/commit/7919cf7d23534df0ef596437b9ffe3f6ecf0bb0c))
+* **schedule-page:** keep a search-matched layout cell legible in dark mode ([#1130](https://github.com/CourtHive/courthive-components/issues/1130)) ([b25e7a0](https://github.com/CourtHive/courthive-components/commit/b25e7a0b6606f97240c040b9248bea271dae3d53))
+
+
+### Documentation
+
+* **readme:** point agents and integrators to the factory skills ([#1131](https://github.com/CourtHive/courthive-components/issues/1131)) ([bda6b19](https://github.com/CourtHive/courthive-components/commit/bda6b199c47425f62c2e225da6c70880818462cf))
+
 ## [8.2.0](https://github.com/CourtHive/courthive-components/compare/v8.1.0...v8.2.0) (2026-12-11)
 
 
