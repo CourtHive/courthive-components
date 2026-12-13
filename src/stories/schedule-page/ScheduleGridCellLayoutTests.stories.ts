@@ -9,9 +9,9 @@
  *
  * Run as tests: `pnpm test:stories src/stories/schedule-page/ScheduleGridCellLayoutTests.stories.ts`
  */
+import { buildLayoutDay, buildLayoutHighlights } from './layoutDay';
 import type { Meta, StoryObj } from '@storybook/html-vite';
 import { applyThemePalette } from '../../theme/palettes';
-import { buildLayoutDay, buildLayoutHighlights } from './layoutDay';
 import { expect } from 'storybook/test';
 
 // constants and types
@@ -27,6 +27,7 @@ const LAYOUTS: ScheduleCellLayout[] = ['tiles', 'cards', 'draw'];
 const WIDTH = 'width: 1680px;';
 const STATUS = '.spl-gc-status';
 const NAME = '.spl-gc-name';
+const TEXT_PARTS = `${NAME}, .spl-gc-time, .spl-gc-event, ${STATUS}, .spl-gc-seed, .spl-gc-mod, .spl-gc-set, .spl-gc-round`;
 const ERR = 'var(--sp-err)';
 
 function allLayouts(): HTMLElement {
@@ -43,6 +44,59 @@ const text = (node: Element | null | undefined) => node?.textContent ?? '';
 const names = (cell: HTMLElement) => [...cell.querySelectorAll(NAME)].map(text);
 const sets = (cell: HTMLElement, side: number) =>
   [...cell.querySelectorAll(`.spl-gc-side[data-side="${side}"] .spl-gc-set`)].map(text);
+/**
+ * Run `check` in a colour mode and put the document back. Both attributes are set: the mode is keyed
+ * on `data-theme`, and `applyThemePalette` alone sets only `data-palette`, which leaves the mode as
+ * it was.
+ */
+async function inTheme(mode: 'light' | 'dark', check: () => Promise<void>): Promise<void> {
+  const root = document.documentElement;
+  const previous = { theme: root.dataset.theme, palette: root.dataset.palette };
+  root.dataset.theme = mode;
+  applyThemePalette(mode);
+  await new Promise((resolve) => requestAnimationFrame(resolve));
+  try {
+    await check();
+  } finally {
+    if (previous.theme === undefined) delete root.dataset.theme;
+    else root.dataset.theme = previous.theme;
+    if (previous.palette === undefined) delete root.dataset.palette;
+    else root.dataset.palette = previous.palette;
+  }
+}
+
+/** An opaque `rgb()` colour as channels. Throws on anything else, so a check cannot pass by not parsing. */
+function channels(colour: string): number[] {
+  const match = /^rgb\((\d+), (\d+), (\d+)\)$/.exec(colour);
+  if (!match) throw new Error(`not an opaque rgb() colour: ${colour}`);
+  return match.slice(1).map(Number);
+}
+
+/**
+ * The fill a piece of text actually sits on: its own or the nearest ancestor's opaque background,
+ * up to the cell. A status pill and Draw's live panel have fills of their own.
+ */
+function backdrop(part: HTMLElement, cell: HTMLElement): string {
+  for (let node: HTMLElement | null = part; node; node = node === cell ? null : node.parentElement) {
+    const background = getComputedStyle(node).backgroundColor;
+    if (/^rgb\(/.test(background)) return background;
+  }
+  throw new Error(`no opaque background behind ${part.className}`);
+}
+
+/** WCAG relative luminance contrast ratio between two opaque colours. */
+function contrast(foreground: string, background: string): number {
+  const luminance = (colour: string) => {
+    const [r, g, b] = channels(colour).map((value) => {
+      const c = value / 255;
+      return c <= 0.03928 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4;
+    });
+    return 0.2126 * r + 0.7152 * g + 0.0722 * b;
+  };
+  const [lighter, darker] = [luminance(foreground), luminance(background)].sort((a, b) => b - a);
+  return (lighter + 0.05) / (darker + 0.05);
+}
+
 /** What a CSS colour value computes to here, so an assertion follows the active theme. */
 function computed(root: HTMLElement, property: 'color' | 'backgroundColor', value: string): string {
   const probe = document.createElement('span');
@@ -140,21 +194,58 @@ async function assertPaint(canvasElement: HTMLElement): Promise<void> {
 
 export const LiveIsFilledInLight: StoryObj = {
   render: allLayouts,
-  play: async ({ canvasElement }) => {
-    applyThemePalette('light');
-    await assertPaint(canvasElement);
-  }
+  play: async ({ canvasElement }) => inTheme('light', () => assertPaint(canvasElement))
 };
 
 export const LiveIsFilledInDark: StoryObj = {
   render: allLayouts,
+  play: async ({ canvasElement }) => inTheme('dark', () => assertPaint(canvasElement))
+};
+
+/**
+ * The two "in dark" plays above compare a cell against the token it should paint with, so they would
+ * pass in light as readily as in dark. This one proves the mode really changes what is painted, and
+ * that the text can be read on it: every layout, on the three opaque fills (still to play, live, and a
+ * search match), at the WCAG AA ratio for body text.
+ */
+export const BothModesPaintDifferentlyAndLegibly: StoryObj = {
+  render: () => {
+    const wrap = allLayouts();
+    wrap.append(allHighlights());
+    return wrap;
+  },
   play: async ({ canvasElement }) => {
-    applyThemePalette('dark');
-    try {
-      await assertPaint(canvasElement);
-    } finally {
-      applyThemePalette('light');
+    const surfaces: Record<string, string> = {};
+    const faint: string[] = [];
+    for (const mode of ['light', 'dark'] as const) {
+      await inTheme(mode, async () => {
+        surfaces[mode] = getComputedStyle(cellOf(canvasElement, 'tiles', 'scheduled')).backgroundColor;
+        for (const layout of LAYOUTS) {
+          const highlighted = (name: string) =>
+            canvasElement.querySelector<HTMLElement>(
+              `[data-layout-highlights="${layout}"] [data-test-cell="${name}"]`
+            )!;
+          const cells = [
+            cellOf(canvasElement, layout, 'scheduled'),
+            highlighted('search'),
+            highlighted('searchLive'),
+            highlighted('searchFinal')
+          ];
+          // Draw fills its panel, not the cell, when live: its participant rows stay on the surface.
+          if (layout !== 'draw') cells.push(cellOf(canvasElement, layout, 'live'));
+          for (const cell of cells) {
+            for (const part of cell.querySelectorAll<HTMLElement>(TEXT_PARTS)) {
+              const ratio = contrast(getComputedStyle(part).color, backdrop(part, cell));
+              // Named, so a low ratio says which text on which cell.
+              if (ratio < 4.5)
+                faint.push(`${mode} ${layout} ${cell.dataset.testCell} ${part.className} ${ratio.toFixed(2)}`);
+            }
+          }
+        }
+      });
     }
+    await expect(faint).toEqual([]);
+    await expect(surfaces.light).not.toBe(surfaces.dark);
   }
 };
 
@@ -251,22 +342,12 @@ async function assertHighlights(canvasElement: HTMLElement): Promise<void> {
 
 export const HighlightsInLight: StoryObj = {
   render: allHighlights,
-  play: async ({ canvasElement }) => {
-    applyThemePalette('light');
-    await assertHighlights(canvasElement);
-  }
+  play: async ({ canvasElement }) => inTheme('light', () => assertHighlights(canvasElement))
 };
 
 export const HighlightsInDark: StoryObj = {
   render: allHighlights,
-  play: async ({ canvasElement }) => {
-    applyThemePalette('dark');
-    try {
-      await assertHighlights(canvasElement);
-    } finally {
-      applyThemePalette('light');
-    }
-  }
+  play: async ({ canvasElement }) => inTheme('dark', () => assertHighlights(canvasElement))
 };
 
 /**
