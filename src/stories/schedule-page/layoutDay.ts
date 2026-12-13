@@ -147,3 +147,49 @@ export function buildLayoutDay(layout: ScheduleCellLayout, courts = 6): HTMLElem
   });
   return host;
 }
+
+/**
+ * Every highlight a grid cell can carry, on a still-to-play cell and on a filled live one: the search
+ * match, the five schedule issue states, the two hover highlights, and the kind of inset mark a host
+ * adds itself (TMX marks a planned and a locked matchUp that way).
+ */
+const SEARCH_MATCH = 'spl-cell--search-match';
+export const HIGHLIGHTS: { name: string; data: ScheduleCellData; className?: string; style?: string }[] = [
+  { name: 'plain', data: DAY.scheduled },
+  { name: 'search', data: DAY.scheduled, className: SEARCH_MATCH },
+  { name: 'searchLive', data: DAY.live, className: SEARCH_MATCH },
+  { name: 'searchFinal', data: DAY.final, className: SEARCH_MATCH },
+  { name: 'error', data: { ...DAY.scheduled, scheduleState: 'ERROR' } },
+  { name: 'conflict', data: { ...DAY.scheduled, scheduleState: 'CONFLICT' } },
+  { name: 'warning', data: { ...DAY.scheduled, scheduleState: 'WARNING' } },
+  { name: 'issue', data: { ...DAY.scheduled, scheduleState: 'ISSUE' } },
+  { name: 'doubleBooking', data: { ...DAY.scheduled, issueType: 'DOUBLE_BOOKING' } },
+  { name: 'errorLive', data: { ...DAY.live, scheduleState: 'ERROR' } },
+  { name: 'errorCalled', data: { ...DAY.called, scheduleState: 'ERROR' } },
+  { name: 'conflictHover', data: DAY.scheduled, className: 'spl-cell--conflict-highlight' },
+  { name: 'relatedHover', data: DAY.scheduled, className: 'spl-related-highlight' },
+  { name: 'hostEdge', data: DAY.scheduled, style: 'box-shadow: inset 3px 0 0 var(--sp-accent);' },
+  { name: 'hostRing', data: DAY.called, style: 'box-shadow: inset 0 0 0 2px var(--sp-warn);' }
+];
+
+export function buildLayoutHighlights(layout: ScheduleCellLayout): HTMLElement {
+  const host = document.createElement('div');
+  host.dataset.layoutHighlights = layout;
+  host.style.cssText =
+    'display: grid; grid-template-columns: repeat(5, 16rem); gap: 10px 10px; padding: 24px; background: var(--sp-bg); color: var(--sp-text);';
+  const config = { ...DEFAULT_SCHEDULE_CELL_CONFIG, layout };
+  for (const { name, data, className, style } of HIGHLIGHTS) {
+    const slot = document.createElement('div');
+    slot.style.cssText = 'display: flex; flex-direction: column; gap: 4px;';
+    const label = document.createElement('div');
+    label.textContent = name;
+    label.style.cssText = 'font-size: 0.6875rem; font-weight: 600; color: var(--sp-muted);';
+    const cell = buildScheduleGridCell(data, config);
+    cell.dataset.testCell = name;
+    if (className) cell.classList.add(className);
+    if (style) cell.style.cssText += style;
+    slot.append(label, cell);
+    host.append(slot);
+  }
+  return host;
+}

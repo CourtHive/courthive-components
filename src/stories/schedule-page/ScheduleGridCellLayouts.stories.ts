@@ -8,7 +8,7 @@
  * The same day is asserted in `ScheduleGridCellLayoutTests.stories.ts`.
  */
 import type { Meta, StoryObj } from '@storybook/html-vite';
-import { buildLayoutDay } from './layoutDay';
+import { buildLayoutDay, buildLayoutHighlights } from './layoutDay';
 
 const meta: Meta = {
   title: 'Scheduling/Schedule Page/Grid Cell/Layouts',
@@ -20,3 +20,12 @@ export const Tiles: StoryObj = { render: () => buildLayoutDay('tiles') };
 export const Cards: StoryObj = { render: () => buildLayoutDay('cards') };
 export const Draw: StoryObj = { render: () => buildLayoutDay('draw') };
 export const Classic: StoryObj = { render: () => buildLayoutDay('classic') };
+
+/** Search match, schedule issues, hover highlights and host marks, in each fixed layout and the classic cell. */
+export const Highlights: StoryObj = {
+  render: () => {
+    const wrap = document.createElement('div');
+    for (const layout of ['tiles', 'cards', 'draw', 'classic'] as const) wrap.append(buildLayoutHighlights(layout));
+    return wrap;
+  }
+};

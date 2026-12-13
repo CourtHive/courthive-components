@@ -11,7 +11,7 @@
  */
 import type { Meta, StoryObj } from '@storybook/html-vite';
 import { applyThemePalette } from '../../theme/palettes';
-import { buildLayoutDay } from './layoutDay';
+import { buildLayoutDay, buildLayoutHighlights } from './layoutDay';
 import { expect } from 'storybook/test';
 
 // constants and types
@@ -26,6 +26,8 @@ export default meta;
 const LAYOUTS: ScheduleCellLayout[] = ['tiles', 'cards', 'draw'];
 const WIDTH = 'width: 1680px;';
 const STATUS = '.spl-gc-status';
+const NAME = '.spl-gc-name';
+const ERR = 'var(--sp-err)';
 
 function allLayouts(): HTMLElement {
   const wrap = document.createElement('div');
@@ -38,7 +40,7 @@ const day = (root: HTMLElement, layout: string) => root.querySelector<HTMLElemen
 const cellOf = (root: HTMLElement, layout: string, name: string) =>
   day(root, layout).querySelector<HTMLElement>(`[data-test-cell="${name}"]`)!;
 const text = (node: Element | null | undefined) => node?.textContent ?? '';
-const names = (cell: HTMLElement) => [...cell.querySelectorAll('.spl-gc-name')].map(text);
+const names = (cell: HTMLElement) => [...cell.querySelectorAll(NAME)].map(text);
 const sets = (cell: HTMLElement, side: number) =>
   [...cell.querySelectorAll(`.spl-gc-side[data-side="${side}"] .spl-gc-set`)].map(text);
 /** What a CSS colour value computes to here, so an assertion follows the active theme. */
@@ -130,8 +132,7 @@ async function assertPaint(canvasElement: HTMLElement): Promise<void> {
 
   // Tiles keeps the grid's gender colours on names still to be played, and drops them once played.
   const female = computed(canvasElement, 'color', 'var(--chc-gender-female)');
-  const nameColor = (name: string) =>
-    getComputedStyle(cellOf(canvasElement, 'tiles', name).querySelector('.spl-gc-name')!).color;
+  const nameColor = (name: string) => getComputedStyle(cellOf(canvasElement, 'tiles', name).querySelector(NAME)!).color;
   await expect(nameColor('scheduled')).toBe(female);
   await expect(nameColor('final')).not.toBe(female);
   await expect(nameColor('live')).toBe(onPrimary);
@@ -189,6 +190,81 @@ export const NothingSpillsAtSixCourts: StoryObj = {
           await expect(inner.right).toBeLessThanOrEqual(box.right + 0.5);
         }
       }
+    }
+  }
+};
+
+function allHighlights(): HTMLElement {
+  const wrap = document.createElement('div');
+  for (const layout of LAYOUTS) wrap.append(buildLayoutHighlights(layout));
+  return wrap;
+}
+
+async function assertHighlights(canvasElement: HTMLElement): Promise<void> {
+  const highlight = computed(canvasElement, 'backgroundColor', 'var(--chc-bg-highlight)');
+  const textColor = computed(canvasElement, 'color', 'var(--sp-text)');
+  const border = (value: string) => computed(canvasElement, 'color', value);
+  for (const layout of LAYOUTS) {
+    const cell = (name: string) =>
+      canvasElement.querySelector<HTMLElement>(`[data-layout-highlights="${layout}"] [data-test-cell="${name}"]`)!;
+    const style = (name: string) => getComputedStyle(cell(name));
+
+    // A search match is filled with the highlight whatever the cell's state, and its text stays readable:
+    // a live cell gives up its fill and its on-colour.
+    for (const name of ['search', 'searchLive', 'searchFinal']) {
+      await expect(style(name).backgroundColor).toBe(highlight);
+      await expect(style(name).color).toBe(textColor);
+      await expect(getComputedStyle(cell(name).querySelector(NAME)!).color).not.toBe(
+        computed(canvasElement, 'color', 'var(--chc-on-primary)')
+      );
+      await expect(style(name).outlineStyle).toBe('solid');
+    }
+    await expect(style('plain').backgroundColor).not.toBe(highlight);
+
+    // Each issue state rings the cell in its own colour, and wins over the state's own ring.
+    await expect(style('plain').borderTopColor).not.toBe(border(ERR));
+    await expect(style('error').borderTopColor).toBe(border(ERR));
+    await expect(style('doubleBooking').borderTopColor).toBe(border(ERR));
+    await expect(style('conflict').borderTopColor).toBe(border('var(--sp-err-border)'));
+    await expect(style('warning').borderTopColor).toBe(border('var(--sp-warn)'));
+    await expect(style('issue').borderTopColor).toBe(border('var(--sp-accent)'));
+    await expect(style('errorLive').borderTopColor).toBe(border(ERR));
+    await expect(style('errorCalled').borderTopColor).toBe(border(ERR));
+
+    // The hover highlights keep their outline and glow.
+    for (const name of ['conflictHover', 'relatedHover']) {
+      await expect(style(name).outlineStyle).toBe('solid');
+      await expect(style(name).boxShadow).not.toBe('none');
+    }
+    // A layout cell draws no box-shadow of its own, so a host's inset mark is the one that shows.
+    await expect(style('plain').boxShadow).toBe('none');
+    await expect(style('errorCalled').boxShadow).toBe('none');
+    await expect(style('hostEdge').boxShadow).toContain('inset');
+    await expect(style('hostRing').boxShadow).toContain('inset');
+  }
+  // Draw's side panel is translucent, so an inset mark on the cell's leading edge is not painted over.
+  const panel = canvasElement.querySelector<HTMLElement>(
+    '[data-layout-highlights="draw"] [data-test-cell="hostEdge"] .spl-gc-panel'
+  )!;
+  await expect(getComputedStyle(panel).backgroundColor).toMatch(/rgba\(|\/ 0\.|color\(srgb .* \/ /);
+}
+
+export const HighlightsInLight: StoryObj = {
+  render: allHighlights,
+  play: async ({ canvasElement }) => {
+    applyThemePalette('light');
+    await assertHighlights(canvasElement);
+  }
+};
+
+export const HighlightsInDark: StoryObj = {
+  render: allHighlights,
+  play: async ({ canvasElement }) => {
+    applyThemePalette('dark');
+    try {
+      await assertHighlights(canvasElement);
+    } finally {
+      applyThemePalette('light');
     }
   }
 };

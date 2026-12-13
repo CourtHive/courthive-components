@@ -13,8 +13,13 @@
 .spl-grid-cell.spl-grid-cell--layout {
   --gc-surface: var(--sp-panel-bg);
   --gc-recess: color-mix(in srgb, var(--sp-text) 7%, transparent);
+  --gc-quiet-ring: color-mix(in srgb, var(--sp-line) 70%, transparent);
+  /* The ring every state draws with is the border: 2px always, transparent until a state colours it.
+   * It is a border, not a box-shadow or an outline, for two reasons. A host marks cells with its own
+   * inset box-shadows (a planned or locked matchUp) and the highlights below use the outline, so both
+   * stay free. And a border is never covered by the cell's own children, as an inset shadow is. */
+  border: 2px solid transparent;
   border-radius: 10px;
-  border-left: 0;
 }
 .spl-grid-cell.spl-grid-cell--layout .spl-grid-cell__block-type,
 .spl-grid-cell.spl-grid-cell--layout .spl-grid-cell__reserved-type {
@@ -33,7 +38,7 @@
 .spl-grid-cell.spl-grid-cell--layout.spl-cell--empty {
   /* An open slot on a court is somewhere to drop a matchUp, so it stays visible in every layout. */
   background: transparent;
-  box-shadow: inset 0 0 0 1px var(--sp-line);
+  border-color: var(--gc-quiet-ring);
   min-height: 6.5rem;
 }
 
@@ -44,11 +49,10 @@
   justify-content: flex-start;
   text-align: start;
   gap: 8px;
-  padding: 12px 14px;
+  padding: 10px 12px;
   min-height: 0;
   font-size: 0.875rem;
   background: var(--gc-surface);
-  box-shadow: 0 1px 2px rgb(0 0 0 / 0.08);
 }
 
 .spl-gc-top,
@@ -209,7 +213,7 @@
   color: var(--chc-container-primary);
 }
 .spl-grid-cell.spl-grid-cell--cards[data-state='called'] {
-  box-shadow: inset 0 0 0 1.5px var(--sp-accent);
+  border-color: var(--sp-accent);
 }
 .spl-grid-cell.spl-grid-cell--cards[data-state='called'] .spl-gc-status {
   background: var(--sp-accent-subtle);
@@ -218,7 +222,7 @@
 .spl-grid-cell.spl-grid-cell--cards[data-state='done'],
 .spl-grid-cell.spl-grid-cell--cards[data-state='off'] {
   background: transparent;
-  box-shadow: inset 0 0 0 1px var(--sp-line);
+  border-color: var(--gc-quiet-ring);
 }
 /* A dot beside the event name. Decoration: the event name already says which event it is. */
 .spl-gc-gender {
@@ -245,7 +249,6 @@
 
 .spl-grid-cell.spl-grid-cell--tiles[data-state] {
   border-radius: 12px;
-  box-shadow: none;
 }
 .spl-grid-cell.spl-grid-cell--tiles .spl-gc-event {
   flex: 1;
@@ -266,7 +269,7 @@
 }
 .spl-grid-cell.spl-grid-cell--tiles[data-state='called'] {
   background: var(--sp-accent-subtle);
-  box-shadow: inset 0 0 0 1.5px var(--sp-accent);
+  border-color: var(--sp-accent);
 }
 .spl-grid-cell.spl-grid-cell--tiles[data-state='called'] .spl-gc-status {
   color: var(--sp-accent-text);
@@ -358,13 +361,13 @@
   letter-spacing: 0.05em;
 }
 .spl-grid-cell[data-gender='MALE'] .spl-gc-panel {
-  background: color-mix(in srgb, var(--chc-gender-male) 12%, var(--sp-card-bg));
+  background: color-mix(in srgb, var(--chc-gender-male) 12%, transparent);
 }
 .spl-grid-cell[data-gender='FEMALE'] .spl-gc-panel {
-  background: color-mix(in srgb, var(--chc-gender-female) 12%, var(--sp-card-bg));
+  background: color-mix(in srgb, var(--chc-gender-female) 12%, transparent);
 }
 .spl-grid-cell[data-gender='MIXED'] .spl-gc-panel {
-  background: color-mix(in srgb, var(--chc-gender-mixed) 12%, var(--sp-card-bg));
+  background: color-mix(in srgb, var(--chc-gender-mixed) 12%, transparent);
 }
 .spl-grid-cell[data-gender='MALE'] .spl-gc-round {
   color: var(--chc-gender-male);
@@ -413,7 +416,7 @@
 }
 /* Live: the panel takes the fill, and the cell an accent ring. */
 .spl-grid-cell.spl-grid-cell--draw[data-state='live'] {
-  box-shadow: inset 0 0 0 2px var(--chc-container-primary);
+  border-color: var(--chc-container-primary);
 }
 .spl-grid-cell.spl-grid-cell--draw[data-state='live'] .spl-gc-panel {
   background: var(--chc-container-primary);
@@ -427,27 +430,53 @@
   color: var(--sp-accent-text);
 }
 .spl-grid-cell.spl-grid-cell--draw[data-state='called'] {
-  box-shadow: inset 0 0 0 1.5px var(--sp-accent);
+  border-color: var(--sp-accent);
 }
 .spl-grid-cell.spl-grid-cell--draw[data-state='done'],
 .spl-grid-cell.spl-grid-cell--draw[data-state='off'] {
   background: transparent;
-  box-shadow: inset 0 0 0 1px var(--sp-line);
+  border-color: var(--gc-quiet-ring);
 }
 
 /* ── Schedule issues ──
- * The classic cell marks an issue with a left edge. A rounded card takes a ring in the same colour;
- * the issue itself is still named by the cell's hover and the issues panel. */
+ * The classic cell marks an issue with a left edge and a tint. A rounded card takes a ring in the same
+ * colour, and the clock takes the colour too unless the cell is filled; the issue itself is still
+ * named by the cell's hover and the issues panel. These come after the state rules, so an issue's
+ * ring wins over a state's. */
 
-.spl-grid-cell.spl-grid-cell--layout:is(.spl-cell--error, .spl-cell--conflict, .spl-cell--double-booking) {
-  border-left: 0;
-  box-shadow: inset 0 0 0 2px var(--sp-err);
+.spl-grid-cell.spl-grid-cell--layout:is(.spl-cell--error, .spl-cell--double-booking) {
+  border-color: var(--sp-err);
+}
+.spl-grid-cell.spl-grid-cell--layout.spl-cell--conflict {
+  border-color: var(--sp-err-border);
 }
 .spl-grid-cell.spl-grid-cell--layout.spl-cell--warning {
-  border-left: 0;
-  box-shadow: inset 0 0 0 2px var(--sp-warn);
+  border-color: var(--sp-warn);
 }
 .spl-grid-cell.spl-grid-cell--layout.spl-cell--issue {
-  border-left: 0;
-  box-shadow: inset 0 0 0 2px var(--sp-accent);
+  border-color: var(--sp-accent);
+}
+.spl-grid-cell.spl-grid-cell--layout:is(.spl-cell--error, .spl-cell--double-booking):not([data-state='live'])
+  .spl-gc-time {
+  color: var(--sp-err-text);
+}
+.spl-grid-cell.spl-grid-cell--layout.spl-cell--warning:not([data-state='live']) .spl-gc-time {
+  color: var(--sp-warn-text);
+}
+
+/* ── Search match ──
+ * The classic rule's highlight fill, restated at this stylesheet's specificity so it beats every
+ * state's fill, a live cell's included. The text goes back to the ordinary text colour with it: a
+ * filled cell's on-colour would not read on the highlight. The outline comes from the classic rule. */
+.spl-grid-cell.spl-grid-cell--layout.spl-cell--search-match[data-state] {
+  background: var(--chc-bg-highlight);
+  color: var(--sp-text);
+}
+.spl-grid-cell.spl-grid-cell--layout.spl-cell--search-match[data-state]
+  :is(.spl-gc-mod, .spl-gc-event, .spl-gc-seed, .spl-gc-foot, .spl-gc-status) {
+  color: var(--sp-muted);
+}
+/* Cards' status pill on a highlighted cell goes back to the quiet pill, whatever the state made it. */
+.spl-grid-cell.spl-grid-cell--cards.spl-cell--search-match[data-state] .spl-gc-status {
+  background: var(--gc-recess);
 }
