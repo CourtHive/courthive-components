@@ -112,7 +112,7 @@ export interface ScheduleIssue {
 // Catalog GroupBy
 // ============================================================================
 
-export type MatchUpCatalogGroupBy = 'event' | 'draw' | 'round' | 'structure' | 'time';
+export type MatchUpCatalogGroupBy = 'event' | 'draw' | 'round' | 'structure' | 'time' | 'status';
 
 // ============================================================================
 // Catalog Filters

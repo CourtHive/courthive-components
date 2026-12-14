@@ -90,9 +90,13 @@ function write(
 
     // `?? 0` and not `|| 0`: a genuine 0 is a set lost to love, and both reach here as a number.
     const base = String(matchTiebreak ? mine : (games ?? 0));
-    // Only the LOWER of the two points shows. When only one was recorded it is the loser's, because
+    // A tiebreak IN PLAY — games level, points typed — has no loser yet: each side raises its own points so far,
+    // `6³` above `6²` (CA 2026-12-14). A finished tiebreak leaves the games unequal, so level games with points
+    // can only be one in play.
+    const live = !matchTiebreak && set.side1Score === set.side2Score && mine !== undefined;
+    // Otherwise only the LOWER of the two points shows. When only one was recorded it is the loser's, because
     // that is what a score line carries. Entry feedback, as Dynamic Sets: see `logic/tiebreakPoints`.
-    const raised = !matchTiebreak && lowerTiebreakPoints(mine, theirs) !== undefined;
+    const raised = live || (!matchTiebreak && lowerTiebreakPoints(mine, theirs) !== undefined);
 
     if (index > 0) element.append('  ');
     const cell = document.createElement('span');

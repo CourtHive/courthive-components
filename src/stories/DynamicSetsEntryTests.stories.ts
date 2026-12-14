@@ -16,7 +16,7 @@ import { user } from './helpers/trustedUser';
 import type { RegionCardParams } from './helpers/scoreRegionCard';
 import type { Meta, StoryObj } from '@storybook/html-vite';
 
-const { WALKOVER, CANCELLED, SUSPENDED } = matchUpStatusConstants;
+const { WALKOVER, CANCELLED, SUSPENDED, INCOMPLETE } = matchUpStatusConstants;
 
 const meta: Meta = {
   title: 'Scoring/Score Entry/Tests/Dynamic Sets',
@@ -406,6 +406,44 @@ export const TiebreakColumnAppears: StoryObj = {
     await expect(tb(canvasElement, 1, 1)?.getAttribute(ARIA_LABEL)).toBe('1st set tiebreak, side 1 points');
     await expect(tb(canvasElement, 2, 1)?.getAttribute(ARIA_LABEL)).toBe('1st set tiebreak, side 2 points');
     await expect(submit(canvasElement)).toBeDisabled();
+  }
+};
+
+export const LiveTiebreakAtSixAll: StoryObj = {
+  name: 'Tiebreak: at 6-6 the column stays open for the points so far, and submits as incomplete',
+  args: { onSubmit: fn() },
+  render: (args) =>
+    regionCard('dynamicSets', { sets: [{ setNumber: 1, side1Score: 6, side2Score: 4 }], onSubmit: args.onSubmit }),
+  play: async ({ args, canvasElement }) => {
+    // Smart: a 6 into an empty cell writes 7 opposite, and the 7-6 opens the tiebreak column
+    await typeIn(canvasElement, 1, 2, '[Digit6]');
+    await expect(field(canvasElement, 2, 2)).toHaveValue('7');
+    await expect(tb(canvasElement, 1, 2)).toBeTruthy();
+
+    // the 7 changed back to 6: six-all, the tiebreak in play, and its column stays
+    await user.clear(field(canvasElement, 2, 2));
+    await user.keyboard('[Digit6]');
+    await expect(field(canvasElement, 1, 2)).toHaveValue('6');
+    await expect(field(canvasElement, 2, 2)).toHaveValue('6');
+    await expect(tbField(canvasElement, 1, 2)).toBeVisible();
+    await expect(tbField(canvasElement, 2, 2)).toBeVisible();
+
+    // both sides' points as typed: nobody has lost, so nothing is derived
+    await user.click(tbField(canvasElement, 1, 2));
+    await user.keyboard('[Digit3]');
+    await user.click(tbField(canvasElement, 2, 2));
+    await user.keyboard('[Digit2]');
+    await expect(tb(canvasElement, 1, 2)).toHaveValue('3');
+    await expect(band(canvasElement).textContent).toContain('6-6 (3-2)');
+
+    await expect(submit(canvasElement)).toBeDisabled();
+    await user.click(one(canvasElement, 'button[data-action="other"]'));
+    await user.click(one(canvasElement, `.chc-sec-other-menu button[data-ending="${INCOMPLETE}"]`));
+    await expect(submit(canvasElement)).toBeEnabled();
+    await user.click(submit(canvasElement));
+    await expect(args.onSubmit).toHaveBeenCalledWith(
+      expect.objectContaining({ matchUpStatus: INCOMPLETE, score: '6-4 6-6 (3-2)' })
+    );
   }
 };
 

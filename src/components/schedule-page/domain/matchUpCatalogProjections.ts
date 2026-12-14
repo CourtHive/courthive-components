@@ -93,7 +93,39 @@ const STAGE_LABEL: Record<string, string> = {
   VOLUNTARY_CONSOLATION: 'Voluntary Consolation'
 };
 
-const TIME_UNSCHEDULED = 'Unscheduled';
+/**
+ * The time group for matchUps with no time. Not "Unscheduled" (CA 2026-12-14): the Scheduled panel groups by time
+ * too, and a matchUp there is scheduled — it has a date — so "Unscheduled" inside "Scheduled" contradicted itself.
+ */
+const TIME_NONE = 'No time';
+
+/**
+ * Status groups, in the order a director acts on them (CA 2026-12-14, Battle of Boca): a match stopped part-way
+ * and waiting to be put back on court first, then the rest of what is under way, then what has not started, then
+ * what is done. Every completed status shares one group: the catalog shows them only with "show completed" on,
+ * and then only to re-place one whose court was cleared.
+ */
+const STATUS_GROUPS: ReadonlyArray<{ label: string; statuses: ReadonlyArray<string | undefined> }> = [
+  { label: 'Incomplete', statuses: ['INCOMPLETE'] },
+  { label: 'Suspended', statuses: ['SUSPENDED'] },
+  { label: 'In progress', statuses: ['IN_PROGRESS'] },
+  { label: 'Awaiting result', statuses: ['AWAITING_RESULT'] },
+  { label: 'To be played', statuses: ['TO_BE_PLAYED', undefined] },
+  { label: 'Complete', statuses: [...COMPLETED_STATUSES] }
+];
+
+/** The status group's label; a status no group names keeps its own name, title-cased, after the known groups. */
+export function statusGroupLabel(status?: string): string {
+  const group = STATUS_GROUPS.find((g) => g.statuses.includes(status));
+  if (group) return group.label;
+  const words = (status ?? '').toLowerCase().split('_').join(' ');
+  return words.charAt(0).toUpperCase() + words.slice(1);
+}
+
+function statusGroupRank(label: string): number {
+  const index = STATUS_GROUPS.findIndex((g) => g.label === label);
+  return index === -1 ? STATUS_GROUPS.length : index;
+}
 
 function structureLabel(item: CatalogMatchUpItem): string {
   // Factory-surfaced name takes precedence (rarely user-edited, but
@@ -203,20 +235,21 @@ type GroupComparator = (a: Group, b: Group) => number;
 /**
  * The order a mode's groups have by construction, or none.
  *
- *   - time:      the clock; "Unscheduled" last.
+ *   - time:      the clock; "No time" last.
  *   - round:     stage, then round number. Round labels do not sort ("F" < "QF" < "R16"), so the
  *                label is never the structure.
  *   - structure: where each structure is played in its draw — qualifying first, then each draw's
  *                first structure, then each draw's second, and so on (`structureSequence`) — across
  *                every event, because that is the order they go onto the grid.
+ *   - status:    the director's order — incomplete, suspended, in progress, awaiting result, to be played, complete.
  *   - event, draw: no structural order between groups.
  */
 function structuralComparator(mode: MatchUpCatalogGroupBy): GroupComparator {
   if (mode === 'time') {
-    // Group keys are unique, so two groups never share a key — Unscheduled included.
+    // Group keys are unique, so two groups never share a key — No time included.
     return ([ak], [bk]) => {
-      if (ak === TIME_UNSCHEDULED) return 1;
-      if (bk === TIME_UNSCHEDULED) return -1;
+      if (ak === TIME_NONE) return 1;
+      if (bk === TIME_NONE) return -1;
       return ak.localeCompare(bk, undefined, { numeric: true });
     };
   }
@@ -226,6 +259,9 @@ function structuralComparator(mode: MatchUpCatalogGroupBy): GroupComparator {
       const [bs, br] = structuralPosition(b);
       return ascending(as, bs) || ascending(ar, br);
     };
+  }
+  if (mode === 'status') {
+    return ([ak], [bk]) => ascending(statusGroupRank(ak), statusGroupRank(bk));
   }
   if (mode === 'structure') {
     return ([, a], [, b]) => {
@@ -250,7 +286,8 @@ export function groupMatchUpCatalog(
       const suffix = structureLabel(it);
       return suffix ? `${it.eventName} — ${suffix}` : it.eventName;
     }
-    if (mode === 'time') return it.scheduledTime ?? TIME_UNSCHEDULED;
+    if (mode === 'time') return it.scheduledTime ?? TIME_NONE;
+    if (mode === 'status') return statusGroupLabel(it.matchUpStatus);
     return it.eventName;
   };
 

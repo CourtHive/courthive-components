@@ -110,11 +110,15 @@
   font-size: 20px;
 }
 
+/* Buttons wider than the modal wrap onto a second row. Without wrapping, right-justified overflow ran off the
+   modal's LEFT edge, taking the first button (usually Cancel) out of reach. */
 .chc-modal-footer {
   border-top: 1px solid var(--chc-border-primary);
   justify-content: right;
   align-items: center;
   position: relative;
+  flex-wrap: wrap;
+  row-gap: 0.5em;
   display: flex;
 }
 
