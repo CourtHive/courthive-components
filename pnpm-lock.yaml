@@ -231,7 +231,7 @@ importers:
         version: 8.2.6
       timepicker-ui:
         specifier: ^4.1.2
-        version: 4.7.0
+        version: 4.8.0
       tippy.js:
         specifier: 6.3.7
         version: 6.3.7
@@ -2687,8 +2687,8 @@ packages:
   tabulator-tables@6.7.1:
     resolution: {integrity: sha512-6CMy17XdemQaIdg1BOqD5K6nzF2xoD47eRNiBYJBK+QrLWji7sgukyPjKXYrjRdWLwbGENdUsiAYJrNS3XeUfw==}
 
-  timepicker-ui@4.7.0:
-    resolution: {integrity: sha512-VnRrmtWuEODYXIhxwArs78RYO7PqxvwHTd+Ei8+Nn+MnBMC9tTFomMvY1OhmPFCJVBMaALMRXUvttBr9AVJNcA==}
+  timepicker-ui@4.8.0:
+    resolution: {integrity: sha512-vc25i2PPuuLbCKSDBpmile8Xmy6lExTkalLYX4fTjakVmarbGYH3AkgdXT4Ya+pim5fQLUmwRgj/nNoTLCON5g==}
 
   tinybench@6.2.5:
     resolution: {integrity: sha512-b/8GRMdnY4cqkfCLyaFpTGIv1qwfi3oT0mWaepwT++6Z/ZrYehNfZZ2JDKVLKGhNoEkS3IIB1ELtCT0XS5DtOA==}
@@ -5225,7 +5225,7 @@ snapshots:
 
   tabulator-tables@6.7.1: {}
 
-  timepicker-ui@4.7.0: {}
+  timepicker-ui@4.8.0: {}
 
   tinybench@6.2.5: {}
 
