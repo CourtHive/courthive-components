@@ -12,6 +12,8 @@ export declare function filterMatchUpCatalog(catalog: CatalogMatchUpItem[], quer
  * doesn't shift the priority assignment underneath the operator.
  */
 export declare function computeBaseRoundByEvent(catalog: CatalogMatchUpItem[]): Map<string, number>;
+/** The status group's label; a status no group names keeps its own name, title-cased, after the known groups. */
+export declare function statusGroupLabel(status?: string): string;
 export declare function groupMatchUpCatalog(items: CatalogMatchUpItem[], mode: MatchUpCatalogGroupBy): Map<string, CatalogMatchUpItem[]>;
 /** The state a catalog view is derived from — every field `visibleCatalogGroups` reads. */
 type CatalogViewState = Pick<SchedulePageState, 'matchUpCatalog' | 'catalogSearchQuery' | 'catalogFilters' | 'showCompleted' | 'showScheduled' | 'scheduledBehavior' | 'catalogGroupBy'>;

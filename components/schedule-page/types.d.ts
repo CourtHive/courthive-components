@@ -89,7 +89,7 @@ export interface ScheduleIssue {
     /** All matchUpIds involved in this conflict (for click-to-scroll fallback) */
     conflictMatchUpIds?: string[];
 }
-export type MatchUpCatalogGroupBy = 'event' | 'draw' | 'round' | 'structure' | 'time';
+export type MatchUpCatalogGroupBy = 'event' | 'draw' | 'round' | 'structure' | 'time' | 'status';
 export interface CatalogFilters {
     eventType?: string;
     eventName?: string;

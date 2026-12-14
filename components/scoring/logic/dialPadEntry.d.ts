@@ -4,7 +4,10 @@ export type DialPadPress = {
     digit: number;
     /** `Shift` held: the digit names the UPPER row. */
     shifted?: boolean;
-    /** The Tiebreak key is on: the digit is the games loser's tiebreak POINTS. */
+    /**
+     * The Tiebreak key is on: the digit is tiebreak POINTS — the games loser's, or, with the games level where the
+     * tiebreak is played (6-6), the named row's points so far.
+     */
     tiebreakMode?: boolean;
 };
 /**
@@ -25,8 +28,9 @@ export declare function dialPadDigit(model: ScoreEntryModel, press: DialPadPress
 export declare function dialPadBackspace(model: ScoreEntryModel): ScoreEntryModel;
 /**
  * Whether the Tiebreak key does anything RIGHT NOW: the format has one, and the set being entered has
- * games that carry one — 7-6, or 5-4 under `S:5/TB9@4`. At 6-6 the tiebreak is still being played; after
- * 6-4 there was none. `shouldShowTiebreak` is the Dynamic Sets rule for the same question, so the two
+ * games that carry one — 7-6, or 5-4 under `S:5/TB9@4` — or stands level where its tiebreak is played, 6-6,
+ * with the tiebreak in play and its points so far to record (CA 2026-12-14). After 6-4 there was none.
+ * `shouldShowTiebreak` and `tiebreakInPlay` are the Dynamic Sets rules for the same question, so the two
  * approaches offer the control in the same states.
  */
 export declare function tiebreakKeyOffered(model: ScoreEntryModel): boolean;
