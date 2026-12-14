@@ -9,6 +9,7 @@
  */
 
 import type { ScheduleCellConfig, ScheduleCellData, ScheduleCellSide, ParticipantDisplayConfig } from '../types';
+import { renderStatusPill } from '../../renderStructure/renderStatusPill';
 import { timeModifierLabels } from '../domain/timeModifierLabels';
 import { fillLayoutCell } from './scheduleGridCellLayouts';
 import { memberNamesLabel } from '../domain/utils';
@@ -288,8 +289,18 @@ function renderField(field: string, data: ScheduleCellData, cfg: ScheduleCellCon
       return renderEventRound(data);
     case 'participants':
       return renderParticipants(data, cfg.participantDisplay);
-    case 'score':
-      return renderScore(data);
+    case 'score': {
+      const score = renderScore(data);
+      if (
+        data.matchUpStatus?.toUpperCase() === 'INCOMPLETE' &&
+        ![cfg.header, cfg.body, cfg.footer].some((fields) => fields.includes('matchUpStatus'))
+      ) {
+        const pill = renderStatusPill({ matchUpStatus: 'INCOMPLETE' });
+        if (!score) return pill;
+        score.append(' ', pill);
+      }
+      return score;
+    }
     case 'matchUpStatus':
       return renderMatchUpStatus(data);
     case 'matchUpFormat':
@@ -558,6 +569,7 @@ function renderScore(data: ScheduleCellData): HTMLElement | null {
 
 function renderMatchUpStatus(data: ScheduleCellData): HTMLElement | null {
   if (!data.matchUpStatus) return null;
+  if (data.matchUpStatus.toUpperCase() === 'INCOMPLETE') return renderStatusPill({ matchUpStatus: 'INCOMPLETE' });
 
   const el = document.createElement('div');
   el.className = 'spl-grid-cell__status-badge';

@@ -23,6 +23,10 @@
  * Run as tests:      `pnpm test:stories` (Storybook's Vitest integration, headless Chromium)
  */
 
+import {
+  buildScheduleGridCell,
+  DEFAULT_SCHEDULE_CELL_CONFIG
+} from '../../components/schedule-page/ui/scheduleGridCell';
 import { buildActiveStripPanel } from '../../components/schedule-page/ui/activeStrip';
 import { buildMatchUpCard } from '../../components/schedule-page/ui/matchUpCard';
 // The strip's own stylesheet: without it the geometry assertions below measure unstyled inline spans.
@@ -33,7 +37,7 @@ import { user } from '../helpers/trustedUser';
 
 // constants and types
 import type { ActiveStripPanelData } from '../../components/schedule-page/ui/activeStrip';
-import type { CatalogMatchUpItem } from '../../components/schedule-page';
+import type { CatalogMatchUpItem, ScheduleCellLayout } from '../../components/schedule-page';
 
 const meta: Meta = {
   title: 'Scheduling/Schedule Page/Tests/Active Strip',
@@ -89,9 +93,56 @@ export const LiveCountBeneathNow: StoryObj = {
     const count = canvasElement.querySelector(SPACER_COUNT);
     // C1 and C2 (live), C3 (suspended), C4 (called, NEXT) — not C5 or C6, which are free.
     expect(count?.textContent).toBe('(4)');
+    const status = (court: string) =>
+      cellFor(canvasElement, court)?.querySelector('.spl-active-strip-state-pill')?.textContent;
+    expect(['C1', 'C2', 'C3', 'C4'].map(status)).toEqual(['LIVE', 'LIVE', 'SUSP', 'NEXT']);
     expect(count?.getAttribute('title')).toBe('4 courts with a matchUp');
     // the cells it counts are exactly the ones that are not free
     expect(canvasElement.querySelectorAll(`${CELL}:not(.state-free)`).length).toBe(4);
+  }
+};
+
+export const IncompleteScoreInGridAndStrip: StoryObj = {
+  render: () => {
+    const root = document.createElement('div');
+    const partial = { matchUpId: 'partial', matchUpStatus: 'INCOMPLETE', score: { scoreStringSide1: '2-0' } };
+    const layouts: ScheduleCellLayout[] = ['classic', 'cards', 'tiles', 'draw'];
+    for (const layout of layouts) {
+      const config = { ...DEFAULT_SCHEDULE_CELL_CONFIG, layout };
+      const gridCell = buildScheduleGridCell(partial, config);
+      const strip = buildActiveStripPanel(
+        {},
+        {
+          renderCell: () => buildScheduleGridCell(partial, { ...config, compact: true })
+        }
+      );
+      strip.setData({
+        grid: { columns: [{ courtId: 'C1', cells: [{ ...partial, hasScore: true, participantIds: [] }] }] },
+        gridTemplateColumns: '48px 180px'
+      });
+      root.append(gridCell, strip.element);
+    }
+    return root;
+  },
+  play: async ({ canvasElement }) => {
+    const chip = '.chc-pill--incomplete';
+    const gridCells = canvasElement.querySelectorAll('.spl-grid-cell');
+    expect(gridCells).toHaveLength(8);
+    for (const cell of gridCells) {
+      if (cell.closest(CELL)) continue;
+      expect(cell.textContent).toContain('2-0');
+      await expect(cell.querySelector(chip)).toBeVisible();
+      expect(cell.querySelector(chip)?.textContent).toBe('INC');
+    }
+    const stripCells = canvasElement.querySelectorAll(CELL);
+    expect(stripCells).toHaveLength(4);
+    for (const cell of stripCells) {
+      const pill = cell.querySelector('.spl-active-strip-state-pill');
+      await expect(pill).toBeVisible();
+      expect(pill?.textContent).toBe('INC');
+      expect(pill?.querySelector('abbr')?.title).toBe('INCOMPLETE');
+      for (const inner of cell.querySelectorAll(`.spl-grid-cell ${chip}`)) await expect(inner).not.toBeVisible();
+    }
   }
 };
 
