@@ -91,7 +91,7 @@ describe("groupMatchUpCatalog — 'time' grouping", () => {
     expect(groups.get('10:00')!.map((i) => i.matchUpId)).toEqual(['c']);
   });
 
-  it('collects items with no scheduledTime under a single "Unscheduled" key', () => {
+  it('collects items with no scheduledTime under a single "No time" key', () => {
     const items = [
       item({ matchUpId: 'a', scheduledTime: '08:30' }),
       item({ matchUpId: 'b' }),
@@ -100,8 +100,8 @@ describe("groupMatchUpCatalog — 'time' grouping", () => {
 
     const groups = groupMatchUpCatalog(items, 'time');
 
-    expect([...groups.keys()]).toEqual(['08:30', 'Unscheduled']);
-    expect(groups.get('Unscheduled')!.map((i) => i.matchUpId)).toEqual(['b', 'c']);
+    expect([...groups.keys()]).toEqual(['08:30', 'No time']);
+    expect(groups.get('No time')!.map((i) => i.matchUpId)).toEqual(['b', 'c']);
   });
 });
 
@@ -237,13 +237,13 @@ describe('groupMatchUpCatalog — structure before readiness', () => {
     expect(keys(items, 'round')).toEqual(['Q1', 'R32']);
   });
 
-  it('orders time groups by the clock, not by readiness, with Unscheduled last', () => {
+  it('orders time groups by the clock, not by readiness, with No time last', () => {
     const items = [
       item({ matchUpId: 'u', sides: BOTH, readinessRank: 0 }),
       item({ matchUpId: 'late', scheduledTime: '10:00', sides: BOTH, readinessRank: 0 }),
       item({ matchUpId: 'early', scheduledTime: '08:00', sides: NONE })
     ];
-    expect(keys(items, 'time')).toEqual(['08:00', '10:00', 'Unscheduled']);
+    expect(keys(items, 'time')).toEqual(['08:00', '10:00', 'No time']);
   });
 
   it('orders structures by the stage they are played in, across events, not event by event', () => {
@@ -398,7 +398,7 @@ describe('groupMatchUpCatalog — timeOrder (the operator’s order within a tim
       at('unscheduled', 0, { scheduledTime: undefined, readinessRank: 0 })
     ];
     const groups = groupMatchUpCatalog(items, 'time');
-    expect([...groups.keys()]).toEqual(['09:00', '10:00', 'Unscheduled']);
+    expect([...groups.keys()]).toEqual(['09:00', '10:00', 'No time']);
     expect(groups.get('09:00')!.map((i) => i.matchUpId)).toEqual(['early-tbd', 'early-ready']);
   });
 

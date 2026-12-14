@@ -93,7 +93,11 @@ const STAGE_LABEL: Record<string, string> = {
   VOLUNTARY_CONSOLATION: 'Voluntary Consolation'
 };
 
-const TIME_UNSCHEDULED = 'Unscheduled';
+/**
+ * The time group for matchUps with no time. Not "Unscheduled" (CA 2026-12-14): the Scheduled panel groups by time
+ * too, and a matchUp there is scheduled — it has a date — so "Unscheduled" inside "Scheduled" contradicted itself.
+ */
+const TIME_NONE = 'No time';
 
 /**
  * Status groups, in the order a director acts on them (CA 2026-12-14, Battle of Boca): a match stopped part-way
@@ -231,7 +235,7 @@ type GroupComparator = (a: Group, b: Group) => number;
 /**
  * The order a mode's groups have by construction, or none.
  *
- *   - time:      the clock; "Unscheduled" last.
+ *   - time:      the clock; "No time" last.
  *   - round:     stage, then round number. Round labels do not sort ("F" < "QF" < "R16"), so the
  *                label is never the structure.
  *   - structure: where each structure is played in its draw — qualifying first, then each draw's
@@ -242,10 +246,10 @@ type GroupComparator = (a: Group, b: Group) => number;
  */
 function structuralComparator(mode: MatchUpCatalogGroupBy): GroupComparator {
   if (mode === 'time') {
-    // Group keys are unique, so two groups never share a key — Unscheduled included.
+    // Group keys are unique, so two groups never share a key — No time included.
     return ([ak], [bk]) => {
-      if (ak === TIME_UNSCHEDULED) return 1;
-      if (bk === TIME_UNSCHEDULED) return -1;
+      if (ak === TIME_NONE) return 1;
+      if (bk === TIME_NONE) return -1;
       return ak.localeCompare(bk, undefined, { numeric: true });
     };
   }
@@ -282,7 +286,7 @@ export function groupMatchUpCatalog(
       const suffix = structureLabel(it);
       return suffix ? `${it.eventName} — ${suffix}` : it.eventName;
     }
-    if (mode === 'time') return it.scheduledTime ?? TIME_UNSCHEDULED;
+    if (mode === 'time') return it.scheduledTime ?? TIME_NONE;
     if (mode === 'status') return statusGroupLabel(it.matchUpStatus);
     return it.eventName;
   };
