@@ -414,3 +414,43 @@ describe('groupMatchUpCatalog — timeOrder (the operator’s order within a tim
     expect(order).toEqual(['unordered', 'ready-at-ten', 'tbd-at-nine']);
   });
 });
+
+// CA 2026-12-14 (Battle of Boca): matches stopped part-way must be findable among the day's catalog
+describe('groupMatchUpCatalog — status', () => {
+  it('groups by status in the order a director acts on them', () => {
+    const items = [
+      item({ matchUpId: 'played', matchUpStatus: 'COMPLETED' }),
+      item({ matchUpId: 'pending' }),
+      item({ matchUpId: 'live', matchUpStatus: 'IN_PROGRESS' }),
+      item({ matchUpId: 'stopped', matchUpStatus: 'INCOMPLETE' }),
+      item({ matchUpId: 'rain', matchUpStatus: 'SUSPENDED' }),
+      item({ matchUpId: 'waiting', matchUpStatus: 'TO_BE_PLAYED' }),
+      item({ matchUpId: 'retired', matchUpStatus: 'RETIRED' })
+    ];
+    const groups = groupMatchUpCatalog(items, 'status');
+    expect([...groups.keys()]).toEqual(['Incomplete', 'Suspended', 'In progress', 'To be played', 'Complete']);
+    expect(
+      groups
+        .get('To be played')
+        ?.map((i) => i.matchUpId)
+        .sort()
+    ).toEqual(['pending', 'waiting']);
+    expect(
+      groups
+        .get('Complete')
+        ?.map((i) => i.matchUpId)
+        .sort()
+    ).toEqual(['played', 'retired']);
+  });
+
+  it('keeps an unnamed status as its own group, after the known groups', () => {
+    const groups = groupMatchUpCatalog(
+      [
+        item({ matchUpId: 'odd', matchUpStatus: 'NOT_PLAYED' }),
+        item({ matchUpId: 'stopped', matchUpStatus: 'INCOMPLETE' })
+      ],
+      'status'
+    );
+    expect([...groups.keys()]).toEqual(['Incomplete', 'Not played']);
+  });
+});
