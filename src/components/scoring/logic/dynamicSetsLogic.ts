@@ -30,6 +30,7 @@ export {
   getMatchWinner,
   calculateComplement,
   shouldShowTiebreak,
+  tiebreakInPlay,
   buildSetScore
 } from 'competition-factory/score-entry-state';
 export type { SetFormat, MatchUpConfig } from 'competition-factory/score-entry-state';

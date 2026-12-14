@@ -28,6 +28,7 @@ import {
   shouldShowTiebreak,
   isSetTiebreakOnly,
   matchUpConfigFor,
+  tiebreakInPlay,
   isSetComplete
 } from './dynamicSetsLogic';
 
@@ -40,7 +41,10 @@ export type DialPadPress = {
   digit: number;
   /** `Shift` held: the digit names the UPPER row. */
   shifted?: boolean;
-  /** The Tiebreak key is on: the digit is the games loser's tiebreak POINTS. */
+  /**
+   * The Tiebreak key is on: the digit is tiebreak POINTS — the games loser's, or, with the games level where the
+   * tiebreak is played (6-6), the named row's points so far.
+   */
   tiebreakMode?: boolean;
 };
 
@@ -54,7 +58,7 @@ const SHIFTED = otherSide(ENTRY_SIDE);
  */
 export function dialPadDigit(model: ScoreEntryModel, press: DialPadPress): ScoreEntryModel {
   const { digit, shifted = false } = press;
-  if (press.tiebreakMode) return tiebreakDigit(model, digit);
+  if (press.tiebreakMode) return tiebreakDigit(model, digit, shifted);
 
   // A set that IS a tiebreak takes one number, not two: the row names the loser, and the model derives
   // the winner's points.
@@ -104,6 +108,14 @@ export function dialPadBackspace(model: ScoreEntryModel): ScoreEntryModel {
     }
 
     if (entry.tiebreak1 !== undefined || entry.tiebreak2 !== undefined) {
+      // A tiebreak in play: each row's points were typed on their own, so a digit comes off ONE row — the upper
+      // before the lower, mirroring the fill order — and the other row is left as it was.
+      if (liveTiebreak(model, index)) {
+        const upper = SHIFTED === 1 ? entry.tiebreak1 : entry.tiebreak2;
+        const side = upper === undefined ? ENTRY_SIDE : SHIFTED;
+        const points = side === 1 ? entry.tiebreak1 : entry.tiebreak2;
+        return retype(model, tiebreak(index, side), shorten(points), [tiebreak(index, side)]);
+      }
       const loser = gamesLoser(entry);
       const side = loser ?? ENTRY_SIDE;
       const points = side === 1 ? entry.tiebreak1 : entry.tiebreak2;
@@ -121,8 +133,9 @@ export function dialPadBackspace(model: ScoreEntryModel): ScoreEntryModel {
 
 /**
  * Whether the Tiebreak key does anything RIGHT NOW: the format has one, and the set being entered has
- * games that carry one — 7-6, or 5-4 under `S:5/TB9@4`. At 6-6 the tiebreak is still being played; after
- * 6-4 there was none. `shouldShowTiebreak` is the Dynamic Sets rule for the same question, so the two
+ * games that carry one — 7-6, or 5-4 under `S:5/TB9@4` — or stands level where its tiebreak is played, 6-6,
+ * with the tiebreak in play and its points so far to record (CA 2026-12-14). After 6-4 there was none.
+ * `shouldShowTiebreak` and `tiebreakInPlay` are the Dynamic Sets rules for the same question, so the two
  * approaches offer the control in the same states.
  */
 export function tiebreakKeyOffered(model: ScoreEntryModel): boolean {
@@ -130,7 +143,8 @@ export function tiebreakKeyOffered(model: ScoreEntryModel): boolean {
   const index = lastActiveIndex(model);
   const entry = model.sets[index];
   if (tiebreakOnly(model, index) || !filled(entry, 1) || !filled(entry, 2)) return false;
-  return shouldShowTiebreak(index, { side1: entry.side1 as number, side2: entry.side2 as number }, configOf(model));
+  const scores = { side1: entry.side1 as number, side2: entry.side2 as number };
+  return shouldShowTiebreak(index, scores, configOf(model)) || tiebreakInPlay(index, scores, configOf(model));
 }
 
 /**
@@ -275,14 +289,27 @@ function lowTiebreakOnlySide(entry: SetEntry): SideNumber | undefined {
 }
 
 /**
- * A digit in Tiebreak mode: the LOSER's points, attached to the last set with games in it. Where the
- * games are level nothing has been lost yet, so the digit goes on the entry row undecorated and the
- * factory's validation says what is wrong with that.
+ * A digit in Tiebreak mode: the LOSER's points, attached to the last set with games in it.
+ *
+ * Where the games stand level at the tiebreak — 6-6, the tiebreak in play — nobody has lost, so nothing is
+ * derived: the digit extends the NAMED row's points, the lower row plainly and the upper with `Shift`, as games
+ * are entered. `3`, then `Shift`+`2`, is 3-2 in the tiebreak (CA 2026-12-14). Elsewhere level games take the
+ * digit on the entry row undecorated, and the factory's validation says what is wrong with that.
  */
-function tiebreakDigit(model: ScoreEntryModel, digit: number): ScoreEntryModel {
+function tiebreakDigit(model: ScoreEntryModel, digit: number, shifted: boolean): ScoreEntryModel {
   const index = lastActiveIndex(model);
+  if (liveTiebreak(model, index)) {
+    return typeDigit(model, { cell: tiebreak(index, shifted ? SHIFTED : ENTRY_SIDE), digit });
+  }
   const loser = gamesLoser(model.sets[index]);
   return typeDigit(model, { cell: tiebreak(index, loser ?? ENTRY_SIDE), digit, complement: loser !== undefined });
+}
+
+/** Whether a set stands level where its tiebreak is played, with the tiebreak in play (`tiebreakInPlay`). */
+function liveTiebreak(model: ScoreEntryModel, index: number): boolean {
+  const entry = model.sets[index];
+  if (!filled(entry, 1) || !filled(entry, 2)) return false;
+  return tiebreakInPlay(index, { side1: entry.side1, side2: entry.side2 }, configOf(model));
 }
 
 /** A number with its last digit removed, or nothing when there is none left. */
