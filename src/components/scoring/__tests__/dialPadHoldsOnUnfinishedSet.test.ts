@@ -70,13 +70,14 @@ describe('the Dial Pad holds on an unfinished set', () => {
 });
 
 describe('the Tiebreak key is offered only when a set can carry one', () => {
-  it('is withheld with no games, after 5-1, after a finished 6-4 and at 6-6; offered at 7-6', () => {
+  it('is withheld with no games, after 5-1 and after a finished 6-4; offered at 7-6 and at 6-6', () => {
     expect(tiebreakKeyOffered(pad())).toBe(false);
     expect(tiebreakKeyOffered(tap(pad(), 1, 5))).toBe(false);
     expect(tiebreakKeyOffered(tap(pad(), 4, 6))).toBe(false);
     expect(tiebreakKeyOffered(tap(pad(), 6, 7))).toBe(true);
-    // at six-all the tiebreak is being PLAYED: there is no result to type yet (the Dynamic Sets rule)
-    expect(tiebreakKeyOffered(tap(pad(), 6, 6))).toBe(false);
+    // at six-all the tiebreak is being PLAYED: its points so far are typed, and a match stopped there is recorded
+    // as in progress, incomplete or suspended — the Dynamic Sets rule (`tiebreakInPlay`). See dialPadLiveTiebreak.
+    expect(tiebreakKeyOffered(tap(pad(), 6, 6))).toBe(true);
   });
 
   it('a match tiebreak set never offers the key: its cells are the points', () => {
