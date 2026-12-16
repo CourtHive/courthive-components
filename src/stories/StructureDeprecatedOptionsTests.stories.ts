@@ -54,13 +54,30 @@ export const DeprecatedOptionsKeepTheirBehaviour: StoryObj = {
   play: async ({ canvasElement }) => {
     const host = canvasElement.querySelector(`[data-testid="${HOST_TESTID}"]`) as HTMLElement;
 
-    // teamLogo still renders its (demo) logo on every side
+    // teamLogo draws a participant's OWN logo and nothing else: these individuals carry none, so no side shows
+    // one (it used to draw a bundled demo image on every side, CA 2026-12-16)
     const withLogo = render({ teamLogo: true });
     host.appendChild(withLogo);
     const sides = withLogo.querySelectorAll('.tmx-p').length;
     expect(sides).toBe((DRAW_SIZE - 1) * 2); // control: every side rendered
-    expect(withLogo.querySelectorAll('.chc-team-logo img').length).toBe(sides);
-    expect(render({ teamLogo: false }).querySelectorAll('.chc-team-logo').length).toBe(0);
+    expect(withLogo.querySelectorAll('.chc-team-logo').length).toBe(0);
+
+    // a participant that carries a logo shows it, on each side it plays, and only with teamLogo on
+    const LOGO = 'data:image/gif;base64,R0lGODlhAQABAAAAACw=';
+    const withTeam = draw!.map((matchUp: any) => ({
+      ...matchUp,
+      sides: matchUp.sides?.map((side: any, index: number) =>
+        index === 0 && side.participant
+          ? { ...side, participant: { ...side.participant, onlineResources: [{ name: 'logo', identifier: LOGO }] } }
+          : side
+      )
+    }));
+    const renderTeams = (configuration: Configuration) =>
+      renderStructure({ composition: { ...compositions.Australian, configuration }, matchUps: withTeam });
+    const logos = [...renderTeams({ teamLogo: true }).querySelectorAll<HTMLImageElement>('.chc-team-logo img')];
+    expect(logos.length).toBe(DRAW_SIZE - 1); // the first side of every matchUp
+    expect(logos.every((img) => img.getAttribute('src') === LOGO)).toBe(true);
+    expect(renderTeams({ teamLogo: false }).querySelectorAll('.chc-team-logo').length).toBe(0);
 
     // matchUpHover still adds its class
     expect(render({ matchUpHover: true }).querySelectorAll('.chc-matchup--custom-hover').length).toBe(DRAW_SIZE - 1);
