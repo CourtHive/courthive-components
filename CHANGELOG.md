@@ -1,5 +1,23 @@
 # Changelog
 
+## [8.5.0](https://github.com/CourtHive/courthive-components/compare/v8.4.0...v8.5.0) (2026-12-16)
+
+
+### Features
+
+* **structure:** players show their team's logo; a pair from two teams a split circle ([#1153](https://github.com/CourtHive/courthive-components/issues/1153)) ([f9b60b9](https://github.com/CourtHive/courthive-components/commit/f9b60b951165c7136856680c104b1cc2a8eb3d0f))
+
+
+### Bug Fixes
+
+* **deps:** update competition-factory to 8.3.1 ([#1147](https://github.com/CourtHive/courthive-components/issues/1147)) ([3041d75](https://github.com/CourtHive/courthive-components/commit/3041d75171d1560a68b74a0f81dd4f4a9bf11799))
+* **deps:** update competition-factory to 8.3.2 ([#1148](https://github.com/CourtHive/courthive-components/issues/1148)) ([79fd21b](https://github.com/CourtHive/courthive-components/commit/79fd21b21d8465b2655444250fbd07559a69c38f))
+* **deps:** update competition-factory to 8.4.0 ([#1154](https://github.com/CourtHive/courthive-components/issues/1154)) ([41bbd83](https://github.com/CourtHive/courthive-components/commit/41bbd83148df32165500828c5e0d3ac60fbc935b))
+* **schedule:** no text selection on the surfaces cards are dragged from and to ([#1150](https://github.com/CourtHive/courthive-components/issues/1150)) ([5b6db8e](https://github.com/CourtHive/courthive-components/commit/5b6db8ee20ce826b2b6a34f10d0c00e6d7532b64))
+* **schedule:** show the INC chip for incomplete matchUps ([#1152](https://github.com/CourtHive/courthive-components/issues/1152)) ([e5abc03](https://github.com/CourtHive/courthive-components/commit/e5abc0382a56e406fb0c996fd28b8460386b7397))
+* **scoring:** no raised tiebreak points beside an open tiebreak column ([#1149](https://github.com/CourtHive/courthive-components/issues/1149)) ([32ddc40](https://github.com/CourtHive/courthive-components/commit/32ddc4027e33408031eaed80a5eedd2856b7f5df))
+* **structure:** a side shows its participant's own team logo, never a demo image ([#1151](https://github.com/CourtHive/courthive-components/issues/1151)) ([4382f29](https://github.com/CourtHive/courthive-components/commit/4382f298d450897e768a2d60c87aea85bad3eb64))
+
 ## [8.4.0](https://github.com/CourtHive/courthive-components/compare/v8.3.0...v8.4.0) (2026-12-14)
 
 
