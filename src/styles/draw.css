@@ -175,6 +175,20 @@
   flex-shrink: 0;
 }
 
+/* a pair from two teams: a circle halved into each team logo's dominant colour, neutral where a team has none */
+.chc-team-logo-split {
+  display: inline-block;
+  width: 22px;
+  height: 22px;
+  border-radius: 50%;
+  border: 1px solid var(--chc-border-primary);
+  background: linear-gradient(
+    90deg,
+    var(--chc-team-split-start, var(--chc-border-secondary)) 50%,
+    var(--chc-team-split-end, var(--chc-border-secondary)) 50%
+  );
+}
+
 /* ── Group ───────────────────────────────────────────────── */
 
 .chc-rr-group {

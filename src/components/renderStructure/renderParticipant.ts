@@ -143,7 +143,7 @@ export function renderParticipant({
   participantContainer.classList.add('tmx-p');
   participantContainer.setAttribute('id', participant?.participantId || '');
 
-  // only a participant that carries its own logo shows one (see renderTeamLogo)
+  // a participant's own logo, a player's first team logo, or a pair's (see sideLogo in renderTeamLogo)
   const logo = teamLogo ? renderTeamLogo({ participant }) : undefined;
   if (logo) participantContainer.appendChild(logo);
 

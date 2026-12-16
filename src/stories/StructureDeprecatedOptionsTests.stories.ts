@@ -54,8 +54,8 @@ export const DeprecatedOptionsKeepTheirBehaviour: StoryObj = {
   play: async ({ canvasElement }) => {
     const host = canvasElement.querySelector(`[data-testid="${HOST_TESTID}"]`) as HTMLElement;
 
-    // teamLogo draws a participant's OWN logo and nothing else: these individuals carry none, so no side shows
-    // one (it used to draw a bundled demo image on every side, CA 2026-12-16)
+    // teamLogo draws only a real logo (a participant's own, or its team's): these individuals have neither, so no
+    // side shows one (it used to draw a bundled demo image on every side, CA 2026-12-16)
     const withLogo = render({ teamLogo: true });
     host.appendChild(withLogo);
     const sides = withLogo.querySelectorAll('.tmx-p').length;
