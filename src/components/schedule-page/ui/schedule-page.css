@@ -642,6 +642,7 @@
   border-left-color: var(--sp-accent-border);
 }
 
+.spl-active-strip-cell.state-incomplete,
 .spl-active-strip-cell.state-suspended {
   border-left-color: var(--sp-warn);
 }
@@ -691,9 +692,19 @@
    live, so it supersedes the blue LIVE pill with its own burnt-amber fill.
    Distinct from NEXT's pale amber tint (filled + dark ink) so the three active
    states read apart at a glance. */
+.spl-active-strip-cell.state-incomplete .spl-active-strip-state-pill,
 .spl-active-strip-cell.state-suspended .spl-active-strip-state-pill {
   background: var(--chc-pill-bg-warning);
   color: var(--chc-pill-text);
+}
+
+/* The strip owns the status chip when it embeds a Classic grid cell in its content row. */
+.spl-active-strip-cell.state-incomplete .spl-grid-cell .chc-pill--incomplete {
+  display: none;
+}
+
+.spl-active-strip-cell.state-incomplete .spl-active-strip-state-pill {
+  pointer-events: auto;
 }
 
 /* NEXT pill: the default muted gray-on-gray fails contrast. A soft amber tint
@@ -901,4 +912,18 @@
 }
 [data-catalog-reorder] .spl-matchup-card[data-reorder-axis='row'][data-reorder-insert='after'] {
   box-shadow: 3px 0 0 0 var(--sp-accent);
+}
+
+/* ── No text selection on the court grid and the Now strip ──
+   Cards are dragged from and dropped on both, so a press that starts on text and moves must start a drag,
+   not a selection (the card lists are covered in scheduling-profile.css, which this page imports). Fields
+   keep selection, as there. */
+.spl-center,
+.spl-active-strip {
+  -webkit-user-select: none;
+  user-select: none;
+}
+:is(.spl-center, .spl-active-strip) :is(input, textarea, [contenteditable]:not([contenteditable='false'])) {
+  -webkit-user-select: text;
+  user-select: text;
 }

@@ -8,12 +8,18 @@
  * Does NOT handle drag events — those are the consumer's responsibility.
  */
 
-import type { ScheduleCellConfig, ScheduleCellData, ScheduleCellSide, ParticipantDisplayConfig } from '../types';
+import { renderStatusPill } from '../../renderStructure/renderStatusPill';
 import { timeModifierLabels } from '../domain/timeModifierLabels';
 import { fillLayoutCell } from './scheduleGridCellLayouts';
 import { memberNamesLabel } from '../domain/utils';
 
+// constants and types
+import type { ScheduleCellConfig, ScheduleCellData, ScheduleCellSide, ParticipantDisplayConfig } from '../types';
+import { matchUpStatusConstants } from 'competition-factory';
+
 import './schedule-grid-cell.css';
+
+const { INCOMPLETE } = matchUpStatusConstants;
 
 const CONFLICT_HIGHLIGHT = 'spl-cell--conflict-highlight';
 const COMPLETED_MATCHUP = 'spl-cell--complete';
@@ -288,8 +294,18 @@ function renderField(field: string, data: ScheduleCellData, cfg: ScheduleCellCon
       return renderEventRound(data);
     case 'participants':
       return renderParticipants(data, cfg.participantDisplay);
-    case 'score':
-      return renderScore(data);
+    case 'score': {
+      const score = renderScore(data);
+      if (
+        data.matchUpStatus?.toUpperCase() === INCOMPLETE &&
+        ![cfg.header, cfg.body, cfg.footer].some((fields) => fields.includes('matchUpStatus'))
+      ) {
+        const pill = renderStatusPill({ matchUpStatus: INCOMPLETE });
+        if (!score) return pill;
+        score.append(' ', pill);
+      }
+      return score;
+    }
     case 'matchUpStatus':
       return renderMatchUpStatus(data);
     case 'matchUpFormat':
@@ -558,11 +574,12 @@ function renderScore(data: ScheduleCellData): HTMLElement | null {
 
 function renderMatchUpStatus(data: ScheduleCellData): HTMLElement | null {
   if (!data.matchUpStatus) return null;
+  const status = data.matchUpStatus.toUpperCase();
+  if (status === INCOMPLETE) return renderStatusPill({ matchUpStatus: INCOMPLETE });
 
   const el = document.createElement('div');
   el.className = 'spl-grid-cell__status-badge';
 
-  const status = data.matchUpStatus.toUpperCase();
   if (status === 'IN_PROGRESS') {
     el.textContent = 'LIVE';
     el.classList.add('spl-grid-cell__status-badge--live');

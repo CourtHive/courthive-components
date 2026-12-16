@@ -16,14 +16,24 @@
  * hover; this file only fills it.
  */
 
+import { renderStatusPill } from '../../renderStructure/renderStatusPill';
 import { timeModifierLabels } from '../domain/timeModifierLabels';
 import { memberNamesLabel } from '../domain/utils';
 
 // constants and types
-import type { ScheduleCellConfig, ScheduleCellData, ScheduleCellSet, ScheduleCellSide } from '../types';
-import type { ScheduleCellLayout, ScheduleCellLayoutLabels } from '../types';
+import { matchUpStatusConstants } from 'competition-factory';
+import type {
+  ScheduleCellConfig,
+  ScheduleCellData,
+  ScheduleCellLayout,
+  ScheduleCellLayoutLabels,
+  ScheduleCellSet,
+  ScheduleCellSide
+} from '../types';
 
 import './schedule-grid-cell-layouts.css';
+
+const { INCOMPLETE } = matchUpStatusConstants;
 
 /** Above this many courts the fixed layouts run out of width and the classic cell is the better default. */
 export const LAYOUT_COURT_LIMIT = 10;
@@ -34,7 +44,7 @@ export function defaultScheduleCellLayout(courtCount: number): ScheduleCellLayou
 }
 
 /** What a layout says about where a matchUp is in its day. Drives the fill, not only the label. */
-export type ScheduleCellState = 'done' | 'live' | 'called' | 'waiting' | 'off' | 'scheduled';
+export type ScheduleCellState = 'done' | 'live' | 'incomplete' | 'called' | 'waiting' | 'off' | 'scheduled';
 
 export const DEFAULT_LAYOUT_LABELS: ScheduleCellLayoutLabels = {
   final: 'Final',
@@ -71,6 +81,7 @@ export function scheduleCellState(data: ScheduleCellData): {
   if (DONE[status]) return { state: 'done', label: DONE[status] };
   if (OFF[status]) return { state: 'off', label: OFF[status] };
   if (status === 'IN_PROGRESS') return { state: 'live', label: 'live' };
+  if (status === INCOMPLETE) return { state: 'incomplete' };
   if (data.schedule?.calledAt) return { state: 'called', label: 'called' };
   if (data.timeLate) return { state: 'waiting', label: 'waiting' };
   return { state: 'scheduled' };
@@ -159,7 +170,8 @@ function modifierPart({ data, cfg }: Parts): HTMLElement | null {
   return node;
 }
 
-function statusPart({ statusText }: Parts): HTMLElement | null {
+function statusPart({ state, statusText }: Parts): HTMLElement | null {
+  if (state === 'incomplete') return renderStatusPill({ matchUpStatus: INCOMPLETE });
   return statusText ? el('span', 'spl-gc-status', statusText) : null;
 }
 
