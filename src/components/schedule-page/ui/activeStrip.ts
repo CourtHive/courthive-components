@@ -18,7 +18,11 @@
 
 import { computeActiveStrip, computeActiveStripDropTarget } from '../domain/activeStrip';
 import { DRAG_PAYLOAD_MIME, parseDragPayload } from '../domain/dragPayload';
+import { renderStatusPill } from '../../renderStructure/renderStatusPill';
+
+// constants and types
 import type { SchedulePageDragPayload, SchedulePageState, UIPanel } from '../types';
+import { matchUpStatusConstants } from 'competition-factory';
 import type {
   ActiveStripCell,
   ActiveStripDropCandidate,
@@ -27,6 +31,8 @@ import type {
   ActiveStripGridMatchUp,
   ActiveStripStatusOptions
 } from '../domain/activeStrip';
+
+const { INCOMPLETE } = matchUpStatusConstants;
 
 export interface ActiveStripCourtMeta {
   courtId: string;
@@ -245,7 +251,9 @@ function buildCellElement(
   edges?: { upcoming?: ActiveStripUpcomingBlock; edge?: ActiveStripUpcomingBlock }
 ): HTMLElement {
   const root = document.createElement('div');
-  root.className = `spl-active-strip-cell state-${cell.state}`;
+  // The score can occupy the court without implying that play is live.
+  const incomplete = cell.matchUp?.matchUpStatus === INCOMPLETE;
+  root.className = `spl-active-strip-cell state-${incomplete ? 'incomplete' : cell.state}`;
   if (courtBlock) {
     root.classList.add('has-availability-block');
     // When the court has an active block AND an active matchUp at the same
@@ -303,7 +311,11 @@ function buildCellElement(
   }
 
   const pillText = statePillLabel(cell.state);
-  if (pillText) {
+  if (incomplete) {
+    const pill = renderStatusPill({ matchUpStatus: INCOMPLETE });
+    pill.classList.add('spl-active-strip-state-pill');
+    root.appendChild(pill);
+  } else if (pillText) {
     const pill = document.createElement('span');
     pill.className = 'spl-active-strip-state-pill';
     pill.textContent = pillText;
