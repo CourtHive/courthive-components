@@ -1,7 +1,7 @@
 {
   "name": "courthive-components",
   "packageManager": "pnpm@12.29.0",
-  "version": "8.4.0",
+  "version": "8.5.0",
   "engines": {
     "node": ">=24"
   },
