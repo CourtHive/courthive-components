@@ -21,6 +21,9 @@
   padding: 8px;
   cursor: move;
   touch-action: none;
+  /* the header is the handle the panel is dragged by: a drag across its title must not select it */
+  -webkit-user-select: none;
+  user-select: none;
   background: var(--sp-chip-bg);
 }
 .spl-floating-header strong {
