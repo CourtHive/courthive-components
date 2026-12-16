@@ -23,21 +23,21 @@
  * Run as tests:      `pnpm test:stories` (Storybook's Vitest integration, headless Chromium)
  */
 
-import {
-  buildScheduleGridCell,
-  DEFAULT_SCHEDULE_CELL_CONFIG
-} from '../../components/schedule-page/ui/scheduleGridCell';
-import { buildActiveStripPanel } from '../../components/schedule-page/ui/activeStrip';
+import { buildActiveStripPanel, type ActiveStripPanelData } from '../../components/schedule-page/ui/activeStrip';
 import { buildMatchUpCard } from '../../components/schedule-page/ui/matchUpCard';
 // The strip's own stylesheet: without it the geometry assertions below measure unstyled inline spans.
 import '../../components/schedule-page/ui/styles';
-import type { Meta, StoryObj } from '@storybook/html-vite';
 import { expect, fn, waitFor } from 'storybook/test';
 import { user } from '../helpers/trustedUser';
+import {
+  buildScheduleGridCell,
+  DEFAULT_SCHEDULE_CELL_CONFIG,
+  type CatalogMatchUpItem,
+  type ScheduleCellLayout
+} from '../../components/schedule-page';
 
 // constants and types
-import type { ActiveStripPanelData } from '../../components/schedule-page/ui/activeStrip';
-import type { CatalogMatchUpItem, ScheduleCellLayout } from '../../components/schedule-page';
+import type { Meta, StoryObj } from '@storybook/html-vite';
 
 const meta: Meta = {
   title: 'Scheduling/Schedule Page/Tests/Active Strip',
@@ -93,12 +93,18 @@ export const LiveCountBeneathNow: StoryObj = {
     const count = canvasElement.querySelector(SPACER_COUNT);
     // C1 and C2 (live), C3 (suspended), C4 (called, NEXT) — not C5 or C6, which are free.
     expect(count?.textContent).toBe('(4)');
-    const status = (court: string) =>
-      cellFor(canvasElement, court)?.querySelector('.spl-active-strip-state-pill')?.textContent;
-    expect(['C1', 'C2', 'C3', 'C4'].map(status)).toEqual(['LIVE', 'LIVE', 'SUSP', 'NEXT']);
     expect(count?.getAttribute('title')).toBe('4 courts with a matchUp');
     // the cells it counts are exactly the ones that are not free
     expect(canvasElement.querySelectorAll(`${CELL}:not(.state-free)`).length).toBe(4);
+  }
+};
+
+export const LiveSuspendedAndNextPills: StoryObj = {
+  render: () => renderStrip(DATA),
+  play: ({ canvasElement }) => {
+    const status = (court: string) =>
+      cellFor(canvasElement, court)?.querySelector('.spl-active-strip-state-pill')?.textContent;
+    expect(['C1', 'C2', 'C3', 'C4'].map(status)).toEqual(['LIVE', 'LIVE', 'SUSP', 'NEXT']);
   }
 };
 
@@ -126,10 +132,9 @@ export const IncompleteScoreInGridAndStrip: StoryObj = {
   },
   play: async ({ canvasElement }) => {
     const chip = '.chc-pill--incomplete';
-    const gridCells = canvasElement.querySelectorAll('.spl-grid-cell');
-    expect(gridCells).toHaveLength(8);
+    const gridCells = [...canvasElement.querySelectorAll('.spl-grid-cell')].filter((cell) => !cell.closest(CELL));
+    expect(gridCells).toHaveLength(4);
     for (const cell of gridCells) {
-      if (cell.closest(CELL)) continue;
       expect(cell.textContent).toContain('2-0');
       await expect(cell.querySelector(chip)).toBeVisible();
       expect(cell.querySelector(chip)?.textContent).toBe('INC');
