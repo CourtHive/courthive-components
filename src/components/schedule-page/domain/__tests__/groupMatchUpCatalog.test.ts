@@ -91,7 +91,7 @@ describe("groupMatchUpCatalog — 'time' grouping", () => {
     expect(groups.get('10:00')!.map((i) => i.matchUpId)).toEqual(['c']);
   });
 
-  it('collects items with no scheduledTime under a single "Unscheduled" key', () => {
+  it('collects items with no scheduledTime under a single "No time" key', () => {
     const items = [
       item({ matchUpId: 'a', scheduledTime: '08:30' }),
       item({ matchUpId: 'b' }),
@@ -100,8 +100,8 @@ describe("groupMatchUpCatalog — 'time' grouping", () => {
 
     const groups = groupMatchUpCatalog(items, 'time');
 
-    expect([...groups.keys()]).toEqual(['08:30', 'Unscheduled']);
-    expect(groups.get('Unscheduled')!.map((i) => i.matchUpId)).toEqual(['b', 'c']);
+    expect([...groups.keys()]).toEqual(['08:30', 'No time']);
+    expect(groups.get('No time')!.map((i) => i.matchUpId)).toEqual(['b', 'c']);
   });
 });
 
@@ -237,13 +237,13 @@ describe('groupMatchUpCatalog — structure before readiness', () => {
     expect(keys(items, 'round')).toEqual(['Q1', 'R32']);
   });
 
-  it('orders time groups by the clock, not by readiness, with Unscheduled last', () => {
+  it('orders time groups by the clock, not by readiness, with No time last', () => {
     const items = [
       item({ matchUpId: 'u', sides: BOTH, readinessRank: 0 }),
       item({ matchUpId: 'late', scheduledTime: '10:00', sides: BOTH, readinessRank: 0 }),
       item({ matchUpId: 'early', scheduledTime: '08:00', sides: NONE })
     ];
-    expect(keys(items, 'time')).toEqual(['08:00', '10:00', 'Unscheduled']);
+    expect(keys(items, 'time')).toEqual(['08:00', '10:00', 'No time']);
   });
 
   it('orders structures by the stage they are played in, across events, not event by event', () => {
@@ -398,7 +398,7 @@ describe('groupMatchUpCatalog — timeOrder (the operator’s order within a tim
       at('unscheduled', 0, { scheduledTime: undefined, readinessRank: 0 })
     ];
     const groups = groupMatchUpCatalog(items, 'time');
-    expect([...groups.keys()]).toEqual(['09:00', '10:00', 'Unscheduled']);
+    expect([...groups.keys()]).toEqual(['09:00', '10:00', 'No time']);
     expect(groups.get('09:00')!.map((i) => i.matchUpId)).toEqual(['early-tbd', 'early-ready']);
   });
 
@@ -412,5 +412,45 @@ describe('groupMatchUpCatalog — timeOrder (the operator’s order within a tim
       .get('Event')!
       .map((i) => i.matchUpId);
     expect(order).toEqual(['unordered', 'ready-at-ten', 'tbd-at-nine']);
+  });
+});
+
+// CA 2026-12-14 (Battle of Boca): matches stopped part-way must be findable among the day's catalog
+describe('groupMatchUpCatalog — status', () => {
+  it('groups by status in the order a director acts on them', () => {
+    const items = [
+      item({ matchUpId: 'played', matchUpStatus: 'COMPLETED' }),
+      item({ matchUpId: 'pending' }),
+      item({ matchUpId: 'live', matchUpStatus: 'IN_PROGRESS' }),
+      item({ matchUpId: 'stopped', matchUpStatus: 'INCOMPLETE' }),
+      item({ matchUpId: 'rain', matchUpStatus: 'SUSPENDED' }),
+      item({ matchUpId: 'waiting', matchUpStatus: 'TO_BE_PLAYED' }),
+      item({ matchUpId: 'retired', matchUpStatus: 'RETIRED' })
+    ];
+    const groups = groupMatchUpCatalog(items, 'status');
+    expect([...groups.keys()]).toEqual(['Incomplete', 'Suspended', 'In progress', 'To be played', 'Complete']);
+    expect(
+      groups
+        .get('To be played')
+        ?.map((i) => i.matchUpId)
+        .sort()
+    ).toEqual(['pending', 'waiting']);
+    expect(
+      groups
+        .get('Complete')
+        ?.map((i) => i.matchUpId)
+        .sort()
+    ).toEqual(['played', 'retired']);
+  });
+
+  it('keeps an unnamed status as its own group, after the known groups', () => {
+    const groups = groupMatchUpCatalog(
+      [
+        item({ matchUpId: 'odd', matchUpStatus: 'NOT_PLAYED' }),
+        item({ matchUpId: 'stopped', matchUpStatus: 'INCOMPLETE' })
+      ],
+      'status'
+    );
+    expect([...groups.keys()]).toEqual(['Incomplete', 'Not played']);
   });
 });

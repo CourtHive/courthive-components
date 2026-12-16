@@ -163,7 +163,8 @@ export function buildMatchUpCatalog(callbacks: MatchUpCatalogCallbacks): UIPanel
     ['draw', 'By Draw'],
     ['round', 'By Round'],
     ['structure', 'By Structure'],
-    ['time', 'By Time']
+    ['time', 'By Time'],
+    ['status', 'By Status']
   ] as const) {
     const opt = document.createElement('option');
     opt.value = val;

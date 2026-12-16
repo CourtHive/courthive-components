@@ -1,5 +1,20 @@
 # Changelog
 
+## [8.4.0](https://github.com/CourtHive/courthive-components/compare/v8.3.0...v8.4.0) (2026-12-14)
+
+
+### Features
+
+* **schedule-page:** "By Status" catalog grouping; the no-time group is "No time" ([#1139](https://github.com/CourtHive/courthive-components/issues/1139)) ([58bd545](https://github.com/CourtHive/courthive-components/commit/58bd54527beb1bebd4d9d343bd20211ecc0171f2))
+* **scoring:** record a tiebreak in play at 6-6 from the Dial Pad ([#1140](https://github.com/CourtHive/courthive-components/issues/1140)) ([84191af](https://github.com/CourtHive/courthive-components/commit/84191afea49ffef0d63244b5fed5f4d985b8ee78))
+
+
+### Bug Fixes
+
+* **deps:** update competition-factory to 8.2.0 ([#1136](https://github.com/CourtHive/courthive-components/issues/1136)) ([468e1a5](https://github.com/CourtHive/courthive-components/commit/468e1a52db32ad84bb2bbbb67dc9033c5cbabb15))
+* **deps:** update competition-factory to 8.3.0 ([#1143](https://github.com/CourtHive/courthive-components/issues/1143)) ([42ffa14](https://github.com/CourtHive/courthive-components/commit/42ffa14aad83f3c37bda0c5160f99f335fa5070f))
+* **modal:** wrap footer buttons that overflow the modal ([#1141](https://github.com/CourtHive/courthive-components/issues/1141)) ([13a0fcc](https://github.com/CourtHive/courthive-components/commit/13a0fccdf1e35dcab49478422647597b847c09f4))
+
 ## [8.3.0](https://github.com/CourtHive/courthive-components/compare/v8.2.0...v8.3.0) (2026-12-13)
 
 

@@ -425,8 +425,12 @@ export function createDynamicSetsRegion(params: DynamicSetsRegionParams): Dynami
    * A `<sup>` rather than a Unicode superscript digit: `³` exists but `¹⁰` has to be composed from two
    * glyphs, and a match tiebreak to 10 or a long set can easily produce two digits. The element handles
    * any number and inherits the cell's font.
+   *
+   * Never beside the set's own tiebreak column (CA, 2026-12-16: a raised `2` between the games and the TB
+   * field showing the same `2` is ugly). The column already shows the points, and its fields carry their
+   * own aria labels, so the mark and its spoken twin stay empty while the column is on screen.
    */
-  function writeTiebreakMark(sideNumber: SideNumber, setIndex: number): void {
+  function writeTiebreakMark(sideNumber: SideNumber, setIndex: number, slots: Slot[] = layout()): void {
     const cellKey = key('games', sideNumber, setIndex);
     const mark = parentheticals.get(cellKey);
     const spoken = spokenMarks.get(cellKey);
@@ -434,7 +438,8 @@ export function createDynamicSetsRegion(params: DynamicSetsRegionParams): Dynami
 
     // Only the lower of the two shows. When only one was entered it IS the loser's, because that is what
     // the operator was asked for.
-    const mine = raisedTiebreakPoints(model(), setIndex, sideNumber);
+    const columnOpen = slots.some((slot) => slot.kind === 'tiebreak' && slot.setIndex === setIndex);
+    const mine = columnOpen ? undefined : raisedTiebreakPoints(model(), setIndex, sideNumber);
     const show = mine !== undefined;
     mark.textContent = show ? String(mine) : '';
     // The words, for anyone who cannot see the raised digit. Without this a screen reader announces "6"
@@ -443,8 +448,9 @@ export function createDynamicSetsRegion(params: DynamicSetsRegionParams): Dynami
   }
 
   function refreshParentheticals(): void {
+    const slots = layout();
     for (let index = 0; index < setCount(); index += 1) {
-      for (const sideNumber of [1, 2] as SideNumber[]) writeTiebreakMark(sideNumber, index);
+      for (const sideNumber of [1, 2] as SideNumber[]) writeTiebreakMark(sideNumber, index, slots);
     }
   }
 

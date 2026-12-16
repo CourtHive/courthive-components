@@ -10,11 +10,11 @@
 import { matchUpStatusConstants } from 'competition-factory';
 import { regionCard, one } from './helpers/scoreRegionCard';
 import { user } from './helpers/trustedUser';
-import { expect } from 'storybook/test';
+import { expect, fn } from 'storybook/test';
 
 import type { Meta, StoryObj } from '@storybook/html-vite';
 
-const { WALKOVER, RETIRED, CANCELLED } = matchUpStatusConstants;
+const { WALKOVER, RETIRED, CANCELLED, IN_PROGRESS } = matchUpStatusConstants;
 
 const meta: Meta = {
   title: 'Scoring/Score Entry/Tests/Dial Pad',
@@ -168,6 +168,38 @@ export const TiebreakKey: StoryObj = {
 
     await user.click(key);
     await expect(key.getAttribute(ARIA_PRESSED)).toBe('false');
+  }
+};
+
+export const LiveTiebreak: StoryObj = {
+  name: 'At 6-6 the Tiebreak key records the points so far, and the score submits as in progress',
+  args: { onSubmit: fn() },
+  render: (args) => regionCard('dialPad', { onSubmit: args.onSubmit }),
+  play: async ({ args, canvasElement }) => {
+    const key = one<HTMLButtonElement>(canvasElement, TIEBREAK);
+    await press(canvasElement, 4, 6, 6, 6);
+    await expect(band(canvasElement).textContent).toContain('6-4 6-6');
+    // six-all: the tiebreak is in play, so the key is offered
+    await expect(key).toBeEnabled();
+
+    await user.click(key);
+    // nothing is derived at level games: Shift names the upper row, as for games
+    await user.keyboard('{Shift>}#{/Shift}');
+    await press(canvasElement, 2);
+    await expect(band(canvasElement).textContent).toContain('6-6 (3-2)');
+    // each side raises its own points so far: there is no loser yet
+    await expect(readout(canvasElement, 1).querySelector('sup')?.textContent).toBe('3');
+    await expect(readout(canvasElement, 2).querySelector('sup')?.textContent).toBe('2');
+
+    // an unfinished score submits only with an ending that keeps one
+    await expect(submit(canvasElement)).toBeDisabled();
+    // In Progress is one of the match row's own buttons, not behind Other…
+    await user.click(one(canvasElement, `button[data-ending="${IN_PROGRESS}"]`));
+    await expect(submit(canvasElement)).toBeEnabled();
+    await user.click(submit(canvasElement));
+    await expect(args.onSubmit).toHaveBeenCalledWith(
+      expect.objectContaining({ matchUpStatus: IN_PROGRESS, score: '6-4 6-6 (3-2)' })
+    );
   }
 };
 
