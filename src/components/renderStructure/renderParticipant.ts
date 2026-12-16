@@ -143,10 +143,9 @@ export function renderParticipant({
   participantContainer.classList.add('tmx-p');
   participantContainer.setAttribute('id', participant?.participantId || '');
 
-  if (teamLogo) {
-    const logo = renderTeamLogo({ teamLogo, participantId: participant?.participantId });
-    participantContainer.appendChild(logo);
-  }
+  // only a participant that carries its own logo shows one (see renderTeamLogo)
+  const logo = teamLogo ? renderTeamLogo({ participant }) : undefined;
+  if (logo) participantContainer.appendChild(logo);
 
   const participantType = document.createElement('div');
   participantType.className = participantTypeStyle(isDoubles ? { variant: 'doubles' } : {});
