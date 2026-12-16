@@ -1,10 +1,10 @@
-import { ScheduleCellConfig, ScheduleCellData, ScheduleCellSet, ScheduleCellLayout, ScheduleCellLayoutLabels } from '../types';
+import { ScheduleCellConfig, ScheduleCellData, ScheduleCellLayout, ScheduleCellLayoutLabels, ScheduleCellSet } from '../types';
 /** Above this many courts the fixed layouts run out of width and the classic cell is the better default. */
 export declare const LAYOUT_COURT_LIMIT = 10;
 /** The layout a grid of `courtCount` courts starts in, until the operator chooses one. */
 export declare function defaultScheduleCellLayout(courtCount: number): ScheduleCellLayout;
 /** What a layout says about where a matchUp is in its day. Drives the fill, not only the label. */
-export type ScheduleCellState = 'done' | 'live' | 'called' | 'waiting' | 'off' | 'scheduled';
+export type ScheduleCellState = 'done' | 'live' | 'incomplete' | 'called' | 'waiting' | 'off' | 'scheduled';
 export declare const DEFAULT_LAYOUT_LABELS: ScheduleCellLayoutLabels;
 /** The state, and the key of the word that names it (none while a matchUp is simply scheduled). */
 export declare function scheduleCellState(data: ScheduleCellData): {
