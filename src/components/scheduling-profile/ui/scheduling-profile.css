@@ -644,3 +644,19 @@
   width: 12px;
   text-align: center;
 }
+
+/* ── No text selection where drags start or land ──
+   A press on a card's text that moves before the drag begins selects text instead, and a selection left
+   on the page is what the next drag carries. The card lists are drag surfaces end to end, so selection
+   is off across them. The schedule page imports this file too, so this covers its catalog and the
+   Scheduled panel that shares the class. Fields inside keep selection, restated because older WebKit
+   lets an ancestor's `none` reach an input and stop typing in it. */
+.sp-catalog,
+.sp-board {
+  -webkit-user-select: none;
+  user-select: none;
+}
+:is(.sp-catalog, .sp-board) :is(input, textarea, [contenteditable]:not([contenteditable='false'])) {
+  -webkit-user-select: text;
+  user-select: text;
+}

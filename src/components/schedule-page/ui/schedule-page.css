@@ -902,3 +902,17 @@
 [data-catalog-reorder] .spl-matchup-card[data-reorder-axis='row'][data-reorder-insert='after'] {
   box-shadow: 3px 0 0 0 var(--sp-accent);
 }
+
+/* ── No text selection on the court grid and the Now strip ──
+   Cards are dragged from and dropped on both, so a press that starts on text and moves must start a drag,
+   not a selection (the card lists are covered in scheduling-profile.css, which this page imports). Fields
+   keep selection, as there. */
+.spl-center,
+.spl-active-strip {
+  -webkit-user-select: none;
+  user-select: none;
+}
+:is(.spl-center, .spl-active-strip) :is(input, textarea, [contenteditable]:not([contenteditable='false'])) {
+  -webkit-user-select: text;
+  user-select: text;
+}
