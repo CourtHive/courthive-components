@@ -467,23 +467,25 @@ export const TiebreakFoldsAndReturns: StoryObj = {
     await user.keyboard('[Digit3]');
     await expect(tb(canvasElement, 1, 1)).toHaveValue('7');
 
-    // Raised beside the LOSER's games while the set is being edited, nothing beside the winner's.
+    // Nothing raised beside the games while the TB column is open: the column already shows the 3, and a
+    // raised 3 between the two fields repeats it (CA, 2026-12-16). Nor said in words: the TB field has its own label.
     const markOn = (side: number) => one(gamesCell(canvasElement, side), 'sup');
-    await expect(markOn(2).textContent).toBe('3');
-    await expect(markOn(2)).toBeVisible();
-    await expect(markOn(2).getAttribute('aria-hidden')).toBe('true');
-    await expect(markOn(1).textContent).toBe('');
-    // and said in words, since a raised digit reads as a bare number
     const spoken = (side: number) => one(gamesCell(canvasElement, side), '.chc-sec-sr-only');
-    await expect(spoken(2).textContent).toMatch(/tiebreak 3/);
-    await expect(spoken(1).textContent).toBe('');
+    for (const side of [1, 2]) {
+      await expect(markOn(side).textContent, `no raised mark beside side ${side}'s games`).toBe('');
+      await expect(markOn(side)).not.toBeVisible();
+      await expect(spoken(side).textContent).toBe('');
+    }
 
-    // Leaving for the second set folds the column away, and set 1 stands as its result.
+    // Leaving for the second set folds the column away, and set 1 stands as its result: the raised 3 on the
+    // LOSER's games, nothing beside the winner's.
     await user.click(field(canvasElement, 2, 2));
     await expect(tb(canvasElement, 1, 1), 'the tiebreak column should be gone').toBeNull();
     await expect(heads(canvasElement)).toEqual(['1st', '2nd']);
     await expect(done(canvasElement, 2, 1)).toBeVisible();
     await expect(done(canvasElement, 2, 1).textContent).toBe('63');
+    await expect(one(done(canvasElement, 2, 1), 'sup').getAttribute('aria-hidden')).toBe('true');
+    await expect(done(canvasElement, 1, 1).querySelector('sup')).toBeNull();
 
     // Clicking the result is the way back in: set 1, TB and set 2 together.
     await user.click(done(canvasElement, 1, 1));
@@ -523,9 +525,14 @@ export const TwoDigitTiebreakMark: StoryObj = {
     await user.click(tbField(canvasElement, 1, 1));
     await user.keyboard('[Digit8]');
     await expect(tb(canvasElement, 2, 1)).toHaveValue('10');
-    const mark = one(gamesCell(canvasElement, 1), 'sup');
-    await expect(mark.textContent).toBe('8');
-    await expect(mark).toBeVisible();
+    // nothing raised beside the open column, which already shows the 8
+    await expect(one(gamesCell(canvasElement, 1), 'sup').textContent).toBe('');
+
+    // leaving the set folds it, and the loser's games carry the raised 8
+    await user.click(field(canvasElement, 2, 2));
+    await expect(done(canvasElement, 1, 1)).toBeVisible();
+    await expect(done(canvasElement, 1, 1).textContent).toBe('68');
+    await expect(one(done(canvasElement, 1, 1), 'sup')).toBeVisible();
   }
 };
 
