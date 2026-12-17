@@ -288,33 +288,41 @@
   font-weight: 500;
   color: var(--sp-muted);
 }
-/* Names keep the classic grid's gender colours while the matchUp is still to be played. */
-.spl-grid-cell.spl-grid-cell--tiles[data-gender='MALE']:not(.spl-cell--search-match):is(
-    [data-state='scheduled'],
-    [data-state='called'],
-    [data-state='waiting']
-  )
-  .spl-gc-side:not([data-tbd])
-  .spl-gc-name {
-  color: var(--chc-gender-male);
+/* ── Gender, in Tiles and Cards ──
+ * The event's gender colours the cell: the event line always, and while the matchUp is still to be
+ * played the names and a faint tint behind it, as Draw tints its panel. Once played the names go back
+ * to the score's colours. A live cell keeps its fill and on-colour, a search match its highlight, and a
+ * TBD side its grey. */
+.spl-grid-cell:is(.spl-grid-cell--tiles, .spl-grid-cell--cards) {
+  --gc-gender: var(--sp-muted);
 }
-.spl-grid-cell.spl-grid-cell--tiles[data-gender='FEMALE']:not(.spl-cell--search-match):is(
-    [data-state='scheduled'],
-    [data-state='called'],
-    [data-state='waiting']
-  )
-  .spl-gc-side:not([data-tbd])
-  .spl-gc-name {
-  color: var(--chc-gender-female);
+.spl-grid-cell:is(.spl-grid-cell--tiles, .spl-grid-cell--cards)[data-gender='MALE'] {
+  --gc-gender: var(--chc-gender-male);
 }
-.spl-grid-cell.spl-grid-cell--tiles[data-gender='MIXED']:not(.spl-cell--search-match):is(
+.spl-grid-cell:is(.spl-grid-cell--tiles, .spl-grid-cell--cards)[data-gender='FEMALE'] {
+  --gc-gender: var(--chc-gender-female);
+}
+.spl-grid-cell:is(.spl-grid-cell--tiles, .spl-grid-cell--cards)[data-gender='MIXED'] {
+  --gc-gender: var(--chc-gender-mixed);
+}
+.spl-grid-cell:is(.spl-grid-cell--tiles, .spl-grid-cell--cards)[data-gender]:not(.spl-cell--search-match):is(
     [data-state='scheduled'],
     [data-state='called'],
     [data-state='waiting']
   )
   .spl-gc-side:not([data-tbd])
-  .spl-gc-name {
-  color: var(--chc-gender-mixed);
+  .spl-gc-name,
+.spl-grid-cell:is(.spl-grid-cell--tiles, .spl-grid-cell--cards)[data-gender]:not(.spl-cell--search-match):not(
+    [data-state='live']
+  )
+  .spl-gc-event {
+  color: var(--gc-gender);
+}
+.spl-grid-cell:is(.spl-grid-cell--tiles, .spl-grid-cell--cards)[data-gender]:not(.spl-cell--search-match):is(
+    [data-state='scheduled'],
+    [data-state='waiting']
+  ) {
+  background: color-mix(in srgb, var(--gc-gender) 8%, var(--gc-surface));
 }
 
 /* ── Draw ── */
@@ -338,16 +346,23 @@
   text-align: center;
   background: var(--gc-recess);
 }
-/* In the narrow panel the elapsed time goes under the clock, inside the same box. */
+/* In the narrow panel the elapsed time goes under the clock, inside the same box. The box is never
+ * wider than the panel: a long wait (+11h 32m) wraps inside it rather than spill past the panel's
+ * edges, where the cell would clip its border. */
 .spl-gc-panel .spl-gc-time[data-late] {
   display: flex;
   flex-direction: column;
   align-items: center;
-  padding: 2px 6px;
+  box-sizing: border-box;
+  max-width: 100%;
+  padding: 2px 4px;
   line-height: 1.2;
 }
 .spl-gc-panel .spl-gc-late {
+  max-width: 100%;
   margin-inline-start: 0;
+  white-space: normal;
+  overflow-wrap: anywhere;
 }
 .spl-gc-panel .spl-gc-mod {
   max-width: 100%;

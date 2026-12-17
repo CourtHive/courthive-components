@@ -652,6 +652,7 @@ export function mapMatchUpToCellData(matchUp: any): ScheduleCellData {
     drawId: matchUp.drawId,
     eventName: matchUp.eventName,
     roundName: matchUp.roundName,
+    abbreviatedRoundName: matchUp.abbreviatedRoundName,
     matchUpFormat: matchUp.matchUpFormat,
     matchUpType: matchUp.matchUpType,
     matchUpStatus: matchUp.matchUpStatus,
