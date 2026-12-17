@@ -175,11 +175,19 @@ function statusPart({ state, statusText }: Parts): HTMLElement | null {
   return statusText ? el('span', 'spl-gc-status', statusText) : null;
 }
 
+/**
+ * The round as a cell shows it: the policy's short name (QF, not Quarterfinal), which fits the
+ * layouts' narrow round slot, else the full name. The full name is the tooltip.
+ */
+function roundLabel(data: ScheduleCellData): string | undefined {
+  return data.abbreviatedRoundName || data.roundName;
+}
+
 function eventPart({ data }: Parts, withRound = true): HTMLElement | null {
-  const text = [data.eventName, withRound ? data.roundName : undefined].filter(Boolean).join(' · ');
+  const text = [data.eventName, withRound ? roundLabel(data) : undefined].filter(Boolean).join(' · ');
   if (!text) return null;
   const node = el('span', 'spl-gc-event', text);
-  node.title = text;
+  node.title = [data.eventName, withRound ? data.roundName : undefined].filter(Boolean).join(' · ') || text;
   return node;
 }
 
@@ -286,7 +294,9 @@ function fillTiles(cell: HTMLElement, parts: Parts): void {
 }
 
 function fillDraw(cell: HTMLElement, parts: Parts): void {
-  const round = parts.data.roundName ? el('span', 'spl-gc-round', parts.data.roundName) : null;
+  const label = roundLabel(parts.data);
+  const round = label ? el('span', 'spl-gc-round', label) : null;
+  if (round && parts.data.roundName) round.title = parts.data.roundName;
   cell.append(
     row('spl-gc-panel', timePart(parts), modifierPart(parts), round),
     row(

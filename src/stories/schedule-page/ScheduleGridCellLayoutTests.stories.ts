@@ -9,7 +9,8 @@
  *
  * Run as tests: `pnpm test:stories src/stories/schedule-page/ScheduleGridCellLayoutTests.stories.ts`
  */
-import { buildLayoutDay, buildLayoutHighlights } from './layoutDay';
+import { buildScheduleGridCell, DEFAULT_SCHEDULE_CELL_CONFIG } from '../../components/schedule-page';
+import { buildLayoutDay, buildLayoutHighlights, DAY } from './layoutDay';
 import type { Meta, StoryObj } from '@storybook/html-vite';
 import { applyThemePalette } from '../../theme/palettes';
 import { expect } from 'storybook/test';
@@ -26,8 +27,11 @@ export default meta;
 const LAYOUTS: ScheduleCellLayout[] = ['tiles', 'cards', 'draw'];
 const WIDTH = 'width: 1680px;';
 const STATUS = '.spl-gc-status';
+const EVENT = '.spl-gc-event';
+const TIME = '.spl-gc-time';
+const LATE = '.spl-gc-late';
 const NAME = '.spl-gc-name';
-const TEXT_PARTS = `${NAME}, .spl-gc-time, .spl-gc-event, ${STATUS}, .spl-gc-seed, .spl-gc-mod, .spl-gc-set, .spl-gc-round`;
+const TEXT_PARTS = `${NAME}, ${TIME}, ${EVENT}, ${STATUS}, .spl-gc-seed, .spl-gc-mod, .spl-gc-set, .spl-gc-round`;
 const ERR = 'var(--sp-err)';
 
 function allLayouts(): HTMLElement {
@@ -65,11 +69,17 @@ async function inTheme(mode: 'light' | 'dark', check: () => Promise<void>): Prom
   }
 }
 
-/** An opaque `rgb()` colour as channels. Throws on anything else, so a check cannot pass by not parsing. */
+const OPAQUE_RGB = /^rgb\((\d+), (\d+), (\d+)\)$/;
+// A `color-mix()` fill computes to `color(srgb r g b)`, channels 0–1; with an alpha it is not opaque.
+const OPAQUE_SRGB = /^color\(srgb ([\d.]+) ([\d.]+) ([\d.]+)\)$/;
+
+/** An opaque colour as 0–255 channels. Throws on anything else, so a check cannot pass by not parsing. */
 function channels(colour: string): number[] {
-  const match = /^rgb\((\d+), (\d+), (\d+)\)$/.exec(colour);
-  if (!match) throw new Error(`not an opaque rgb() colour: ${colour}`);
-  return match.slice(1).map(Number);
+  const rgb = OPAQUE_RGB.exec(colour);
+  if (rgb) return rgb.slice(1).map(Number);
+  const srgb = OPAQUE_SRGB.exec(colour);
+  if (srgb) return srgb.slice(1).map((value) => Math.round(Number(value) * 255));
+  throw new Error(`not an opaque colour: ${colour}`);
 }
 
 /**
@@ -79,7 +89,7 @@ function channels(colour: string): number[] {
 function backdrop(part: HTMLElement, cell: HTMLElement): string {
   for (let node: HTMLElement | null = part; node; node = node === cell ? null : node.parentElement) {
     const background = getComputedStyle(node).backgroundColor;
-    if (/^rgb\(/.test(background)) return background;
+    if (OPAQUE_RGB.test(background) || OPAQUE_SRGB.test(background)) return background;
   }
   throw new Error(`no opaque background behind ${part.className}`);
 }
@@ -176,7 +186,7 @@ async function assertPaint(canvasElement: HTMLElement): Promise<void> {
     await expect(getComputedStyle(live).backgroundColor).toBe(primary);
     await expect(getComputedStyle(live).color).toBe(onPrimary);
     // Everything on a filled cell takes the on-colour, the muted lines included.
-    await expect(getComputedStyle(live.querySelector('.spl-gc-event')!).color).toBe(onPrimary);
+    await expect(getComputedStyle(live.querySelector(EVENT)!).color).toBe(onPrimary);
     await expect(getComputedStyle(scheduled).backgroundColor).not.toBe(primary);
   }
   // Draw fills the panel, not the cell.
@@ -184,12 +194,21 @@ async function assertPaint(canvasElement: HTMLElement): Promise<void> {
   await expect(getComputedStyle(drawLive.querySelector('.spl-gc-panel')!).backgroundColor).toBe(primary);
   await expect(getComputedStyle(drawLive).backgroundColor).not.toBe(primary);
 
-  // Tiles keeps the grid's gender colours on names still to be played, and drops them once played.
+  // Tiles and Cards keep the grid's gender colours on names still to be played, and drop them once
+  // played; the event line keeps its colour, and a matchUp still to be played is tinted.
   const female = computed(canvasElement, 'color', 'var(--chc-gender-female)');
-  const nameColor = (name: string) => getComputedStyle(cellOf(canvasElement, 'tiles', name).querySelector(NAME)!).color;
-  await expect(nameColor('scheduled')).toBe(female);
-  await expect(nameColor('final')).not.toBe(female);
-  await expect(nameColor('live')).toBe(onPrimary);
+  const surface = computed(canvasElement, 'backgroundColor', 'var(--sp-panel-bg)');
+  for (const layout of ['tiles', 'cards']) {
+    const part = (name: string, selector: string) =>
+      getComputedStyle(cellOf(canvasElement, layout, name).querySelector(selector)!).color;
+    await expect(part('scheduled', NAME)).toBe(female);
+    await expect(part('final', NAME)).not.toBe(female);
+    await expect(part('live', NAME)).toBe(onPrimary);
+    await expect(part('scheduled', EVENT)).toBe(female);
+    await expect(part('final', EVENT)).toBe(female);
+    await expect(part('live', EVENT)).toBe(onPrimary);
+    await expect(getComputedStyle(cellOf(canvasElement, layout, 'scheduled')).backgroundColor).not.toBe(surface);
+  }
 }
 
 export const LiveIsFilledInLight: StoryObj = {
@@ -253,14 +272,43 @@ export const LateTimeIsBoxed: StoryObj = {
   render: allLayouts,
   play: async ({ canvasElement }) => {
     for (const layout of LAYOUTS) {
-      const time = (name: string) => cellOf(canvasElement, layout, name).querySelector<HTMLElement>('.spl-gc-time')!;
+      const time = (name: string) => cellOf(canvasElement, layout, name).querySelector<HTMLElement>(TIME)!;
       await expect(getComputedStyle(time('waiting')).borderTopStyle).toBe('solid');
       await expect(getComputedStyle(time('scheduled')).borderTopStyle).toBe('none');
       await expect(time('waiting').title).toContain('Scheduled 10:30, 25m ago.');
       // The elapsed time is printed once: with the clock, or in Tiles beside the status word.
-      const late = cellOf(canvasElement, layout, 'waiting').querySelectorAll('.spl-gc-late');
+      const late = cellOf(canvasElement, layout, 'waiting').querySelectorAll(LATE);
       await expect([...late].map(text)).toEqual(['+25m']);
       await expect(late[0].closest('.spl-gc-foot') !== null).toBe(layout === 'tiles');
+    }
+  }
+};
+
+/** Draw's narrow panel holds a late box of any length: hours late as well as minutes, on all four sides. */
+export const DrawLateBoxFitsItsPanel: StoryObj = {
+  render: () => {
+    const host = document.createElement('div');
+    // One court column at the six-court width of `buildLayoutDay`.
+    host.style.cssText = 'display: grid; grid-template-columns: 13rem; padding: 24px; background: var(--sp-bg);';
+    const config = { ...DEFAULT_SCHEDULE_CELL_CONFIG, layout: 'draw' as const };
+    for (const label of ['+25m', '+11h 32m', '+2d 11h 32m'])
+      host.append(buildScheduleGridCell({ ...DAY.waiting, timeLate: { label, title: label } }, config));
+    return host;
+  },
+  play: async ({ canvasElement }) => {
+    const cells = canvasElement.querySelectorAll<HTMLElement>('.spl-grid-cell--draw');
+    await expect(cells).toHaveLength(3);
+    for (const cell of cells) {
+      const panel = cell.querySelector<HTMLElement>('.spl-gc-panel')!.getBoundingClientRect();
+      const box = cell.querySelector<HTMLElement>(TIME)!;
+      const rect = box.getBoundingClientRect();
+      await expect(getComputedStyle(box).borderLeftStyle).toBe('solid');
+      await expect(getComputedStyle(box).borderRightStyle).toBe('solid');
+      await expect(rect.left).toBeGreaterThanOrEqual(panel.left);
+      await expect(rect.right).toBeLessThanOrEqual(panel.right);
+      // Every character of the elapsed time is inside the box.
+      const late = box.querySelector<HTMLElement>(LATE)!;
+      await expect(late.scrollWidth).toBeLessThanOrEqual(late.clientWidth);
     }
   }
 };
@@ -354,6 +402,25 @@ export const HighlightsInDark: StoryObj = {
  * The compact form, which the Now strip uses: no bottom line, and what only that line carried has
  * moved up. The strip states a matchUp's status itself, so the status word is not repeated.
  */
+export const RoundsUseThePolicyShortName: StoryObj = {
+  render: allLayouts,
+  play: async ({ canvasElement }) => {
+    for (const layout of LAYOUTS) {
+      const cell = cellOf(canvasElement, layout, 'doubles');
+      if (layout === 'draw') {
+        const round = cell.querySelector<HTMLElement>('.spl-gc-round')!;
+        await expect(text(round)).toBe('QF');
+        await expect(round.title).toBe('Quarterfinal');
+      } else {
+        const event = cell.querySelector<HTMLElement>(EVENT)!;
+        await expect(text(event)).toBe('Mixed Doubles · QF');
+        await expect(event.title).toBe('Mixed Doubles · Quarterfinal');
+      }
+      await expect(text(cell)).not.toContain('Quarterfinal');
+    }
+  }
+};
+
 export const CompactDropsTheBottomLine: StoryObj = {
   render: () => {
     const wrap = document.createElement('div');
@@ -377,11 +444,11 @@ export const CompactDropsTheBottomLine: StoryObj = {
       await expect(names(cell(compact, 'final'))).toEqual(names(cell(full, 'final')));
       await expect(sets(cell(compact, 'final'), 1)).toEqual(['6', '6']);
       // The elapsed time is still printed once, now always with the clock.
-      const late = cell(compact, 'waiting').querySelectorAll('.spl-gc-late');
+      const late = cell(compact, 'waiting').querySelectorAll(LATE);
       await expect([...late].map(text)).toEqual(['+25m']);
-      await expect(late[0].closest('.spl-gc-time') !== null).toBe(true);
+      await expect(late[0].closest(TIME) !== null).toBe(true);
       // Cards keeps its event name by moving it to the top line.
-      if (layout !== 'draw') await expect(text(cell(compact, 'final').querySelector('.spl-gc-event'))).toContain('R32');
+      if (layout !== 'draw') await expect(text(cell(compact, 'final').querySelector(EVENT))).toContain('R32');
       // And it is shorter. Measured on the first row, which holds only matchUps: a row with an open
       // slot is held to that slot's minimum height in both forms.
       await expect(cell(compact, 'final').getBoundingClientRect().height).toBeLessThan(

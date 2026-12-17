@@ -1,4 +1,5 @@
 import { defaultScheduleCellLayout, scheduleCellState, sideSetScores } from '../ui/scheduleGridCellLayouts';
+import { mapMatchUpToCellData } from '../ui/scheduleGridCell';
 import { describe, expect, it } from 'vitest';
 
 // constants and types
@@ -76,5 +77,13 @@ describe('defaultScheduleCellLayout — by court count', () => {
     expect(defaultScheduleCellLayout(24)).toBe('classic');
     // No courts yet is not a small grid; it is an unknown one.
     expect(defaultScheduleCellLayout(0)).toBe('classic');
+  });
+});
+
+describe('mapMatchUpToCellData — the round names', () => {
+  it("carries the round naming policy's short name beside the full one", () => {
+    const data = mapMatchUpToCellData({ matchUpId: 'm1', roundName: 'Quarterfinal', abbreviatedRoundName: 'QF' });
+    expect(data.roundName).toBe('Quarterfinal');
+    expect(data.abbreviatedRoundName).toBe('QF');
   });
 });

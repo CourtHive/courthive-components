@@ -13,6 +13,9 @@ const XD = 'Mixed Doubles';
 const GENDER: Record<string, string> = { [WS]: 'FEMALE', [MS]: 'MALE', [XD]: 'MIXED' };
 const NOT_BEFORE = 'NOT_BEFORE';
 
+// As the factory's round naming policy delivers them: a full name and the short one the cells show.
+const ROUND_NAMES: Record<string, string> = { R32: 'Round of 32', QF: 'Quarterfinal' };
+
 type Side = [name: string, seed?: number];
 const set = (side1Score: number, side2Score: number, tiebreak?: [number, number]): ScheduleCellSet => ({
   side1Score,
@@ -25,7 +28,7 @@ const set = (side1Score: number, side2Score: number, tiebreak?: [number, number]
 let count = 0;
 function matchUp(
   eventName: string,
-  roundName: string,
+  abbreviatedRoundName: string,
   scheduledTime: string | undefined,
   sides: Side[],
   more: Partial<ScheduleCellData> = {}
@@ -36,7 +39,8 @@ function matchUp(
     matchUpId: `day-${count}`,
     drawId: eventName,
     eventName,
-    roundName,
+    roundName: ROUND_NAMES[abbreviatedRoundName] ?? abbreviatedRoundName,
+    abbreviatedRoundName,
     gender: GENDER[eventName],
     matchUpStatus: 'TO_BE_PLAYED',
     sides: sides.map(([participantName, seedNumber], i) => ({ sideNumber: i + 1, participantName, seedNumber })),
