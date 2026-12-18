@@ -379,6 +379,9 @@ export interface ScheduleCellData {
     drawId?: string;
     eventName?: string;
     roundName?: string;
+    /** The round's short name from the round naming policy (QF, SF, F, R32). The fixed layouts show it,
+     *  with the full `roundName` as its tooltip; without it they show `roundName`. */
+    abbreviatedRoundName?: string;
     matchUpFormat?: string;
     matchUpType?: string;
     matchUpStatus?: string;
