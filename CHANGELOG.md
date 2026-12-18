@@ -1,5 +1,14 @@
 # Changelog
 
+## [8.5.1](https://github.com/CourtHive/courthive-components/compare/v8.5.0...v8.5.1) (2026-12-18)
+
+
+### Bug Fixes
+
+* **deps:** update competition-factory to 8.5.0 ([#1159](https://github.com/CourtHive/courthive-components/issues/1159)) ([b3a0c53](https://github.com/CourtHive/courthive-components/commit/b3a0c534ef0537d306d7037b3cd426932d082123))
+* **schedule:** policy round abbreviations, gender colour and a late box that fits in the grid layouts ([32066a8](https://github.com/CourtHive/courthive-components/commit/32066a8127c43f7a38dd75f5c55e26af8a0f1cc3))
+* **schedule:** policy round abbreviations, gender colour and a late box that fits in the grid layouts ([#1158](https://github.com/CourtHive/courthive-components/issues/1158)) ([32066a8](https://github.com/CourtHive/courthive-components/commit/32066a8127c43f7a38dd75f5c55e26af8a0f1cc3))
+
 ## [8.5.0](https://github.com/CourtHive/courthive-components/compare/v8.4.0...v8.5.0) (2026-12-16)
 
 
