@@ -14,6 +14,13 @@
   --gc-surface: var(--sp-panel-bg);
   --gc-recess: color-mix(in srgb, var(--sp-text) 7%, transparent);
   --gc-quiet-ring: color-mix(in srgb, var(--sp-line) 70%, transparent);
+  /* Inks for text. The palette's muted grey and gender colours are set against the page; on this
+   * stylesheet's tinted fills (a played tile, the Draw panel, a called tile, a status pill) several
+   * palettes fell just short of the 4.5:1 AA ratio. Each ink is moved a little toward the text colour,
+   * which raises contrast in light and dark alike and keeps the hue. Tints and dots keep the pure colour. */
+  --gc-muted: color-mix(in srgb, var(--sp-muted) 80%, var(--sp-text));
+  --gc-gender: var(--sp-muted);
+  --gc-gender-ink: color-mix(in srgb, var(--gc-gender) 82%, var(--sp-text));
   /* The ring every state draws with is the border: 2px always, transparent until a state colours it.
    * It is a border, not a box-shadow or an outline, for two reasons. A host marks cells with its own
    * inset box-shadows (a planned or locked matchUp) and the highlights below use the outline, so both
@@ -68,7 +75,7 @@
 .spl-gc-foot {
   min-height: 1.125rem;
   font-size: 0.71875rem;
-  color: var(--sp-muted);
+  color: var(--gc-muted);
 }
 
 .spl-gc-time {
@@ -100,11 +107,11 @@
 .spl-gc-mod {
   font-size: 0.6875rem;
   font-weight: 600;
-  color: var(--sp-muted);
+  color: var(--gc-muted);
 }
 .spl-gc-event {
   font-size: 0.71875rem;
-  color: var(--sp-muted);
+  color: var(--gc-muted);
 }
 .spl-gc-status {
   flex: none;
@@ -113,7 +120,7 @@
   letter-spacing: 0.04em;
   text-transform: uppercase;
   white-space: nowrap;
-  color: var(--sp-muted);
+  color: var(--gc-muted);
 }
 .spl-gc-scoreline {
   flex: none;
@@ -143,12 +150,12 @@
   font-size: 0.8125rem;
   font-style: italic;
   font-weight: 400;
-  color: var(--sp-muted);
+  color: var(--gc-muted);
 }
 .spl-gc-seed {
   flex: none;
   font-size: 0.6875rem;
-  color: var(--sp-muted);
+  color: var(--gc-muted);
 }
 /* The winner is told by weight (below) and, in Draw, an edge mark. This is its name for assistive tech. */
 .spl-gc-win {
@@ -183,7 +190,7 @@
 .spl-gc-side[data-winner='false'] .spl-gc-name,
 .spl-gc-side[data-winner='false'] .spl-gc-sets {
   font-weight: 400;
-  color: var(--sp-muted);
+  color: var(--gc-muted);
 }
 
 /* ── Live, in every layout: the one state to find from across the room ── */
@@ -230,7 +237,7 @@
   width: 8px;
   height: 8px;
   border-radius: 50%;
-  background: var(--sp-muted);
+  background: var(--gc-muted);
 }
 .spl-grid-cell[data-gender='MALE'] .spl-gc-gender {
   background: var(--chc-gender-male);
@@ -286,23 +293,20 @@
 }
 .spl-grid-cell.spl-grid-cell--tiles[data-state='done'] .spl-gc-time {
   font-weight: 500;
-  color: var(--sp-muted);
+  color: var(--gc-muted);
 }
 /* ── Gender, in Tiles and Cards ──
  * The event's gender colours the cell: the event line always, and while the matchUp is still to be
  * played the names and a faint tint behind it, as Draw tints its panel. Once played the names go back
  * to the score's colours. A live cell keeps its fill and on-colour, a search match its highlight, and a
  * TBD side its grey. */
-.spl-grid-cell:is(.spl-grid-cell--tiles, .spl-grid-cell--cards) {
-  --gc-gender: var(--sp-muted);
-}
-.spl-grid-cell:is(.spl-grid-cell--tiles, .spl-grid-cell--cards)[data-gender='MALE'] {
+.spl-grid-cell.spl-grid-cell--layout[data-gender='MALE'] {
   --gc-gender: var(--chc-gender-male);
 }
-.spl-grid-cell:is(.spl-grid-cell--tiles, .spl-grid-cell--cards)[data-gender='FEMALE'] {
+.spl-grid-cell.spl-grid-cell--layout[data-gender='FEMALE'] {
   --gc-gender: var(--chc-gender-female);
 }
-.spl-grid-cell:is(.spl-grid-cell--tiles, .spl-grid-cell--cards)[data-gender='MIXED'] {
+.spl-grid-cell.spl-grid-cell--layout[data-gender='MIXED'] {
   --gc-gender: var(--chc-gender-mixed);
 }
 .spl-grid-cell:is(.spl-grid-cell--tiles, .spl-grid-cell--cards)[data-gender]:not(.spl-cell--search-match):is(
@@ -316,7 +320,7 @@
     [data-state='live']
   )
   .spl-gc-event {
-  color: var(--gc-gender);
+  color: var(--gc-gender-ink);
 }
 .spl-grid-cell:is(.spl-grid-cell--tiles, .spl-grid-cell--cards)[data-gender]:not(.spl-cell--search-match):is(
     [data-state='scheduled'],
@@ -384,14 +388,8 @@
 .spl-grid-cell[data-gender='MIXED'] .spl-gc-panel {
   background: color-mix(in srgb, var(--chc-gender-mixed) 12%, transparent);
 }
-.spl-grid-cell[data-gender='MALE'] .spl-gc-round {
-  color: var(--chc-gender-male);
-}
-.spl-grid-cell[data-gender='FEMALE'] .spl-gc-round {
-  color: var(--chc-gender-female);
-}
-.spl-grid-cell[data-gender='MIXED'] .spl-gc-round {
-  color: var(--chc-gender-mixed);
+.spl-grid-cell.spl-grid-cell--layout[data-gender] .spl-gc-round {
+  color: var(--gc-gender-ink);
 }
 .spl-gc-main {
   display: flex;
@@ -431,7 +429,8 @@
 }
 /* Live: the panel takes the fill, and the cell an accent ring. */
 .spl-grid-cell.spl-grid-cell--draw[data-state='live'] {
-  border-color: var(--chc-container-primary);
+  /* Moved toward the text colour: the plain fill colour read 2.6:1 against the dark page, under 3:1. */
+  border-color: color-mix(in srgb, var(--chc-container-primary) 75%, var(--sp-text));
 }
 .spl-grid-cell.spl-grid-cell--draw[data-state='live'] .spl-gc-panel {
   background: var(--chc-container-primary);
@@ -488,8 +487,11 @@
 .spl-grid-cell.spl-grid-cell--layout:is(.spl-cell--error, .spl-cell--double-booking) {
   border-color: var(--sp-err);
 }
+/* A conflict is told from an error by the dashes, not by a paler red: the pale --sp-err-border ring read
+ * 1.5:1 against the page, under the 3:1 a state indicator needs, so a conflict barely showed. */
 .spl-grid-cell.spl-grid-cell--layout.spl-cell--conflict {
-  border-color: var(--sp-err-border);
+  border-color: var(--sp-err);
+  border-style: dashed;
 }
 .spl-grid-cell.spl-grid-cell--layout.spl-cell--warning {
   border-color: var(--sp-warn);
@@ -499,7 +501,8 @@
 }
 .spl-grid-cell.spl-grid-cell--layout:is(.spl-cell--error, .spl-cell--double-booking):not([data-state='live'])
   .spl-gc-time {
-  color: var(--sp-err-text);
+  /* Moved toward the text colour, as the inks above: on a called tile's tint the plain red fell short of 4.5:1. */
+  color: color-mix(in srgb, var(--sp-err-text) 85%, var(--sp-text));
 }
 .spl-grid-cell.spl-grid-cell--layout.spl-cell--warning:not([data-state='live']) .spl-gc-time {
   color: var(--sp-warn-text);

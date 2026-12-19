@@ -12,7 +12,7 @@
 import { buildScheduleGridCell, DEFAULT_SCHEDULE_CELL_CONFIG } from '../../components/schedule-page';
 import { buildLayoutDay, buildLayoutHighlights, DAY } from './layoutDay';
 import type { Meta, StoryObj } from '@storybook/html-vite';
-import { applyThemePalette } from '../../theme/palettes';
+import { applyThemePalette, THEME_PALETTES } from '../../theme/palettes';
 import { expect } from 'storybook/test';
 
 // constants and types
@@ -53,11 +53,11 @@ const sets = (cell: HTMLElement, side: number) =>
  * on `data-theme`, and `applyThemePalette` alone sets only `data-palette`, which leaves the mode as
  * it was.
  */
-async function inTheme(mode: 'light' | 'dark', check: () => Promise<void>): Promise<void> {
+async function inTheme(mode: 'light' | 'dark', check: () => Promise<void>, paletteId?: string): Promise<void> {
   const root = document.documentElement;
   const previous = { theme: root.dataset.theme, palette: root.dataset.palette };
   root.dataset.theme = mode;
-  applyThemePalette(mode);
+  applyThemePalette(mode, paletteId);
   await new Promise((resolve) => requestAnimationFrame(resolve));
   try {
     await check();
@@ -115,6 +115,32 @@ function computed(root: HTMLElement, property: 'color' | 'backgroundColor', valu
   const result = getComputedStyle(probe)[property];
   probe.remove();
   return result;
+}
+
+/** Any CSS colour as 0–255 channels and an alpha, read back from a canvas so translucent mixes parse too. */
+function paint(colour: string): [number, number, number, number] {
+  const canvas = document.createElement('canvas');
+  canvas.width = canvas.height = 1;
+  const context = canvas.getContext('2d', { willReadFrequently: true })!;
+  context.fillStyle = colour;
+  context.fillRect(0, 0, 1, 1);
+  const [r, g, b, a] = context.getImageData(0, 0, 1, 1).data;
+  return [r, g, b, a / 255];
+}
+
+const over = (top: number[], under: number[]) => [0, 1, 2].map((i) => top[i] * top[3] + under[i] * (1 - top[3]));
+const rgb = (channels: number[]) => `rgb(${channels.map(Math.round).join(', ')})`;
+
+/** What is painted behind `node`: every ancestor's fill laid over the next, from the page down. */
+function layered(node: HTMLElement): number[] {
+  const chain: HTMLElement[] = [];
+  for (let n: HTMLElement | null = node; n; n = n.parentElement) chain.unshift(n);
+  let painted = [255, 255, 255];
+  for (const n of chain) {
+    const fill = paint(getComputedStyle(n).backgroundColor);
+    if (fill[3] > 0) painted = over(fill, painted);
+  }
+  return painted;
 }
 
 export const EveryStateInEveryLayout: StoryObj = {
@@ -195,8 +221,10 @@ async function assertPaint(canvasElement: HTMLElement): Promise<void> {
   await expect(getComputedStyle(drawLive).backgroundColor).not.toBe(primary);
 
   // Tiles and Cards keep the grid's gender colours on names still to be played, and drop them once
-  // played; the event line keeps its colour, and a matchUp still to be played is tinted.
-  const female = computed(canvasElement, 'color', 'var(--chc-gender-female)');
+  // played; the event line keeps its colour, and a matchUp still to be played is tinted. The colour is
+  // the gender ink: the gender colour moved a little toward the text colour, so it reaches AA on the
+  // layouts' tints in every palette (LegibleInEveryPalette).
+  const female = computed(canvasElement, 'color', 'color-mix(in srgb, var(--chc-gender-female) 82%, var(--sp-text))');
   const surface = computed(canvasElement, 'backgroundColor', 'var(--sp-panel-bg)');
   for (const layout of ['tiles', 'cards']) {
     const part = (name: string, selector: string) =>
@@ -364,7 +392,10 @@ async function assertHighlights(canvasElement: HTMLElement): Promise<void> {
     await expect(style('plain').borderTopColor).not.toBe(border(ERR));
     await expect(style('error').borderTopColor).toBe(border(ERR));
     await expect(style('doubleBooking').borderTopColor).toBe(border(ERR));
-    await expect(style('conflict').borderTopColor).toBe(border('var(--sp-err-border)'));
+    // A conflict is told from an error by the dashes, in the full red: the pale red it had read 1.5:1.
+    await expect(style('conflict').borderTopColor).toBe(border(ERR));
+    await expect(style('conflict').borderTopStyle).toBe('dashed');
+    await expect(style('error').borderTopStyle).toBe('solid');
     await expect(style('warning').borderTopColor).toBe(border('var(--sp-warn)'));
     await expect(style('issue').borderTopColor).toBe(border('var(--sp-accent)'));
     await expect(style('errorLive').borderTopColor).toBe(border(ERR));
@@ -455,5 +486,63 @@ export const CompactDropsTheBottomLine: StoryObj = {
         cell(full, 'final').getBoundingClientRect().height
       );
     }
+  }
+};
+
+/**
+ * Every palette, light and dark: every piece of text in every cell of every layout reaches the WCAG AA
+ * ratio on what is really behind it, translucent tints included (a played tile, the Draw panel, a
+ * called tile, a status pill), and every ring that marks a state reaches 3:1 against the page.
+ *
+ * `BothModesPaintDifferentlyAndLegibly` checks the opaque fills in the default palettes. The near
+ * misses were on the tints and in the other palettes, where it does not look. The quiet ring of a
+ * played cell and an open slot is decoration (the state is in words, the slot in the grid) and is not
+ * held to 3:1.
+ */
+export const LegibleInEveryPalette: StoryObj = {
+  render: () => {
+    const wrap = allLayouts();
+    wrap.append(allHighlights());
+    for (const layout of LAYOUTS) wrap.append(buildLayoutDay(layout, 6, true));
+    return wrap;
+  },
+  play: async ({ canvasElement }) => {
+    const faint: string[] = [];
+    let checked = 0;
+    for (const palette of THEME_PALETTES) {
+      await inTheme(
+        palette.mode,
+        async () => {
+          for (const cell of canvasElement.querySelectorAll<HTMLElement>('.spl-grid-cell--layout[data-state]')) {
+            const where = `${palette.id} ${cell.className.match(/spl-grid-cell--(tiles|cards|draw)/)?.[1]} ${cell.dataset.state}`;
+            for (const part of cell.querySelectorAll<HTMLElement>(TEXT_PARTS)) {
+              const box = part.getBoundingClientRect();
+              if (box.width <= 1 || !part.textContent?.trim()) continue;
+              const style = getComputedStyle(part);
+              const behind = layered(part);
+              const ink = over(paint(style.color), behind);
+              const large = parseFloat(style.fontSize) >= 24;
+              const ratio = contrast(rgb(ink), rgb(behind));
+              checked += 1;
+              if (ratio < (large ? 3 : 4.5)) faint.push(`${where} ${part.className} ${ratio.toFixed(2)}`);
+            }
+            const quiet =
+              ['done', 'off'].includes(cell.dataset.state ?? '') &&
+              !/spl-cell--(error|double-booking|conflict|warning|issue)/.test(cell.className);
+            const ring = paint(getComputedStyle(cell).borderTopColor);
+            if (!quiet && ring[3] > 0) {
+              const page = layered(cell.parentElement!);
+              const ratio = contrast(rgb(over(ring, page)), rgb(page));
+              checked += 1;
+              if (ratio < 3) faint.push(`${where} ring ${ratio.toFixed(2)}`);
+            }
+          }
+        },
+        palette.id
+      );
+    }
+    // The premise: there was text to measure in every palette, or an empty list proves nothing.
+    await expect(checked).toBeGreaterThan(THEME_PALETTES.length * 300);
+    await expect(faint).toEqual([]);
   }
 };
