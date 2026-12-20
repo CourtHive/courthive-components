@@ -24,6 +24,18 @@ describe('scheduleCellState — where a matchUp is in its day', () => {
     expect(label('CANCELLED')).toEqual({ state: 'off', label: 'cancelled' });
   });
 
+  it('identifies a BYE by status or side and only announces a reservation with a court', () => {
+    const late = { timeLate: { label: '+1h 24m' } };
+    const held = { ...late, schedule: { courtId: 'court-1', calledAt: '2026-01-10T15:25:00Z' } };
+    const reserved = { state: 'bye', label: 'byeReserved' };
+    expect(scheduleCellState(cell({ ...held, matchUpStatus: 'BYE' }))).toEqual(reserved);
+    expect(scheduleCellState(cell({ ...held, sides: [{ sideNumber: 1, bye: true }] }))).toEqual(reserved);
+    expect(scheduleCellState(cell({ ...late, matchUpStatus: 'BYE', schedule: { courtId: '' } }))).toEqual({
+      state: 'bye',
+      label: 'bye'
+    });
+  });
+
   it('puts the status ahead of a call, and a call ahead of lateness', () => {
     const called = { schedule: { calledAt: '2026-01-10T15:25:00Z' } };
     const late = { timeLate: { label: '+25m' } };

@@ -33,7 +33,7 @@ import type {
 
 import './schedule-grid-cell-layouts.css';
 
-const { INCOMPLETE } = matchUpStatusConstants;
+const { INCOMPLETE, BYE } = matchUpStatusConstants;
 
 /** Above this many courts the fixed layouts run out of width and the classic cell is the better default. */
 export const LAYOUT_COURT_LIMIT = 10;
@@ -44,7 +44,7 @@ export function defaultScheduleCellLayout(courtCount: number): ScheduleCellLayou
 }
 
 /** What a layout says about where a matchUp is in its day. Drives the fill, not only the label. */
-export type ScheduleCellState = 'done' | 'live' | 'incomplete' | 'called' | 'waiting' | 'off' | 'scheduled';
+export type ScheduleCellState = 'done' | 'live' | 'incomplete' | 'called' | 'waiting' | 'bye' | 'off' | 'scheduled';
 
 export const DEFAULT_LAYOUT_LABELS: ScheduleCellLayoutLabels = {
   final: 'Final',
@@ -59,6 +59,7 @@ export const DEFAULT_LAYOUT_LABELS: ScheduleCellLayoutLabels = {
   waiting: 'Waiting',
   tbd: 'TBD',
   bye: 'BYE',
+  byeReserved: 'BYE — Court reserved',
   winner: 'winner'
 };
 
@@ -78,6 +79,9 @@ export function scheduleCellState(data: ScheduleCellData): {
   label?: keyof ScheduleCellLayoutLabels;
 } {
   const status = data.matchUpStatus?.toUpperCase() ?? '';
+  if (status === BYE || data.sides?.some((side) => side?.bye)) {
+    return { state: 'bye', label: data.schedule?.courtId ? 'byeReserved' : 'bye' };
+  }
   if (DONE[status]) return { state: 'done', label: DONE[status] };
   if (OFF[status]) return { state: 'off', label: OFF[status] };
   if (status === 'IN_PROGRESS') return { state: 'live', label: 'live' };
@@ -321,5 +325,7 @@ export function fillLayoutCell(
   const { state, label } = scheduleCellState(data);
   cell.dataset.state = state;
   if (cfg.compact) cell.classList.add('spl-grid-cell--compact');
-  FILL[layout](cell, { data, cfg, labels, state, statusText: label ? labels[label] : '', helpers });
+  // A retained slot can still carry the previous match's elapsed time in the host's cached data.
+  const display = state === 'bye' && data.timeLate ? { ...data, timeLate: undefined } : data;
+  FILL[layout](cell, { data: display, cfg, labels, state, statusText: label ? (labels[label] ?? '') : '', helpers });
 }
