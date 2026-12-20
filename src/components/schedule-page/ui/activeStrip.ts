@@ -221,6 +221,14 @@ function buildBlockBanner(courtBlock: ActiveStripCourtBlock): HTMLElement {
   return banner;
 }
 
+/** The band's tint, spanning the spacer and `courts` court columns. Absolutely placed, so it takes no grid cell. */
+function buildGround(courts: number): HTMLElement {
+  const ground = document.createElement('div');
+  ground.className = 'spl-active-strip-ground';
+  ground.setAttribute('aria-hidden', 'true');
+  ground.style.gridColumn = `1 / ${courts + 2}`;
+  return ground;
+}
 /**
  * The detail line, or nothing. A detail that only restates the headline (or the raw block type) adds
  * a line and no information — a court block whose `reason` was left as "BLOCKED" is the common case.
@@ -364,9 +372,11 @@ export function buildActiveStripPanel(
 
   function render(): void {
     root.innerHTML = '';
-    if (data.gridTemplateColumns) {
+    const onGrid = !!data.gridTemplateColumns;
+    root.classList.toggle('spl-active-strip--grid', onGrid);
+    if (onGrid) {
       root.style.display = 'grid';
-      root.style.gridTemplateColumns = data.gridTemplateColumns;
+      root.style.gridTemplateColumns = data.gridTemplateColumns ?? '';
     } else {
       root.style.display = '';
       root.style.gridTemplateColumns = '';
@@ -381,6 +391,9 @@ export function buildActiveStripPanel(
       : options.statusOptions;
     const cells = computeActiveStrip(data.grid, statusOptions);
 
+    // On the grid's columns the band's tint is its own layer, under the spacer and the courts only: a column the
+    // grid below holds without a court has nothing over it.
+    if (onGrid) root.appendChild(buildGround(cells.length));
     // Leading spacer aligns court cells with the grid below the row-number column.
     const onStrip = cells.filter((cell) => cell.matchUp).length;
     root.appendChild(buildSpacer(options, onStrip));
