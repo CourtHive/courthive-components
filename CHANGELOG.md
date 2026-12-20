@@ -1,5 +1,13 @@
 # Changelog
 
+## [8.5.3](https://github.com/CourtHive/courthive-components/compare/v8.5.2...v8.5.3) (2026-12-20)
+
+
+### Bug Fixes
+
+* **deps:** update competition-factory to 8.6.0 ([#1170](https://github.com/CourtHive/courthive-components/issues/1170)) ([4b2d057](https://github.com/CourtHive/courthive-components/commit/4b2d0573cd8ba18bd5edccbcbabb430774a2effa))
+* **schedule:** show reserved courts for byes without waiting indicators ([#1169](https://github.com/CourtHive/courthive-components/issues/1169)) ([f59bb62](https://github.com/CourtHive/courthive-components/commit/f59bb62f5ed506de0f11c6aa06eec384bf4b13c2))
+
 ## [8.5.2](https://github.com/CourtHive/courthive-components/compare/v8.5.1...v8.5.2) (2026-12-20)
 
 
