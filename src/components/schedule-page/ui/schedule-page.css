@@ -366,6 +366,24 @@
   /* When consumer sets gridTemplateColumns, JS switches display to 'grid'. */
 }
 
+/* On the grid's columns the tint moves to .spl-active-strip-ground, which spans the spacer and the court
+   columns only. isolation keeps that layer above whatever is behind the strip and below every cell; the
+   relative position is its containing block (a consumer's inline sticky serves as well). */
+.spl-active-strip--grid {
+  position: relative;
+  isolation: isolate;
+  background: transparent;
+}
+
+.spl-active-strip-ground {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  grid-row: auto / auto;
+  background: color-mix(in srgb, var(--sp-panel-bg) 88%, var(--sp-accent-border) 12%);
+}
+
 /* `display: grid` is set inline when gridTemplateColumns is supplied,
    which beats this selector by specificity. Use !important so the toggle
    actually hides the strip. */
