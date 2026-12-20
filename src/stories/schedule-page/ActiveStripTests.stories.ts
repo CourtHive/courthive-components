@@ -329,3 +329,40 @@ export const DropWithoutMatchUpIgnored: StoryObj = {
     await expect(onStripDrop.mock.calls[0][1].courtId).toBe('C5');
   }
 };
+
+const TRANSPARENT = 'rgba(0, 0, 0, 0)';
+
+// Six courts on a grid of seven columns: the seventh is a column the grid below holds without a court.
+const WITH_SPARE_COLUMN = { ...DATA, gridTemplateColumns: '48px repeat(7, 120px)' };
+
+export const TintEndsAtTheLastCourt: StoryObj = {
+  name: 'On the grid, the band is tinted under the spacer and the courts only',
+  render: () => renderStrip(WITH_SPARE_COLUMN, 'Now'),
+  play: async ({ canvasElement }) => {
+    const strip = canvasElement.querySelector<HTMLElement>('.spl-active-strip')!;
+    const ground = strip.querySelector<HTMLElement>(':scope > .spl-active-strip-ground')!;
+    const cells = [...strip.querySelectorAll<HTMLElement>(CELL)];
+    expect(cells.length).toBe(6);
+    // the strip paints no tint of its own; the ground does, from the strip's left edge to the last court's right
+    expect(getComputedStyle(strip).backgroundColor).toBe(TRANSPARENT);
+    expect(getComputedStyle(ground).backgroundColor).not.toBe(TRANSPARENT);
+    const s = strip.getBoundingClientRect();
+    const g = ground.getBoundingClientRect();
+    const last = cells[cells.length - 1].getBoundingClientRect();
+    expect(Math.abs(g.left - s.left)).toBeLessThan(1);
+    expect(Math.abs(g.right - last.right)).toBeLessThan(1);
+    expect(s.right - g.right).toBeGreaterThan(100);
+    // the ground takes no grid cell: every court still sits in its own column
+    expect(Math.abs(cells[0].getBoundingClientRect().left - (s.left + 48 + 1))).toBeLessThan(1);
+  }
+};
+
+export const FlexStripKeepsItsTint: StoryObj = {
+  name: 'Off the grid, the band keeps its own tint',
+  render: () => renderStrip({ ...DATA, gridTemplateColumns: undefined }, 'Now'),
+  play: async ({ canvasElement }) => {
+    const strip = canvasElement.querySelector<HTMLElement>('.spl-active-strip')!;
+    expect(strip.querySelector('.spl-active-strip-ground')).toBeNull();
+    expect(getComputedStyle(strip).backgroundColor).not.toBe(TRANSPARENT);
+  }
+};
