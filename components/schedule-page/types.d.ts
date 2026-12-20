@@ -314,6 +314,8 @@ export interface ScheduleCellLayoutLabels {
     waiting: string;
     tbd: string;
     bye: string;
+    /** Status of a BYE that still occupies a court. */
+    byeReserved?: string;
     /** Accessible name of the winner mark. */
     winner: string;
 }

@@ -4,7 +4,7 @@ export declare const LAYOUT_COURT_LIMIT = 10;
 /** The layout a grid of `courtCount` courts starts in, until the operator chooses one. */
 export declare function defaultScheduleCellLayout(courtCount: number): ScheduleCellLayout;
 /** What a layout says about where a matchUp is in its day. Drives the fill, not only the label. */
-export type ScheduleCellState = 'done' | 'live' | 'incomplete' | 'called' | 'waiting' | 'off' | 'scheduled';
+export type ScheduleCellState = 'done' | 'live' | 'incomplete' | 'called' | 'waiting' | 'bye' | 'off' | 'scheduled';
 export declare const DEFAULT_LAYOUT_LABELS: ScheduleCellLayoutLabels;
 /** The state, and the key of the word that names it (none while a matchUp is simply scheduled). */
 export declare function scheduleCellState(data: ScheduleCellData): {
