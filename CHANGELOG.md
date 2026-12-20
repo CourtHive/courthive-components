@@ -1,5 +1,13 @@
 # Changelog
 
+## [8.5.2](https://github.com/CourtHive/courthive-components/compare/v8.5.1...v8.5.2) (2026-12-20)
+
+
+### Bug Fixes
+
+* **schedule-page:** layout cells reach AA contrast in every palette ([#1163](https://github.com/CourtHive/courthive-components/issues/1163)) ([2e9bdd2](https://github.com/CourtHive/courthive-components/commit/2e9bdd2ed959b615ce90b27d82ba19d27f95d8a1))
+* **schedule-page:** the now strip's tint ends at the last court ([#1165](https://github.com/CourtHive/courthive-components/issues/1165)) ([e71f14b](https://github.com/CourtHive/courthive-components/commit/e71f14b7ebeaf9d74fcc4856834b6186c48612db))
+
 ## [8.5.1](https://github.com/CourtHive/courthive-components/compare/v8.5.0...v8.5.1) (2026-12-18)
 
 
