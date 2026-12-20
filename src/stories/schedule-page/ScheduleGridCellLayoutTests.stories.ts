@@ -30,6 +30,7 @@ const STATUS = '.spl-gc-status';
 const EVENT = '.spl-gc-event';
 const TIME = '.spl-gc-time';
 const LATE = '.spl-gc-late';
+const COMPACT = 'spl-grid-cell--compact';
 const NAME = '.spl-gc-name';
 const TEXT_PARTS = `${NAME}, ${TIME}, ${EVENT}, ${STATUS}, .spl-gc-seed, .spl-gc-mod, .spl-gc-set, .spl-gc-round`;
 const ERR = 'var(--sp-err)';
@@ -312,6 +313,64 @@ export const LateTimeIsBoxed: StoryObj = {
   }
 };
 
+export const ByeKeepsItsCourtWithoutWaiting: StoryObj = {
+  render: () => {
+    const host = document.createElement('div');
+    host.style.cssText = 'display: grid; grid-template-columns: repeat(3, 12.5rem); gap: 10px;';
+    const bye = {
+      matchUpId: 'held-bye',
+      eventName: "Men's Singles",
+      roundName: 'R64',
+      matchUpStatus: 'BYE',
+      scheduleState: 'WARNING',
+      schedule: { scheduledTime: '08:30', courtId: 'court-1', courtOrder: 2 },
+      sides: [
+        { sideNumber: 1, bye: true },
+        { sideNumber: 2, participantName: 'Alex Rivera' }
+      ],
+      timeLate: { label: '+1h 24m', title: 'Scheduled 08:30, 1h 24m ago.' }
+    };
+    for (const compact of [false, true]) {
+      for (const layout of LAYOUTS) {
+        host.append(buildScheduleGridCell(bye, { ...DEFAULT_SCHEDULE_CELL_CONFIG, layout, compact }));
+      }
+    }
+    host.append(
+      buildScheduleGridCell(
+        { ...DAY.waiting, schedule: bye.schedule, timeLate: bye.timeLate },
+        { ...DEFAULT_SCHEDULE_CELL_CONFIG, layout: 'cards' }
+      )
+    );
+    return host;
+  },
+  play: async ({ canvasElement }) => {
+    const cells = canvasElement.querySelectorAll<HTMLElement>('[data-state="bye"]');
+    await expect(cells).toHaveLength(6);
+    for (const cell of cells) {
+      await expect(cell.classList.contains('spl-cell--warning')).toBe(true);
+      await expect(names(cell)).toEqual(['BYE', 'Alex Rivera']);
+      await expect(text(cell.querySelector(TIME))).toBe('08:30');
+      await expect(cell.querySelector<HTMLElement>(TIME)?.title).not.toContain('ago');
+      await expect(cell.querySelector('[data-late], .spl-gc-late')).toBeNull();
+      if (cell.classList.contains(COMPACT)) continue;
+      const status = cell.querySelector<HTMLElement>(STATUS)!;
+      await expect(text(status)).toBe('BYE — Court reserved');
+      await expect(status.getBoundingClientRect().right).toBeLessThanOrEqual(cell.getBoundingClientRect().right);
+      await expect(status.scrollWidth).toBeLessThanOrEqual(status.clientWidth);
+      // Draw shares its footer between the reservation and the event.
+      if (cell.classList.contains('spl-grid-cell--draw')) {
+        const event = cell.querySelector<HTMLElement>(EVENT)!;
+        await expect(event.scrollWidth).toBeLessThanOrEqual(event.clientWidth);
+      }
+    }
+    const waiting = canvasElement.querySelector<HTMLElement>('[data-state="waiting"]')!;
+    const status = waiting.querySelector<HTMLElement>(STATUS)!;
+    await expect(text(status)).toBe('Waiting');
+    await expect(text(waiting.querySelector(LATE))).toBe('+1h 24m');
+    await expect(status.getBoundingClientRect().right).toBeLessThanOrEqual(waiting.getBoundingClientRect().right);
+  }
+};
+
 /** Draw's narrow panel holds a late box of any length: hours late as well as minutes, on all four sides. */
 export const DrawLateBoxFitsItsPanel: StoryObj = {
   render: () => {
@@ -468,8 +527,8 @@ export const CompactDropsTheBottomLine: StoryObj = {
 
       await expect(compact.querySelectorAll('.spl-gc-foot')).toHaveLength(0);
       await expect(compact.querySelectorAll(STATUS)).toHaveLength(0);
-      await expect(cell(compact, 'live').classList.contains('spl-grid-cell--compact')).toBe(true);
-      await expect(cell(full, 'live').classList.contains('spl-grid-cell--compact')).toBe(false);
+      await expect(cell(compact, 'live').classList.contains(COMPACT)).toBe(true);
+      await expect(cell(full, 'live').classList.contains(COMPACT)).toBe(false);
       // Still the same state, names and scores.
       await expect(cell(compact, 'live').dataset.state).toBe('live');
       await expect(names(cell(compact, 'final'))).toEqual(names(cell(full, 'final')));

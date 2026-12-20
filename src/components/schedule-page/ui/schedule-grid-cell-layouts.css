@@ -122,6 +122,14 @@
   white-space: nowrap;
   color: var(--gc-muted);
 }
+.spl-grid-cell.spl-grid-cell--layout[data-state='bye'] .spl-gc-status {
+  flex-shrink: 1;
+  text-transform: none;
+  letter-spacing: normal;
+  white-space: normal;
+  text-align: center;
+  overflow-wrap: anywhere;
+}
 .spl-gc-scoreline {
   flex: none;
   margin-inline-start: auto;
@@ -214,6 +222,21 @@
   padding: 3px 8px;
   border-radius: 999px;
   background: var(--gc-recess);
+}
+.spl-grid-cell.spl-grid-cell--cards[data-state='bye'] .spl-gc-status {
+  padding-inline: 5px;
+}
+/* At the narrowest court width a long delay can share the clock's box on a second line. */
+.spl-grid-cell.spl-grid-cell--cards[data-state='waiting'] .spl-gc-time[data-late] {
+  display: flex;
+  flex-shrink: 1;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  column-gap: 6px;
+}
+.spl-grid-cell.spl-grid-cell--cards[data-state='waiting'] .spl-gc-late {
+  margin-inline-start: 0;
 }
 .spl-grid-cell.spl-grid-cell--cards[data-state='live'] .spl-gc-status {
   background: var(--chc-on-primary);
@@ -423,6 +446,10 @@
   flex: 1;
   min-height: 1.875rem;
   padding: 0 10px;
+}
+.spl-grid-cell.spl-grid-cell--draw[data-state='bye'] .spl-gc-foot {
+  flex-wrap: wrap;
+  row-gap: 2px;
 }
 .spl-grid-cell.spl-grid-cell--draw .spl-gc-status {
   margin-inline-start: auto;
