@@ -1,5 +1,12 @@
 # Changelog
 
+## [8.5.4](https://github.com/CourtHive/courthive-components/compare/v8.5.3...v8.5.4) (2026-12-21)
+
+
+### Bug Fixes
+
+* **schedule-page:** a second click on the catalog filter button closes its popover ([#1174](https://github.com/CourtHive/courthive-components/issues/1174)) ([e7bfe3e](https://github.com/CourtHive/courthive-components/commit/e7bfe3e1798c81b0ec4fe554b3178980a06e8e82))
+
 ## [8.5.3](https://github.com/CourtHive/courthive-components/compare/v8.5.2...v8.5.3) (2026-12-20)
 
 
