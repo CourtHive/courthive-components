@@ -343,8 +343,21 @@ export function buildMatchUpCatalog(callbacks: MatchUpCatalogCallbacks): UIPanel
     return container;
   }
 
-  filterBtn.addEventListener('click', () => {
+  // A second click on the filter button closes the popover. tippy hides an open popover on the press that
+  // begins a click (its document mousedown listener, in the capture phase), so by the time `click` runs the
+  // popover is already closing and cannot be asked whether it was open. `pointerdown` is dispatched before
+  // any `mousedown`, so it records the answer first. A keyboard click (Enter or Space, `detail === 0`) has
+  // no press and tippy hides nothing before it, so it reads the popover's state at the click.
+  let openAtPress = false;
+  filterBtn.addEventListener('pointerdown', () => {
+    openAtPress = !!filterTip?.state.isVisible;
+  });
+
+  filterBtn.addEventListener('click', (event: MouseEvent) => {
+    const reclick = event.detail === 0 ? !!filterTip?.state.isVisible : openAtPress;
+    openAtPress = false;
     destroyFilterTip();
+    if (reclick) return;
 
     filterTip = tippy(filterBtn, {
       content: buildFilterPopoverContent(),

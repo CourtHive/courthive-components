@@ -4,7 +4,8 @@
  * Which store writes rebuild the cards is unit-tested in `__tests__/matchUpCatalogRebuild.test.ts`
  * (`sameCatalogCardInputs`, `catalogRenderGroups`). These plays pin what a node test cannot: that a
  * selection moves the highlight on the SAME card elements (and runs no `renderCardExtra`), and that a
- * real click on a group header collapses it through the store, with `aria-expanded` following.
+ * real click on a group header collapses it through the store, with `aria-expanded` following, and that a
+ * second click on the filter button closes its popover.
  *
  * Run as tests: `pnpm test:stories src/stories/schedule-page/MatchUpCatalogTests.stories.ts`
  */
@@ -179,5 +180,36 @@ export const RestoresCollapsedGroups: StoryObj = {
     await expect(groupHeader(canvasElement, 'Alpha').getAttribute(ARIA_EXPANDED)).toBe('false');
     await expect(groupHeader(canvasElement, 'Bravo').getAttribute(ARIA_EXPANDED)).toBe('true');
     await expect(cards(canvasElement).map((card) => card.dataset.matchUpId)).toEqual(['B1', 'B2']);
+  }
+};
+
+const filterButton = (root: HTMLElement) => root.querySelector<HTMLElement>('.spl-catalog-filter-btn')!;
+const filterPopover = () => document.querySelector<HTMLElement>('.spl-filter-popover');
+
+/**
+ * A second click on the filter button closes its popover, as it does for TMX's popovers on the schedule
+ * page. tippy hides the popover on the press, before `click` runs, so a handler that only asked "is it
+ * open?" at the click would reopen it: this pins the press-time record, and the keyboard path that has
+ * no press.
+ */
+export const FilterSecondClickCloses: StoryObj = {
+  render: () => mountPanel(new SchedulePageStore({ matchUpCatalog: CATALOG, scheduleDates: [] }), false),
+  play: async ({ canvasElement }) => {
+    const button = filterButton(canvasElement);
+
+    await user.click(button);
+    await waitFor(() => expect(filterPopover()).not.toBeNull());
+
+    await user.click(button);
+    await waitFor(() => expect(filterPopover()).toBeNull());
+
+    // A third click opens it again: the close left no state behind.
+    await user.click(button);
+    await waitFor(() => expect(filterPopover()).not.toBeNull());
+
+    // Enter on the focused button is a click with no press; it closes the popover too.
+    button.focus();
+    await user.keyboard('{Enter}');
+    await waitFor(() => expect(filterPopover()).toBeNull());
   }
 };
