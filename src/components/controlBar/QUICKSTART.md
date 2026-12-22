@@ -130,15 +130,15 @@ table.on('dataFiltered', (_, rows) => {
 
 ## Common Item Types
 
-| Type          | Key Properties                           |
-| ------------- | ---------------------------------------- |
-| **Search**    | `search: true`, `clearSearch`, `onKeyUp` |
-| **Button**    | `label`, `onClick`, `intent`             |
-| **Dropdown**  | `label`, `options: [...]`                |
-| **Filter**    | `modifyLabel: true`, `selection: true`   |
-| **Tabs**      | `tabs: [...]`                            |
-| **Text/HTML** | `text: '<div>...</div>'`                 |
-| **Input**     | `placeholder`, `validator`               |
+| Type          | Key Properties                                               |
+| ------------- | ------------------------------------------------------------ |
+| **Search**    | `search: true`, `clearSearch`, `clearSearchLabel`, `onKeyUp` |
+| **Button**    | `label`, `onClick`, `intent`, `ariaLabel`                    |
+| **Dropdown**  | `label`, `options: [...]`                                    |
+| **Filter**    | `modifyLabel: true`, `selection: true`                       |
+| **Tabs**      | `tabs: [...]`                                                |
+| **Text/HTML** | `text: '<div>...</div>'`                                     |
+| **Input**     | `placeholder`, `validator`                                   |
 
 ## Intent Classes (Button Colors)
 

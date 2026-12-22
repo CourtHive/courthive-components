@@ -213,3 +213,13 @@ export const FilterSecondClickCloses: StoryObj = {
     await waitFor(() => expect(filterPopover()).toBeNull());
   }
 };
+
+/** The filter button shows only an icon: it is a named `type="button"`, not a tooltip-only icon (design standards). */
+export const FilterButtonIsNamed: StoryObj = {
+  render: () => mountPanel(new SchedulePageStore({ matchUpCatalog: CATALOG, scheduleDates: [] }), false),
+  play: async ({ canvasElement }) => {
+    const button = filterButton(canvasElement);
+    expect(button.getAttribute('aria-label')).toBe('Filter matchUps');
+    expect((button as HTMLButtonElement).type).toBe('button');
+  }
+};

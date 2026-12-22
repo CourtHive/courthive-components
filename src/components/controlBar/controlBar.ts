@@ -237,8 +237,12 @@ function appendSearchIcons(elem: HTMLElement, input: HTMLInputElement, itemConfi
   elem.appendChild(span);
 
   if (isFunction(itemConfig.clearSearch)) {
-    const clear = document.createElement('span');
-    clear.className = 'icon is-small is-right font-medium';
+    // A button, so the keyboard reaches it and a screen reader names it; `clearSearchLabel` localises the name.
+    const clear = document.createElement('button');
+    clear.type = 'button';
+    clear.className = 'icon is-small is-right font-medium chc-search-clear';
+    clear.setAttribute('aria-label', itemConfig.clearSearchLabel ?? 'Clear search');
+    clear.title = itemConfig.clearSearchLabel ?? 'Clear search';
     clear.style.pointerEvents = 'all';
     clear.style.cursor = 'pointer';
     clear.innerHTML = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="16" height="16" style="fill: var(--chc-text-muted)"><path d="M256 512A256 256 0 1 0 256 0a256 256 0 1 0 0 512zM175 175c9.4-9.4 24.6-9.4 33.9 0l47 47 47-47c9.4-9.4 24.6-9.4 33.9 0s9.4 24.6 0 33.9l-47 47 47 47c9.4 9.4 9.4 24.6 0 33.9s-24.6 9.4-33.9 0l-47-47-47 47c-9.4 9.4-24.6 9.4-33.9 0s-9.4-24.6 0-33.9l47-47-47-47c-9.4-9.4-9.4-24.6 0-33.9z"/></svg>`;
