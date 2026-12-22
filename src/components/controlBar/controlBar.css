@@ -108,3 +108,19 @@
 .dropdown-content {
   border: 1px solid var(--chc-border-primary);
 }
+
+/* The search field's clear control is a <button>: drop the UA button chrome so it looks as the icon span did. */
+.chc-search-clear {
+  appearance: none;
+  background: none;
+  border: 0;
+  padding: 0;
+  margin: 0;
+  color: inherit;
+  font: inherit;
+}
+.chc-search-clear:focus-visible {
+  outline: 2px solid var(--chc-border-focus);
+  outline-offset: 1px;
+  border-radius: 2px;
+}

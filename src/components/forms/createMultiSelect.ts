@@ -171,9 +171,14 @@ export function createMultiSelect(item: MultiSelectItem): { container: HTMLDivEl
       ].join('; ');
       tag.textContent = optionLabelText(opt.label);
 
-      const remove = document.createElement('span');
+      // a button, so the keyboard can remove a tag and a screen reader says which
+      const remove = document.createElement('button');
+      remove.type = 'button';
+      remove.className = 'chc-tag-remove';
       remove.textContent = '×';
-      remove.style.cssText = 'cursor: pointer; margin-left: 2px; font-weight: bold;';
+      remove.setAttribute('aria-label', `Remove ${optionLabelText(opt.label)}`);
+      remove.style.cssText =
+        'appearance: none; background: none; border: 0; padding: 0 2px; margin-left: 2px; font: inherit; font-weight: bold; color: inherit; cursor: pointer;';
       remove.addEventListener('click', (e) => {
         e.stopPropagation();
         state.delete(val);

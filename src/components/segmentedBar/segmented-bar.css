@@ -15,7 +15,7 @@
 
 .chc-sb__seg {
   background: var(--seg-bg, var(--chc-text-muted));
-  color: #ffffff;
+  color: var(--seg-ink, var(--chc-on-primary));
   font-size: 0.85em;
   font-weight: 600;
   line-height: 1;
@@ -32,6 +32,12 @@
 
 .chc-sb__seg.is-clickable {
   cursor: pointer;
+}
+
+.chc-sb__seg.is-clickable:focus-visible {
+  /* inside the segment: the bar's overflow:hidden would clip an outline drawn outside it */
+  outline: 2px solid var(--seg-ink, var(--chc-on-primary));
+  outline-offset: -3px;
 }
 
 .chc-sb__seg.is-clickable:hover {

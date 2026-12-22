@@ -9,6 +9,12 @@
  * the selected segment (dimming the rest).
  *
  * The element is hidden (display:none) until the first update with total > 0.
+ *
+ * The count is drawn in `ink` on `color`. The default ink is `--chc-on-primary` (white), right for a dark fill; a
+ * light fill (amber, a pale blue) must pass a dark `ink`, or its count falls below 4.5:1.
+ *
+ * Clickable segments are buttons: focusable, operated with Enter or Space, named "label: count" and marked
+ * `aria-pressed` while active.
  */
 
 import './segmented-bar.css';
@@ -17,6 +23,7 @@ export interface SegmentDef {
   key: string;
   label: string;
   color: string; // any CSS color value, e.g. a var() reference
+  ink?: string; // the count's colour on `color`; default var(--chc-on-primary)
 }
 
 export interface BuildSegmentedBarOptions {
@@ -38,16 +45,23 @@ export function buildSegmentedBar(options: BuildSegmentedBarOptions): BuildSegme
   const labelByKey: Record<string, string> = {};
   const segEls: Record<string, HTMLElement> = {};
 
-  for (const { key, label, color } of segments) {
+  for (const { key, label, color, ink } of segments) {
     labelByKey[key] = label;
     const seg = document.createElement('div');
     seg.className = 'chc-sb__seg';
     seg.dataset.key = key;
     seg.style.setProperty('--seg-bg', color);
+    if (ink) seg.style.setProperty('--seg-ink', ink);
     if (onSegmentClick) {
       seg.classList.add('is-clickable');
       seg.setAttribute('role', 'button');
+      seg.setAttribute('aria-pressed', 'false');
       seg.addEventListener('click', () => onSegmentClick(key));
+      seg.addEventListener('keydown', (event) => {
+        if (event.key !== 'Enter' && event.key !== ' ') return;
+        event.preventDefault();
+        onSegmentClick(key);
+      });
     }
     segEls[key] = seg;
     element.appendChild(seg);
@@ -66,11 +80,16 @@ export function buildSegmentedBar(options: BuildSegmentedBarOptions): BuildSegme
         seg.style.padding = '0';
         seg.textContent = '';
         seg.removeAttribute('title');
+        seg.removeAttribute('aria-label');
+        if (onSegmentClick) seg.removeAttribute('tabindex');
       } else {
         seg.style.flex = `${count} 1 0`;
         seg.style.padding = '0 4px';
         seg.textContent = String(count);
         seg.title = `${labelByKey[key]}: ${count}`;
+        seg.setAttribute('aria-label', seg.title);
+        // only a segment that is drawn can take focus
+        if (onSegmentClick) seg.tabIndex = 0;
       }
     }
   };
@@ -79,6 +98,7 @@ export function buildSegmentedBar(options: BuildSegmentedBarOptions): BuildSegme
     element.classList.toggle('has-active', !!key);
     for (const { key: segKey } of segments) {
       segEls[segKey].classList.toggle('is-active', segKey === key);
+      if (onSegmentClick) segEls[segKey].setAttribute('aria-pressed', String(segKey === key));
     }
   };
 

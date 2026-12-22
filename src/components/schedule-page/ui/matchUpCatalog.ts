@@ -127,7 +127,9 @@ export function buildMatchUpCatalog(callbacks: MatchUpCatalogCallbacks): UIPanel
 
   const filterBtn = document.createElement('button');
   filterBtn.className = 'spl-catalog-filter-btn';
+  filterBtn.type = 'button';
   filterBtn.title = 'Filter matchUps';
+  filterBtn.setAttribute('aria-label', 'Filter matchUps');
   filterBtn.innerHTML =
     '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polygon points="22 3 2 3 10 12.46 10 19 14 21 14 12.46 22 3"/></svg>';
 
