@@ -59,9 +59,15 @@ export function renderRoundHeader({
     const iconColor = isHidden ? 'var(--chc-status-error)' : isEmbargoed ? 'var(--chc-status-warning)' : 'inherit';
     const baseOpacity = isHidden || isEmbargoed ? '0.85' : '0.7';
 
-    const eyeIcon = document.createElement('i');
-    eyeIcon.className = `fa-solid ${iconClass} tmx-rh-vis`;
-    eyeIcon.style.cssText = `cursor:pointer; font-size:0.85rem; color:${iconColor}; opacity:${baseOpacity}; transition:opacity 0.15s;`;
+    // A button, so the keyboard reaches it and a screen reader names the round and its state.
+    const visibility = isHidden ? 'hidden' : isEmbargoed ? 'embargoed' : 'visible';
+    const eyeIcon = document.createElement('button');
+    eyeIcon.type = 'button';
+    eyeIcon.className = 'chc-rh-button tmx-rh-vis';
+    eyeIcon.innerHTML = `<i class="fa-solid ${iconClass}" aria-hidden="true"></i>`;
+    eyeIcon.setAttribute('aria-label', `${roundName}: ${visibility}`);
+    eyeIcon.title = `${roundName}: ${visibility}`;
+    eyeIcon.style.cssText = `font-size:0.85rem; color:${iconColor}; opacity:${baseOpacity}; transition:opacity 0.15s;`;
     eyeIcon.onmouseenter = () => (eyeIcon.style.opacity = '1');
     eyeIcon.onmouseleave = () => (eyeIcon.style.opacity = baseOpacity);
     eyeIcon.onclick = (pointerEvent) => {
@@ -72,9 +78,14 @@ export function renderRoundHeader({
   }
 
   if (hasAction) {
-    const actionIcon = document.createElement('span');
-    actionIcon.style.cssText = 'font-weight:bold; cursor:pointer;';
+    // The whole header takes the click; this button gives the keyboard the same action (its click bubbles to it).
+    const actionIcon = document.createElement('button');
+    actionIcon.type = 'button';
+    actionIcon.className = 'chc-rh-button';
+    actionIcon.style.cssText = 'font-weight:bold;';
     actionIcon.textContent = '⋮';
+    actionIcon.setAttribute('aria-label', `${roundName}: actions`);
+    actionIcon.setAttribute('aria-haspopup', 'menu');
     iconsEl.appendChild(actionIcon);
   }
 

@@ -8,9 +8,13 @@
  * - A clickable segment of the segmented bar is focusable while drawn, operated with Enter, named "label: count" and
  *   `aria-pressed` while active. Its count is drawn in the segment's `ink`, white (`--chc-on-primary`) by default.
  *
+ * - Round-header controls (visibility eye, actions) are named buttons the keyboard reaches; Enter on the actions
+ *   button reaches the header's click handler.
+ *
  * Run as tests: `pnpm test:stories src/stories/ControlNamesAndSegmentInkTests.stories.ts`
  */
 
+import { renderRoundHeader } from '../components/renderStructure/renderRoundHeader';
 import { buildSegmentedBar } from '../components/segmentedBar/buildSegmentedBar';
 import { controlBar } from '../components/controlBar/controlBar';
 import type { Meta, StoryObj } from '@storybook/html-vite';
@@ -132,5 +136,43 @@ export const SegmentInk: StoryObj = {
     canvasElement.appendChild(probe);
     expect(getComputedStyle(seg('A')).color).toBe(getComputedStyle(probe).color);
     expect(getComputedStyle(seg('B')).color).toBe('rgb(28, 25, 23)');
+  }
+};
+
+function renderHeader(): HTMLElement {
+  const wrap = document.createElement('div');
+  wrap.style.cssText = 'padding: 16px; width: 240px;';
+  const calls = document.createElement('div');
+  calls.dataset.test = 'calls';
+  const header = renderRoundHeader({
+    roundNumber: 2,
+    roundProfile: { 2: { roundName: 'Quarterfinals' } },
+    context: { roundVisibilityState: { 2: { hidden: true } } },
+    eventHandlers: {
+      roundVisibilityClick: () => (calls.textContent = (calls.textContent || '') + 'V'),
+      roundHeaderClick: () => (calls.textContent = (calls.textContent || '') + 'H')
+    } as any
+  });
+  wrap.append(header, calls);
+  return wrap;
+}
+
+export const RoundHeaderControlsAreButtons: StoryObj = {
+  name: 'round-header visibility and actions are named buttons',
+  render: renderHeader,
+  play: async ({ canvasElement }) => {
+    const buttons = [...canvasElement.querySelectorAll<HTMLButtonElement>('.chc-rh-button')];
+    expect(buttons.map((b) => b.getAttribute(ARIA_LABEL))).toEqual(['Quarterfinals: hidden', 'Quarterfinals: actions']);
+    const calls = canvasElement.querySelector('[data-test="calls"]')!;
+
+    buttons[0].focus();
+    await user.keyboard('{Enter}');
+    // the eye stops propagation: visibility only, not the header's own action
+    expect(calls.textContent).toBe('V');
+
+    await user.tab();
+    expect(document.activeElement).toBe(buttons[1]);
+    await user.keyboard('{Enter}');
+    expect(calls.textContent).toBe('VH');
   }
 };

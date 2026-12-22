@@ -1316,3 +1316,21 @@
   stroke-linejoin: round;
   fill: none;
 }
+
+/* Round header controls (visibility, actions) are buttons: no UA chrome, a visible focus ring. */
+.chc-rh-button {
+  appearance: none;
+  background: none;
+  border: 0;
+  margin: 0;
+  padding: 0 2px;
+  font: inherit;
+  color: inherit;
+  cursor: pointer;
+  line-height: 1;
+}
+.chc-rh-button:focus-visible {
+  outline: 2px solid var(--chc-border-focus);
+  outline-offset: 1px;
+  border-radius: 2px;
+}
