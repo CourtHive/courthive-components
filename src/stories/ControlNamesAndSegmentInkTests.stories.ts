@@ -11,10 +11,13 @@
  * - Round-header controls (visibility eye, actions) are named buttons the keyboard reaches; Enter on the actions
  *   button reaches the header's click handler.
  *
+ * - A multi-select tag's remove control is a button named "Remove <label>" that removes the tag from the keyboard.
+ *
  * Run as tests: `pnpm test:stories src/stories/ControlNamesAndSegmentInkTests.stories.ts`
  */
 
 import { renderRoundHeader } from '../components/renderStructure/renderRoundHeader';
+import { createMultiSelect } from '../components/forms/createMultiSelect';
 import { buildSegmentedBar } from '../components/segmentedBar/buildSegmentedBar';
 import { controlBar } from '../components/controlBar/controlBar';
 import type { Meta, StoryObj } from '@storybook/html-vite';
@@ -174,5 +177,31 @@ export const RoundHeaderControlsAreButtons: StoryObj = {
     expect(document.activeElement).toBe(buttons[1]);
     await user.keyboard('{Enter}');
     expect(calls.textContent).toBe('VH');
+  }
+};
+
+export const MultiSelectTagRemoveIsAButton: StoryObj = {
+  name: 'multi-select tag remove is a named button',
+  render: () => {
+    const wrap = document.createElement('div');
+    wrap.style.cssText = 'padding: 16px; width: 280px;';
+    const { container } = createMultiSelect({
+      options: [
+        { label: 'Men&#39;s Singles', value: 'MS', selected: true },
+        { label: 'Women&#39;s Singles', value: 'WS', selected: true }
+      ]
+    });
+    wrap.appendChild(container);
+    return wrap;
+  },
+  play: async ({ canvasElement }) => {
+    const removes = () => [...canvasElement.querySelectorAll<HTMLButtonElement>('.chc-tag-remove')];
+    expect(removes().map((b) => b.getAttribute(ARIA_LABEL))).toEqual([
+      "Remove Men's Singles",
+      "Remove Women's Singles"
+    ]);
+    removes()[0].focus();
+    await user.keyboard('{Enter}');
+    expect(removes().map((b) => b.getAttribute(ARIA_LABEL))).toEqual(["Remove Women's Singles"]);
   }
 };

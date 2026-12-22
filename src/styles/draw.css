@@ -1334,3 +1334,10 @@
   outline-offset: 1px;
   border-radius: 2px;
 }
+
+/* A multi-select tag's remove button: the ring is drawn in the tag's own ink, which carries its contrast. */
+.chc-tag-remove:focus-visible {
+  outline: 2px solid currentColor;
+  outline-offset: 1px;
+  border-radius: 2px;
+}
