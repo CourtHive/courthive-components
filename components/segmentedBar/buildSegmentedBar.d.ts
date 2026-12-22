@@ -2,6 +2,7 @@ export interface SegmentDef {
     key: string;
     label: string;
     color: string;
+    ink?: string;
 }
 export interface BuildSegmentedBarOptions {
     segments: SegmentDef[];
