@@ -1,5 +1,12 @@
 # Changelog
 
+## [8.6.0](https://github.com/CourtHive/courthive-components/compare/v8.5.4...v8.6.0) (2026-12-22)
+
+
+### Features
+
+* **control-bar:** name icon-only controls; segmented bar ink and keyboard ([#1180](https://github.com/CourtHive/courthive-components/issues/1180)) ([e63d868](https://github.com/CourtHive/courthive-components/commit/e63d868f328e2d5bd5000d9946943c83c38e129a))
+
 ## [8.5.4](https://github.com/CourtHive/courthive-components/compare/v8.5.3...v8.5.4) (2026-12-21)
 
 
