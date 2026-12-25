@@ -35,10 +35,12 @@ export function barButton(itemConfig: any): HTMLButtonElement {
   return elem;
 }
 
+// Tooltip content is often built from record data (a structure or participant name). Parse it in an inert document:
+// markup assigned to an element of the live document runs its handlers (an `<img onerror>` fires) even when the
+// element is never attached.
 function textOf(html: string): string {
-  const scratch = document.createElement('div');
-  scratch.innerHTML = html;
-  return (scratch.textContent || '').replace(/\s+/g, ' ').trim();
+  const parsed = new DOMParser().parseFromString(html, 'text/html');
+  return (parsed.body.textContent || '').replace(/\s+/g, ' ').trim();
 }
 
 function accessibleName(elem: HTMLElement, itemConfig: any): string | undefined {
