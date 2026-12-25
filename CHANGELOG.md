@@ -1,5 +1,12 @@
 # Changelog
 
+## [8.6.2](https://github.com/CourtHive/courthive-components/compare/v8.6.1...v8.6.2) (2026-12-25)
+
+
+### Bug Fixes
+
+* **security:** name bar buttons from tooltip text without running its markup ([#1188](https://github.com/CourtHive/courthive-components/issues/1188)) ([0c396c7](https://github.com/CourtHive/courthive-components/commit/0c396c746aeac9da7245870b475ae0155f32adef))
+
 ## [8.6.1](https://github.com/CourtHive/courthive-components/compare/v8.6.0...v8.6.1) (2026-12-25)
 
 
