@@ -68,6 +68,32 @@ export const IconOnlyButtonsAreNamed: StoryObj = {
   }
 };
 
+export const TooltipMarkupIsNotExecuted: StoryObj = {
+  name: 'naming a button from its tooltip never runs markup in the tooltip',
+  render: () => {
+    delete (globalThis as any).__xssBarButton;
+    const target = document.createElement('div');
+    controlBar({
+      target,
+      items: [
+        {
+          id: 'hostileTip',
+          label: '<i class="fa-solid fa-filter"></i>',
+          toolTip: { content: 'Main <img src=x onerror="globalThis.__xssBarButton=true">draw' }
+        }
+      ]
+    } as any);
+    return target;
+  },
+  play: async ({ canvasElement }) => {
+    const button = canvasElement.querySelector<HTMLButtonElement>('#hostileTip')!;
+    expect(button.getAttribute(ARIA_LABEL)).toBe('Main draw');
+    // an image that fails to load reports onerror asynchronously: give it the time it would need
+    await new Promise((resolve) => setTimeout(resolve, 300));
+    expect((globalThis as any).__xssBarButton).toBeUndefined();
+  }
+};
+
 export const SearchClearIsANamedButton: StoryObj = {
   name: 'the search clear control is a named button the keyboard reaches',
   render: renderBar,
