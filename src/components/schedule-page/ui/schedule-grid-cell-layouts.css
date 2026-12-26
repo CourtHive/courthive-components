@@ -11,6 +11,11 @@
 /* --gc-surface is a cell that is still in play; --gc-recess is the quieter fill of one that is over,
  * and of the small boxes (status pill, score box). Mixed from the text colour so both themes follow. */
 .spl-grid-cell.spl-grid-cell--layout {
+  /* The containing block of the cell's own absolutely positioned parts, such as the visually-hidden
+   * winner mark. Positioned against anything further out, a mark escapes the clip of a scroller the
+   * cell sits in: on a phone the marks of off-screen courts widened courthive-public's page until the
+   * browser drew it zoomed out (2026-12-26). */
+  position: relative;
   --gc-surface: var(--sp-panel-bg);
   --gc-recess: color-mix(in srgb, var(--sp-text) 7%, transparent);
   --gc-quiet-ring: color-mix(in srgb, var(--sp-line) 70%, transparent);
