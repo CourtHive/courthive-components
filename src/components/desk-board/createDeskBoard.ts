@@ -227,6 +227,8 @@ export function createDeskBoard(options: DeskBoardOptions): DeskBoardHandle {
   let swipeFrom: { x: number; y: number } | undefined;
   const onPointerDown = (event: PointerEvent) => {
     swipeFrom = { x: event.clientX, y: event.clientY };
+    // The release belongs to the swipe wherever it lands, inside the columns or past their edge.
+    if (isNarrow()) columnsEl.setPointerCapture?.(event.pointerId);
   };
   const onPointerUp = (event: PointerEvent) => {
     const from = swipeFrom;
@@ -237,8 +239,13 @@ export function createDeskBoard(options: DeskBoardOptions): DeskBoardHandle {
     const index = COLUMN_KEYS.indexOf(active) + (dx < 0 ? 1 : -1);
     if (index >= 0 && index < COLUMN_KEYS.length) setActiveColumn(COLUMN_KEYS[index]);
   };
+  // A cancelled pointer (the browser took the gesture: a scroll, a native drag) is no swipe.
+  const onPointerCancel = () => {
+    swipeFrom = undefined;
+  };
   columnsEl.addEventListener('pointerdown', onPointerDown);
   columnsEl.addEventListener('pointerup', onPointerUp);
+  columnsEl.addEventListener('pointercancel', onPointerCancel);
 
   function groupLabel(key: string, label: string): string {
     if (key === UNASSIGNED_GROUP) return labels.unassigned;
@@ -314,6 +321,7 @@ export function createDeskBoard(options: DeskBoardOptions): DeskBoardHandle {
     destroy: () => {
       columnsEl.removeEventListener('pointerdown', onPointerDown);
       columnsEl.removeEventListener('pointerup', onPointerUp);
+      columnsEl.removeEventListener('pointercancel', onPointerCancel);
       root.remove();
     }
   };

@@ -117,7 +117,7 @@ function mount(width: number, opts: { storageKey?: string; panels?: boolean; sor
   const log: Host['log'] = [];
   const progressCalls: string[] = [];
   const wrap = document.createElement('div');
-  wrap.style.cssText = `width: ${width}px; padding: 8px; background: var(--chc-bg-primary);`;
+  wrap.style.cssText = `box-sizing: border-box; width: ${width}px; padding: 8px; background: var(--chc-bg-primary);`;
   const panel = (text: string) => {
     const node = document.createElement('div');
     node.textContent = text;
@@ -150,7 +150,8 @@ const action = (root: HTMLElement, matchUpId: string, kind: string) =>
   root.querySelector<HTMLButtonElement>(
     `.chc-desk-card__action[data-match-up-id="${matchUpId}"][data-action="${kind}"]`
   );
-const PHONE_KEY = 'story-desk';
+// Each run remembers its column under its own key, so no earlier run or story decides where this one opens.
+let phoneKey = '';
 const PANEL_KEY = 'story-desk-panels:panel:left';
 const settle = () => new Promise((resolve) => requestAnimationFrame(() => resolve(undefined)));
 
@@ -226,8 +227,8 @@ export const ProgressSlotTest: StoryObj = {
 export const PhoneSwitchTest: StoryObj = {
   tags: ['!dev'],
   render: () => {
-    localStorage.removeItem(PHONE_KEY);
-    return (host = mount(390, { storageKey: PHONE_KEY })).wrap;
+    phoneKey = `story-desk-${Date.now()}-${Math.random().toString(36).slice(2)}`;
+    return (host = mount(390, { storageKey: phoneKey })).wrap;
   },
   play: async ({ canvasElement }) => {
     const root = canvasElement.querySelector<HTMLElement>('.chc-desk') as HTMLElement;
@@ -239,7 +240,7 @@ export const PhoneSwitchTest: StoryObj = {
     await user.click(tab(root, 'completed') as HTMLElement);
     await expect(visible(column(root, 'completed'))).toBe(true);
     await expect(visible(column(root, 'onCourt'))).toBe(false);
-    await expect(localStorage.getItem(PHONE_KEY)).toBe('completed');
+    await expect(localStorage.getItem(phoneKey)).toBe('completed');
 
     await user.keyboard('{ArrowRight}');
     await expect(host.board.activeColumn()).toBe('queue');
@@ -250,16 +251,24 @@ export const PhoneSwitchTest: StoryObj = {
     columns.style.position = 'relative';
     const mark = (left: number) => {
       const node = document.createElement('div');
+      // Distinct, so each drag's end resolves to this mark and no other.
+      node.dataset.testid = `swipe-mark-${left}`;
       node.style.cssText = `position: absolute; top: 40px; left: ${left}px; width: 8px; height: 8px;`;
       columns.appendChild(node);
       return node;
     };
     const [right, left, near] = [mark(300), mark(40), mark(280)];
-    await user.dragAndDrop(right, left);
+    const swipe = async (from: HTMLElement, to: HTMLElement) => {
+      globalThis.getSelection()?.removeAllRanges();
+      await user.dragAndDrop(from, to);
+    };
+    await swipe(right, left);
     await expect(host.board.activeColumn()).toBe('onCourt');
-    await user.dragAndDrop(right, near);
+    await swipe(right, near);
     await expect(host.board.activeColumn()).toBe('onCourt');
-    await user.dragAndDrop(left, right);
+    await swipe(left, right);
+    // The swipe surface never selects text: a second swipe is not a drag of the first one's selection.
+    await expect(globalThis.getSelection()?.toString() ?? '').toBe('');
     await expect(host.board.activeColumn()).toBe('queue');
     await user.click(tab(root, 'onCourt') as HTMLElement);
 
@@ -282,10 +291,10 @@ export const PhoneSwitchTest: StoryObj = {
     await expect(tab(root, 'completed')?.dataset.changed).toBeUndefined();
 
     // A fresh board opens on the remembered column.
-    const again = createDeskBoard({ storageKey: PHONE_KEY, onAction: () => undefined });
+    const again = createDeskBoard({ storageKey: phoneKey, onAction: () => undefined });
     await expect(again.activeColumn()).toBe('completed');
     again.destroy();
-    localStorage.removeItem(PHONE_KEY);
+    localStorage.removeItem(phoneKey);
   }
 };
 

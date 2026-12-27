@@ -337,8 +337,10 @@
     display: flex;
   }
 
+  /* The swipe surface: a mouse swipe must not select text, or the next swipe drags the selection instead. */
   .chc-desk__columns {
     grid-template-columns: minmax(0, 1fr);
+    user-select: none;
   }
 
   .chc-desk__column {
