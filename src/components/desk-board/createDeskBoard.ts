@@ -1,0 +1,291 @@
+/**
+ * Desk board — the board. Draws a `DeskBoard` (from `buildDeskModel`) as three columns and reports what the operator
+ * does: an action on a card, a sort change, a column switch. It writes nothing.
+ *
+ * - **Phone (the board under 720px wide):** one column at a time, chosen with a tab switch that shows each column's
+ *   count. It opens on On court, remembers the last column chosen (`storageKey`), and follows a horizontal swipe. A
+ *   dot on a hidden column's tab marks a change there; the view doesn't jump to it.
+ * - **Laptop:** three columns.
+ * - **Above 1440px:** the app's left and right panels, when given, beside the columns. Each collapses; the choice is
+ *   remembered.
+ *
+ * Widths are the board's own (a container query), not the window's, so it behaves the same in a pane or full screen.
+ * An update keeps each column's scroll position and the focused control.
+ */
+import { buildDeskCard, type DeskActionHandler, type DeskProgressRenderer } from './deskCard';
+import { deskLabels, type DeskBoardLabels } from './deskLabels';
+import { ALL_GROUP, UNASSIGNED_GROUP } from './deskModel';
+
+// constants and types
+import type { DeskBoard, DeskColumn, DeskColumnKey, DeskSort } from './types';
+
+import './desk-board.css';
+
+const COLUMN_KEYS: DeskColumnKey[] = ['queue', 'onCourt', 'completed'];
+const DEFAULT_COLUMN: DeskColumnKey = 'onCourt';
+const SWIPE_PX = 60;
+const ARIA_LABEL = 'aria-label';
+
+export type DeskPanelSide = 'left' | 'right';
+
+export interface DeskBoardOptions {
+  labels?: Partial<DeskBoardLabels>;
+  onAction: DeskActionHandler;
+  onSortChange?: (column: DeskColumnKey, sort: DeskSort) => void;
+  /** Draws an On court card's progress; without it the slot shows only the time left. */
+  renderProgress?: DeskProgressRenderer;
+  /** Panels the app fills, shown above 1440px. */
+  panels?: Partial<Record<DeskPanelSide, HTMLElement>>;
+  /** Remembers the phone column and the panels' collapse in localStorage under this key. */
+  storageKey?: string;
+}
+
+export interface DeskBoardHandle {
+  element: HTMLElement;
+  update: (board: DeskBoard) => void;
+  /** The column the phone switch shows. */
+  setActiveColumn: (column: DeskColumnKey) => void;
+  activeColumn: () => DeskColumnKey;
+  destroy: () => void;
+}
+
+function readStored(key: string | undefined): string | null {
+  if (!key) return null;
+  try {
+    return localStorage.getItem(key);
+  } catch {
+    return null;
+  }
+}
+
+function writeStored(key: string | undefined, value: string): void {
+  if (!key) return;
+  try {
+    localStorage.setItem(key, value);
+  } catch {
+    // storage unavailable: the choice lasts for the session
+  }
+}
+
+function el(tag: string, className: string, text?: string): HTMLElement {
+  const node = document.createElement(tag);
+  node.className = className;
+  if (text !== undefined) node.textContent = text;
+  return node;
+}
+
+/** What a column shows, so a change can be noticed while it is hidden. */
+const signatureOf = (column: DeskColumn) =>
+  column.groups
+    .map((group) => group.cards.map((card) => `${card.matchUpId}:${card.state}:${card.score ?? ''}`).join(','))
+    .join('|');
+
+interface ColumnView {
+  section: HTMLElement;
+  count: HTMLElement;
+  sort: HTMLSelectElement;
+  list: HTMLElement;
+  tab: HTMLButtonElement;
+  tabCount: HTMLElement;
+  signature?: string;
+}
+
+export function createDeskBoard(options: DeskBoardOptions): DeskBoardHandle {
+  const labels = deskLabels(options.labels);
+  const root = el('div', 'chc-desk');
+  const stored = readStored(options.storageKey) as DeskColumnKey | null;
+  let active: DeskColumnKey = stored && COLUMN_KEYS.includes(stored) ? stored : DEFAULT_COLUMN;
+
+  const tabs = el('div', 'chc-desk__switch');
+  tabs.setAttribute('role', 'tablist');
+  tabs.setAttribute(ARIA_LABEL, labels.columnSwitch);
+  const body = el('div', 'chc-desk__body');
+  const columnsEl = el('div', 'chc-desk__columns');
+  root.append(tabs, body);
+
+  const views = new Map<DeskColumnKey, ColumnView>();
+  for (const key of COLUMN_KEYS) views.set(key, buildColumn(key));
+
+  function buildColumn(key: DeskColumnKey): ColumnView {
+    const section = el('section', 'chc-desk__column');
+    section.dataset.column = key;
+    section.id = `chc-desk-${key}-${Math.random().toString(36).slice(2, 8)}`;
+    section.setAttribute('role', 'tabpanel');
+    const header = el('header', 'chc-desk__column-head');
+    const title = el('h3', 'chc-desk__column-title', labels.columns[key]);
+    const count = el('span', 'chc-desk__count', '0');
+    title.appendChild(count);
+    const sort = document.createElement('select');
+    sort.className = 'chc-desk__sort';
+    sort.setAttribute(ARIA_LABEL, `${labels.columns[key]}: ${labels.sort}`);
+    sort.addEventListener('change', () => options.onSortChange?.(key, sort.value as DeskSort));
+    header.append(title, sort);
+    const list = el('div', 'chc-desk__list');
+    section.append(header, list);
+    columnsEl.appendChild(section);
+
+    const tab = el('button', 'chc-desk__tab') as HTMLButtonElement;
+    tab.type = 'button';
+    tab.dataset.column = key;
+    tab.setAttribute('role', 'tab');
+    tab.setAttribute('aria-controls', section.id);
+    const tabCount = el('span', 'chc-desk__tab-count', '0');
+    tab.append(el('span', 'chc-desk__tab-label', labels.columns[key]), tabCount);
+    tab.addEventListener('click', () => setActiveColumn(key));
+    tabs.appendChild(tab);
+    return { section, count, sort, list, tab, tabCount };
+  }
+
+  function panelFor(side: DeskPanelSide): HTMLElement | undefined {
+    const content = options.panels?.[side];
+    if (!content) return undefined;
+    const panel = el('aside', 'chc-desk__panel');
+    panel.dataset.side = side;
+    const key = options.storageKey ? `${options.storageKey}:panel:${side}` : undefined;
+    const toggle = el('button', 'chc-desk__panel-toggle') as HTMLButtonElement;
+    toggle.type = 'button';
+    const holder = el('div', 'chc-desk__panel-body');
+    holder.appendChild(content);
+    const setOpen = (open: boolean) => {
+      panel.dataset.open = String(open);
+      toggle.setAttribute('aria-expanded', String(open));
+      toggle.textContent = open ? labels.hidePanel : labels.showPanel;
+      writeStored(key, String(open));
+    };
+    toggle.addEventListener('click', () => setOpen(panel.dataset.open !== 'true'));
+    panel.append(toggle, holder);
+    setOpen(readStored(key) !== 'false');
+    return panel;
+  }
+
+  const left = panelFor('left');
+  const right = panelFor('right');
+  for (const part of [left, columnsEl, right]) if (part) body.appendChild(part);
+
+  function isNarrow(): boolean {
+    return getComputedStyle(tabs).display !== 'none';
+  }
+
+  function paintActive(): void {
+    root.dataset.activeColumn = active;
+    for (const [key, view] of views) {
+      const selected = key === active;
+      view.tab.setAttribute('aria-selected', String(selected));
+      view.tab.tabIndex = selected ? 0 : -1;
+      if (selected) delete view.tab.dataset.changed;
+      paintTabName(key, view);
+    }
+  }
+
+  function paintTabName(key: DeskColumnKey, view: ColumnView): void {
+    const changed = view.tab.dataset.changed === 'true' ? `, ${labels.changed}` : '';
+    view.tab.setAttribute(ARIA_LABEL, `${labels.columns[key]}: ${view.tabCount.textContent}${changed}`);
+  }
+
+  function setActiveColumn(column: DeskColumnKey): void {
+    active = column;
+    writeStored(options.storageKey, column);
+    paintActive();
+  }
+
+  tabs.addEventListener('keydown', (event) => {
+    const step = { ArrowRight: 1, ArrowLeft: -1 }[event.key];
+    if (!step) return;
+    event.preventDefault();
+    const next = COLUMN_KEYS[(COLUMN_KEYS.indexOf(active) + step + COLUMN_KEYS.length) % COLUMN_KEYS.length];
+    setActiveColumn(next);
+    views.get(next)?.tab.focus();
+  });
+
+  let swipeFrom: { x: number; y: number } | undefined;
+  const onPointerDown = (event: PointerEvent) => {
+    swipeFrom = { x: event.clientX, y: event.clientY };
+  };
+  const onPointerUp = (event: PointerEvent) => {
+    const from = swipeFrom;
+    swipeFrom = undefined;
+    if (!from || !isNarrow()) return;
+    const dx = event.clientX - from.x;
+    if (Math.abs(dx) < SWIPE_PX || Math.abs(event.clientY - from.y) > Math.abs(dx)) return;
+    const index = COLUMN_KEYS.indexOf(active) + (dx < 0 ? 1 : -1);
+    if (index >= 0 && index < COLUMN_KEYS.length) setActiveColumn(COLUMN_KEYS[index]);
+  };
+  columnsEl.addEventListener('pointerdown', onPointerDown);
+  columnsEl.addEventListener('pointerup', onPointerUp);
+
+  function groupLabel(key: string, label: string): string {
+    if (key === UNASSIGNED_GROUP) return labels.unassigned;
+    return key === ALL_GROUP ? '' : label;
+  }
+
+  function fillColumn(view: ColumnView, column: DeskColumn): void {
+    view.count.textContent = String(column.count);
+    view.tabCount.textContent = String(column.count);
+    view.sort.replaceChildren(
+      ...column.sorts.map((sort) => {
+        const option = document.createElement('option');
+        option.value = sort;
+        option.textContent = labels.sorts[sort];
+        option.selected = sort === column.sort;
+        return option;
+      })
+    );
+    const scrollTop = view.list.scrollTop;
+    const cards: HTMLElement[] = [];
+    for (const group of column.groups) {
+      const heading = groupLabel(group.key, group.label);
+      if (heading) cards.push(el('h4', 'chc-desk__group', heading));
+      for (const card of group.cards) {
+        cards.push(
+          buildDeskCard(card, {
+            column: column.key,
+            labels,
+            onAction: options.onAction,
+            renderProgress: options.renderProgress
+          })
+        );
+      }
+    }
+    if (!column.count) cards.push(el('p', 'chc-desk__empty', labels.empty));
+    view.list.replaceChildren(...cards);
+    view.list.scrollTop = scrollTop;
+  }
+
+  /** The focused control, by what it is, so an update can restore it on the rebuilt card. */
+  function focusKey(): string | undefined {
+    const focused = document.activeElement as HTMLElement | null;
+    if (!focused || !root.contains(focused) || !focused.dataset.matchUpId) return undefined;
+    return `[data-match-up-id="${CSS.escape(focused.dataset.matchUpId)}"][data-action="${focused.dataset.action ?? ''}"]`;
+  }
+
+  function update(board: DeskBoard): void {
+    const refocus = focusKey();
+    const narrow = isNarrow();
+    for (const column of board.columns) {
+      const view = views.get(column.key) as ColumnView;
+      const signature = signatureOf(column);
+      if (narrow && column.key !== active && view.signature !== undefined && view.signature !== signature) {
+        view.tab.dataset.changed = 'true';
+      }
+      view.signature = signature;
+      fillColumn(view, column);
+    }
+    root.dataset.date = board.date;
+    paintActive();
+    if (refocus) root.querySelector<HTMLElement>(refocus)?.focus();
+  }
+
+  paintActive();
+
+  return {
+    element: root,
+    update,
+    setActiveColumn,
+    activeColumn: () => active,
+    destroy: () => {
+      columnsEl.removeEventListener('pointerdown', onPointerDown);
+      columnsEl.removeEventListener('pointerup', onPointerUp);
+      root.remove();
+    }
+  };
+}

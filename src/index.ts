@@ -1001,3 +1001,57 @@ export type { TeamColors, TeamPaletteColor } from './types';
 
 export { renderTeamColorsEditor } from './components/team-display/teamColorsEditor';
 export { renderTeamPresentationEditor } from './components/team-display/teamPresentationEditor';
+
+// Desk board — the day's matchUps in three columns (Queue, On court, Completed): a pure model and its board
+import './components/desk-board/desk-board.css';
+export {
+  buildDeskModel,
+  createDeskBoard,
+  buildDeskCard,
+  deskMoveChange,
+  deskStateOf,
+  deskMatchUps,
+  deskLabels,
+  decidedSets,
+  moveActions,
+  groupByCourt,
+  projectedOrder,
+  settleFinishingOrder,
+  sortCompleted,
+  compareCompetitiveness,
+  DEFAULT_DESK_LABELS,
+  QUEUE_SORTS,
+  ON_COURT_SORTS,
+  COMPLETED_SORTS,
+  UNASSIGNED_GROUP,
+  ALL_GROUP
+} from './components/desk-board';
+export type {
+  DeskAction,
+  DeskActionHandler,
+  DeskActionKind,
+  DeskBoard,
+  DeskBoardHandle,
+  DeskBoardLabels,
+  DeskBoardOptions,
+  DeskCard,
+  DeskCardOptions,
+  DeskCardProgress,
+  DeskCardSide,
+  DeskCardState,
+  DeskColumn,
+  DeskColumnKey,
+  DeskGroup,
+  DeskModelInputs,
+  DeskModelResult,
+  DeskMoveDirection,
+  DeskPanelSide,
+  DeskProgressRenderer,
+  DeskProjection,
+  DeskSort,
+  DeskSorts,
+  CompletedSort,
+  FinishingOrderMemory,
+  OnCourtSort,
+  QueueSort
+} from './components/desk-board';
