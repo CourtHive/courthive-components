@@ -756,6 +756,8 @@ export {
   LAYOUT_COURT_LIMIT,
   activateScheduleCellTypeAhead,
   buildActiveStripPanel,
+  createProgressBar,
+  clampProgress,
   computeActiveStrip,
   computeActiveStripCell,
   computeReschedulePlacements
@@ -808,6 +810,8 @@ export type {
   ActiveStripPanelCallbacks,
   ActiveStripPanelData,
   ActiveStripPanelOptions,
+  ProgressBasis,
+  ProgressValue,
   ActiveStripCourtMeta,
   ActiveStripCourtBlock,
   ActiveStripUpcomingBlock,

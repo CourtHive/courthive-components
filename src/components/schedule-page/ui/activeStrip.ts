@@ -19,10 +19,12 @@
 import { computeActiveStrip, computeActiveStripDropTarget } from '../domain/activeStrip';
 import { DRAG_PAYLOAD_MIME, parseDragPayload } from '../domain/dragPayload';
 import { renderStatusPill } from '../../renderStructure/renderStatusPill';
+import { clampProgress, createProgressBar } from './progressBar';
 
 // constants and types
 import type { SchedulePageDragPayload, SchedulePageState, UIPanel } from '../types';
 import { matchUpStatusConstants } from 'competition-factory';
+import type { ProgressValue } from './progressBar';
 import type {
   ActiveStripCell,
   ActiveStripDropCandidate,
@@ -33,6 +35,8 @@ import type {
 } from '../domain/activeStrip';
 
 const { INCOMPLETE } = matchUpStatusConstants;
+/** The cell state of a live matchUp: the only one that draws a progress bar. */
+const LIVE_STATE = 'in-progress';
 
 export interface ActiveStripCourtMeta {
   courtId: string;
@@ -97,6 +101,11 @@ export interface ActiveStripPanelData {
    * moves with the clock.
    */
   dueMatchUpIds?: readonly string[];
+  /**
+   * matchUpId → how far that live matchUp has gone towards its end, drawn as a bar along the bottom of its cell.
+   * Only a cell in the `in-progress` state shows it. Supplied per refresh because it moves with every score.
+   */
+  matchUpProgress?: Record<string, ProgressValue>;
   /**
    * courtId → the block bearing down on a court that is currently FREE. The
    * consumer decides when one is worth showing; the strip only paints it.
@@ -243,11 +252,20 @@ function blockDetailToShow(block: ActiveStripCourtBlock): string | undefined {
 }
 
 function statePillLabel(state: ActiveStripCell['state']): string | null {
-  if (state === 'in-progress') return 'LIVE';
+  if (state === LIVE_STATE) return 'LIVE';
   if (state === 'suspended') return 'SUSP';
   if (state === 'next') return 'NEXT';
   if (state === 'due') return 'DUE';
   return null;
+}
+
+/** The progress a live cell shows; the shown map remembers it so the next rebuild eases from it. */
+type CellProgress = { value?: ProgressValue; shown: Map<string, number> };
+
+function appendProgress(root: HTMLElement, cell: ActiveStripCell, progress?: CellProgress): void {
+  const matchUpId = cell.matchUp?.matchUpId;
+  if (!progress?.value || !matchUpId || cell.state !== LIVE_STATE) return;
+  root.appendChild(createProgressBar(progress.value, progress.shown.get(matchUpId)));
 }
 
 function buildCellElement(
@@ -256,7 +274,8 @@ function buildCellElement(
   getGrid: () => ActiveStripGrid,
   options: ActiveStripPanelOptions,
   courtBlock?: ActiveStripCourtBlock,
-  edges?: { upcoming?: ActiveStripUpcomingBlock; edge?: ActiveStripUpcomingBlock }
+  edges?: { upcoming?: ActiveStripUpcomingBlock; edge?: ActiveStripUpcomingBlock },
+  progress?: CellProgress
 ): HTMLElement {
   const root = document.createElement('div');
   // The score can occupy the court without implying that play is live.
@@ -333,6 +352,8 @@ function buildCellElement(
     root.appendChild(pill);
   }
 
+  appendProgress(root, cell, progress);
+
   attachDropTarget(root, cell, callbacks, getGrid, options.statusOptions);
   return root;
 }
@@ -365,6 +386,8 @@ export function buildActiveStripPanel(
   root.className = 'spl-active-strip';
 
   let data: ActiveStripPanelData = { grid: { columns: [] }, courts: [] };
+  // matchUpId → the fraction each live cell showed at the last render, so a rebuilt bar eases from it.
+  let shownProgress = new Map<string, number>();
 
   function getGrid(): ActiveStripGrid {
     return data.grid;
@@ -397,14 +420,20 @@ export function buildActiveStripPanel(
     // Leading spacer aligns court cells with the grid below the row-number column.
     const onStrip = cells.filter((cell) => cell.matchUp).length;
     root.appendChild(buildSpacer(options, onStrip));
+    const nextShown = new Map<string, number>();
     for (const cell of cells) {
       const block = data.courtBlocks?.[cell.courtId];
       const edges = {
         upcoming: data.courtUpcomingBlocks?.[cell.courtId],
         edge: data.courtBlockEdges?.[cell.courtId]
       };
-      root.appendChild(buildCellElement(cell, callbacks, getGrid, options, block, edges));
+      const matchUpId = cell.matchUp?.matchUpId;
+      const value = matchUpId ? data.matchUpProgress?.[matchUpId] : undefined;
+      if (matchUpId && value && cell.state === LIVE_STATE) nextShown.set(matchUpId, clampProgress(value.fraction));
+      const progress = { value, shown: shownProgress };
+      root.appendChild(buildCellElement(cell, callbacks, getGrid, options, block, edges, progress));
     }
+    shownProgress = nextShown;
   }
 
   function setData(next: ActiveStripPanelData): void {
