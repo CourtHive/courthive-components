@@ -217,21 +217,27 @@ function cardOf(entry: Entry, inputs: QueueModelInputs, actions: QueueAction[]):
 const scoreAction = (matchUp: any, inputs: QueueModelInputs): QueueAction[] =>
   inputs.canScore?.(matchUp) === false ? [] : [{ kind: 'score' }];
 
-/** Courts with a live matchUp: nothing can be called onto them (CA, 27 December 2026). */
-function liveCourtIds(onCourt: Entry[]): Set<string> {
+/** States that hold a court: a match called to it, playing on it, or stopped on it and not finished. */
+const HOLDS_COURT = new Set<QueueCardState>(['called', 'live', 'suspended', 'incomplete']);
+
+/**
+ * Courts already holding a match: a court takes one call at a time, so nothing more can be called onto them (CA,
+ * 27 December 2026). Read from every entry: a suspended or incomplete match is in Waiting but still holds its court.
+ */
+function occupiedCourtIds(entries: Entry[]): Set<string> {
   const courts = new Set<string>();
-  for (const entry of onCourt) {
+  for (const entry of entries) {
     const courtId = entry.matchUp.schedule?.courtId;
-    if (entry.state === 'live' && courtId) courts.add(courtId);
+    if (courtId && HOLDS_COURT.has(entry.state)) courts.add(courtId);
   }
   return courts;
 }
 
-/** Call: a ready matchUp, with no court (the app asks which) or a court with nothing live on it. */
-function callAction(entry: Entry, inputs: QueueModelInputs, liveCourts: Set<string>): QueueAction[] {
+/** Call: a ready matchUp, with no court (the app asks which) or onto a court holding no other match. */
+function callAction(entry: Entry, inputs: QueueModelInputs, occupiedCourts: Set<string>): QueueAction[] {
   if (entry.state !== 'readyToScore') return [];
   const courtId = entry.matchUp.schedule?.courtId;
-  if (courtId && liveCourts.has(courtId)) return [];
+  if (courtId && occupiedCourts.has(courtId)) return [];
   return inputs.canCall?.(entry.matchUp) === false ? [] : [{ kind: 'call' }];
 }
 
@@ -264,7 +270,7 @@ export function moveActions(groupBy: WaitingSort, index: number, blockSize: numb
   ];
 }
 
-function waitingColumn(entries: Entry[], inputs: QueueModelInputs, liveCourts: Set<string>): QueueColumn {
+function waitingColumn(entries: Entry[], inputs: QueueModelInputs, occupiedCourts: Set<string>): QueueColumn {
   const groupBy = inputs.sorts.waiting;
   const matchUps = entries.map((entry) => entry.matchUp);
   const ordered = inputs.orderWaiting ? inputs.orderWaiting(matchUps) : matchUps;
@@ -277,7 +283,7 @@ function waitingColumn(entries: Entry[], inputs: QueueModelInputs, liveCourts: S
       const entry = entryOf.get(item.matchUpId) as Entry;
       const actions = [
         ...scoreAction(entry.matchUp, inputs),
-        ...callAction(entry, inputs, liveCourts),
+        ...callAction(entry, inputs, occupiedCourts),
         ...courtAction(entry, inputs),
         ...moveActions(groupBy, index, items.length, !!item.scheduledTime)
       ];
@@ -445,7 +451,7 @@ export function buildQueueModel(inputs: QueueModelInputs): QueueModelResult {
   return {
     date: inputs.date,
     columns: [
-      waitingColumn(columns.get('waiting') ?? [], inputs, liveCourtIds(onCourtEntries)),
+      waitingColumn(columns.get('waiting') ?? [], inputs, occupiedCourtIds([...columns.values()].flat())),
       onCourt.column,
       completedColumn(columns.get('completed') ?? [], inputs)
     ],

@@ -366,15 +366,26 @@ describe('call, target court and uncall (CA, 27 December 2026)', () => {
     expect(refused.some((card) => card.actions.some((action) => action.kind === 'call'))).toBe(false);
   });
 
-  it('withholds Call while the card’s court has a live matchUp, and offers it again once the court is free', () => {
+  it('withholds Call while the card’s court holds a match, called, live or suspended (one call at a time)', () => {
     const next = matchUp('next', { schedule: { scheduledTime: '10:00', courtId: 'c1' } });
     const playing = matchUp('playing', { ...live, schedule: { courtId: 'c1', courtOrder: 1 } });
     const calledOnly = matchUp('calledOnly', {
       schedule: { courtId: 'c1', courtOrder: 1, calledAt: `${DATE}T15:00:00.000Z` }
     });
+    const suspended = matchUp('suspended', {
+      matchUpStatus: 'SUSPENDED',
+      score: { scoreStringSide1: '3-2' },
+      schedule: { courtId: 'c1', courtOrder: 1 }
+    });
+    const elsewhere = matchUp('elsewhere', {
+      schedule: { courtId: 'c2', courtOrder: 1, calledAt: `${DATE}T15:00:00.000Z` }
+    });
     expect(has(waitingCards([next, playing]), 'next', 'call')).toBe(false);
-    // A court with a called match but nothing live is not refused: the refusal is for a live court.
-    expect(has(waitingCards([next, calledOnly]), 'next', 'call')).toBe(true);
+    // CA, 27 December 2026: a court with a match already called to it takes no second call.
+    expect(has(waitingCards([next, calledOnly]), 'next', 'call')).toBe(false);
+    expect(has(waitingCards([next, suspended]), 'next', 'call')).toBe(false);
+    // Another court's call does not hold this one; a free court offers Call again.
+    expect(has(waitingCards([next, elsewhere]), 'next', 'call')).toBe(true);
     expect(has(waitingCards([next]), 'next', 'call')).toBe(true);
   });
 
