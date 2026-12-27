@@ -1,5 +1,13 @@
 # Changelog
 
+## [8.6.4](https://github.com/CourtHive/courthive-components/compare/v8.6.3...v8.6.4) (2026-12-27)
+
+
+### Bug Fixes
+
+* **deps:** update competition-factory to 8.8.0 ([#1199](https://github.com/CourtHive/courthive-components/issues/1199)) ([ed0b555](https://github.com/CourtHive/courthive-components/commit/ed0b555fc89f69e94d5fd35613997a81a211682f))
+* **schedule-grid-cell:** contain the winner mark in its cell ([#1195](https://github.com/CourtHive/courthive-components/issues/1195)) ([f24335a](https://github.com/CourtHive/courthive-components/commit/f24335a5337ebfc780b741c5631afee57268e2e1))
+
 ## [8.6.3](https://github.com/CourtHive/courthive-components/compare/v8.6.2...v8.6.3) (2026-12-26)
 
 
