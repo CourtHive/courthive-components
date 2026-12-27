@@ -1,13 +1,13 @@
 /**
- * Desk board — the model (pure, DOM-free).
+ * Queue board — the model (pure, DOM-free).
  *
- * A day's matchUps become three columns. Each matchUp goes to exactly one, by its day state (`stateOf`): Queue holds
+ * A day's matchUps become three columns. Each matchUp goes to exactly one, by its day state (`stateOf`): Waiting holds
  * what is waiting (not ready, ready, suspended, incomplete), On court what is called or live, Completed what is
  * decided. Byes and matchUps on another date are left out. Everything an engine, a relay or the clock would answer
  * is passed in, so the tests need none of them.
  *
- * - **Queue** uses the scheduled catalog's groupings and order unchanged (`groupMatchUpCatalog`, with the caller's
- *   readiness order going in), so the Desk and the catalog agree. Move up and move down are offered within a time
+ * - **Waiting** uses the scheduled catalog's groupings and order unchanged (`groupMatchUpCatalog`, with the caller's
+ *   readiness order going in), so the Queue and the catalog agree. Move up and move down are offered within a time
  *   block, in the time grouping, as the catalog's own reorder is.
  * - **On court** is by court, or Finishing next from a finish projection (offered only when one is given). Finishing next re-sorts only when a set
  *   ends (CA, 2026-12-26): between set ends a card keeps its place and updates where it stands.
@@ -19,23 +19,23 @@ import { groupMatchUpCatalog } from '../schedule-page/domain/matchUpCatalogProje
 import type { CatalogMatchUpItem } from '../schedule-page/types';
 import type {
   CompletedSort,
-  DeskAction,
-  DeskBoard,
-  DeskCard,
-  DeskCardState,
-  DeskColumn,
-  DeskColumnKey,
-  DeskGroup,
-  DeskProjection,
-  DeskSort,
-  DeskSorts,
+  QueueAction,
+  QueueBoard,
+  QueueCard,
+  QueueCardState,
+  QueueColumn,
+  QueueColumnKey,
+  QueueGroup,
+  QueueProjection,
+  QueueSort,
+  QueueSorts,
   FinishingOrderMemory,
   OnCourtSort,
-  QueueSort
+  WaitingSort
 } from './types';
 
 /** The catalog's own order (the scheduled catalog's grouping select). */
-export const QUEUE_SORTS: QueueSort[] = ['time', 'event', 'draw', 'round', 'structure', 'status'];
+export const WAITING_SORTS: WaitingSort[] = ['time', 'event', 'draw', 'round', 'structure', 'status'];
 export const ON_COURT_SORTS: OnCourtSort[] = ['court', 'finishingNext'];
 export const COMPLETED_SORTS: CompletedSort[] = ['finish', 'competitiveness', 'court'];
 
@@ -44,11 +44,11 @@ export const UNASSIGNED_GROUP = 'unassigned';
 /** An ungrouped list's one group. */
 export const ALL_GROUP = 'all';
 
-const COLUMN_OF: Record<DeskCardState, DeskColumnKey> = {
-  notReady: 'queue',
-  readyToScore: 'queue',
-  suspended: 'queue',
-  incomplete: 'queue',
+const COLUMN_OF: Record<QueueCardState, QueueColumnKey> = {
+  notReady: 'waiting',
+  readyToScore: 'waiting',
+  suspended: 'waiting',
+  incomplete: 'waiting',
   called: 'onCourt',
   live: 'onCourt',
   complete: 'completed'
@@ -57,25 +57,25 @@ const COLUMN_OF: Record<DeskCardState, DeskColumnKey> = {
 const DECIDED_WITHOUT_WINNER = new Set(['DOUBLE_WALKOVER', 'DOUBLE_DEFAULT', 'CANCELLED', 'ABANDONED']);
 const LAST = Number.MAX_SAFE_INTEGER;
 
-export interface DeskModelInputs {
+export interface QueueModelInputs {
   /** The calendar date the board shows. */
   date: string;
   /** The day's matchUps as a schedule returns them (inContext, with `schedule`). Duplicates are dropped. */
   matchUps: any[];
-  sorts: DeskSorts;
+  sorts: QueueSorts;
   /** Courts in their natural order (the grid's column order). */
   courtIds?: string[];
-  /** The catalog card a Queue matchUp becomes (the catalog's own mapping). */
+  /** The catalog card a Waiting matchUp becomes (the catalog's own mapping). */
   toCatalogItem: (matchUp: any) => CatalogMatchUpItem;
   /**
-   * The matchUp's day state. Pass the app's own classifier so the Desk and its other day views count alike; the
-   * default applies the same rules (`deskStateOf`).
+   * The matchUp's day state. Pass the app's own classifier so the Queue and its other day views count alike; the
+   * default applies the same rules (`queueStateOf`).
    */
-  stateOf?: (matchUp: any) => DeskCardState;
+  stateOf?: (matchUp: any) => QueueCardState;
   /** The calendar day an ISO instant falls on, on the venue's clock. Used by the default `stateOf`. */
   dayOf?: (iso: string) => string | undefined;
-  /** The Queue's matchUps in readiness order; identity when omitted. */
-  orderQueue?: (matchUps: any[]) => any[];
+  /** Waiting matchUps in readiness order; identity when omitted. */
+  orderWaiting?: (matchUps: any[]) => any[];
   /** A live score to show in place of the official one. */
   liveScoreFor?: (matchUpId: string) => string | undefined;
   /** Completed sets of a matchUp, including a live score's; defaults to the official score's decided sets. */
@@ -83,7 +83,7 @@ export interface DeskModelInputs {
   /** The competitive band of a decided matchUp, or undefined when it has none. */
   competitivenessOf?: (matchUp: any) => { band: string; pctSpread?: number } | undefined;
   /** Finish projections by matchUpId, for Finishing next and the progress slot. */
-  projections?: Record<string, DeskProjection | undefined>;
+  projections?: Record<string, QueueProjection | undefined>;
   /** The Finishing next order the previous build settled (`board.finishingOrder`). */
   finishingOrder?: FinishingOrderMemory;
   /** Whether a card offers score entry; refusals are the app's. Default: yes. */
@@ -92,7 +92,7 @@ export interface DeskModelInputs {
   canCall?: (matchUp: any) => boolean;
 }
 
-export interface DeskModelResult extends DeskBoard {
+export interface QueueModelResult extends QueueBoard {
   /** Hold this and pass it back as `finishingOrder` on the next build. */
   finishingOrder?: FinishingOrderMemory;
 }
@@ -106,7 +106,7 @@ const isoDay = (iso: string) => (/^\d{4}-\d{2}-\d{2}/.test(iso) ? iso.slice(0, 1
  * A call belongs to today only when it was made on the day the matchUp is scheduled, read on `dayOf`'s clock: a call
  * survives a reschedule as a record, and a call from an earlier day does not put a match on court today.
  */
-export function deskStateOf(matchUp: any, dayOf: (iso: string) => string | undefined = isoDay): DeskCardState {
+export function queueStateOf(matchUp: any, dayOf: (iso: string) => string | undefined = isoDay): QueueCardState {
   const status = matchUp?.matchUpStatus;
   if (matchUp?.winningSide || DECIDED_WITHOUT_WINNER.has(status)) return 'complete';
   if (status === 'INCOMPLETE') return 'incomplete';
@@ -120,7 +120,7 @@ export function deskStateOf(matchUp: any, dayOf: (iso: string) => string | undef
 }
 
 /** The day's matchUps for the board: on `date`, no byes, each once. */
-export function deskMatchUps(matchUps: any[], date: string): any[] {
+export function queueMatchUps(matchUps: any[], date: string): any[] {
   const seen = new Set<string>();
   return (matchUps ?? []).filter((matchUp) => {
     if (!matchUp?.matchUpId || seen.has(matchUp.matchUpId)) return false;
@@ -135,12 +135,12 @@ export function decidedSets(matchUp: any): number {
   return (matchUp?.score?.sets ?? []).filter((set: any) => set?.winningSide).length;
 }
 
-type Entry = { matchUp: any; state: DeskCardState };
+type Entry = { matchUp: any; state: QueueCardState };
 
-function classify(matchUps: any[], inputs: DeskModelInputs): Map<DeskColumnKey, Entry[]> {
-  const stateOf = inputs.stateOf ?? ((matchUp: any) => deskStateOf(matchUp, inputs.dayOf));
-  const columns = new Map<DeskColumnKey, Entry[]>([
-    ['queue', []],
+function classify(matchUps: any[], inputs: QueueModelInputs): Map<QueueColumnKey, Entry[]> {
+  const stateOf = inputs.stateOf ?? ((matchUp: any) => queueStateOf(matchUp, inputs.dayOf));
+  const columns = new Map<QueueColumnKey, Entry[]>([
+    ['waiting', []],
     ['onCourt', []],
     ['completed', []]
   ]);
@@ -153,7 +153,7 @@ function classify(matchUps: any[], inputs: DeskModelInputs): Map<DeskColumnKey, 
 
 // ── Cards ──────────────────────────────────────────────────────────────────────────────────────────────────────────
 
-function sidesOf(matchUp: any): DeskCard['sides'] {
+function sidesOf(matchUp: any): QueueCard['sides'] {
   return (matchUp.sides ?? []).map((side: any, index: number) => ({
     participantId: side?.participantId ?? side?.participant?.participantId,
     label: side?.participant?.participantName ?? side?.participantName ?? '',
@@ -162,11 +162,11 @@ function sidesOf(matchUp: any): DeskCard['sides'] {
   }));
 }
 
-function cardOf(entry: Entry, inputs: DeskModelInputs, actions: DeskAction[]): DeskCard {
+function cardOf(entry: Entry, inputs: QueueModelInputs, actions: QueueAction[]): QueueCard {
   const { matchUp, state } = entry;
   const schedule = matchUp.schedule ?? {};
   const live = inputs.liveScoreFor?.(matchUp.matchUpId);
-  const card: DeskCard = {
+  const card: QueueCard = {
     matchUpId: matchUp.matchUpId,
     drawId: matchUp.drawId,
     state,
@@ -201,22 +201,22 @@ function cardOf(entry: Entry, inputs: DeskModelInputs, actions: DeskAction[]): D
   return card;
 }
 
-const scoreAction = (matchUp: any, inputs: DeskModelInputs): DeskAction[] =>
+const scoreAction = (matchUp: any, inputs: QueueModelInputs): QueueAction[] =>
   inputs.canScore?.(matchUp) === false ? [] : [{ kind: 'score' }];
 
-function callAction(entry: Entry, inputs: DeskModelInputs): DeskAction[] {
+function callAction(entry: Entry, inputs: QueueModelInputs): QueueAction[] {
   if (entry.state !== 'readyToScore' || !entry.matchUp.schedule?.courtId) return [];
   return inputs.canCall?.(entry.matchUp) === false ? [] : [{ kind: 'call' }];
 }
 
-// ── Queue ──────────────────────────────────────────────────────────────────────────────────────────────────────────
+// ── Waiting ────────────────────────────────────────────────────────────────────────────────────────────────────────
 
 /**
  * Move up and move down, where the catalog's reorder works: within a time block, in the time grouping. A card at the
  * top of its block cannot move up, one at the bottom cannot move down; both are shown, disabled. A block of one, or
  * a card with no time, offers no move.
  */
-export function moveActions(groupBy: QueueSort, index: number, blockSize: number, timed: boolean): DeskAction[] {
+export function moveActions(groupBy: WaitingSort, index: number, blockSize: number, timed: boolean): QueueAction[] {
   if (groupBy !== 'time' || !timed || blockSize < 2) return [];
   return [
     { kind: 'moveUp', disabled: index === 0 },
@@ -224,13 +224,13 @@ export function moveActions(groupBy: QueueSort, index: number, blockSize: number
   ];
 }
 
-function queueColumn(entries: Entry[], inputs: DeskModelInputs): DeskColumn {
-  const groupBy = inputs.sorts.queue;
+function waitingColumn(entries: Entry[], inputs: QueueModelInputs): QueueColumn {
+  const groupBy = inputs.sorts.waiting;
   const matchUps = entries.map((entry) => entry.matchUp);
-  const ordered = inputs.orderQueue ? inputs.orderQueue(matchUps) : matchUps;
+  const ordered = inputs.orderWaiting ? inputs.orderWaiting(matchUps) : matchUps;
   const entryOf = new Map(entries.map((entry) => [entry.matchUp.matchUpId, entry]));
   const grouped = groupMatchUpCatalog(ordered.map(inputs.toCatalogItem), groupBy);
-  const groups: DeskGroup[] = [...grouped].map(([key, items]) => ({
+  const groups: QueueGroup[] = [...grouped].map(([key, items]) => ({
     key,
     label: key,
     cards: items.map((item, index) => {
@@ -243,7 +243,7 @@ function queueColumn(entries: Entry[], inputs: DeskModelInputs): DeskColumn {
       return cardOf(entry, inputs, actions);
     })
   }));
-  return { key: 'queue', count: entries.length, sort: groupBy, sorts: QUEUE_SORTS, groups };
+  return { key: 'waiting', count: entries.length, sort: groupBy, sorts: WAITING_SORTS, groups };
 }
 
 // ── Shared ordering ────────────────────────────────────────────────────────────────────────────────────────────────
@@ -253,8 +253,8 @@ const courtRanker = (courtIds: string[] | undefined) => {
   return (courtId?: string) => (courtId && rank.has(courtId) ? (rank.get(courtId) as number) : LAST);
 };
 
-const byId = (a: DeskCard, b: DeskCard) => a.matchUpId.localeCompare(b.matchUpId);
-const rowOf = (card: DeskCard) => card.courtOrder ?? LAST;
+const byId = (a: QueueCard, b: QueueCard) => a.matchUpId.localeCompare(b.matchUpId);
+const rowOf = (card: QueueCard) => card.courtOrder ?? LAST;
 
 /** Missing instants sort after recorded ones, whichever the direction. */
 function compareInstants(a: string | undefined, b: string | undefined, descending: boolean): number {
@@ -266,36 +266,36 @@ function compareInstants(a: string | undefined, b: string | undefined, descendin
 
 /** Cards grouped by court, courts in natural order, no court last; each court's cards sorted by `within`. */
 export function groupByCourt(
-  cards: DeskCard[],
+  cards: QueueCard[],
   courtIds: string[] | undefined,
-  within: (a: DeskCard, b: DeskCard) => number
-): DeskGroup[] {
+  within: (a: QueueCard, b: QueueCard) => number
+): QueueGroup[] {
   const rank = courtRanker(courtIds);
-  const groups = new Map<string, DeskGroup>();
+  const groups = new Map<string, QueueGroup>();
   for (const card of cards) {
     const key = card.courtId ?? UNASSIGNED_GROUP;
     if (!groups.has(key)) groups.set(key, { key, label: card.courtId ? (card.courtName ?? '') : '', cards: [] });
     groups.get(key)?.cards.push(card);
   }
   for (const group of groups.values()) group.cards.sort(within);
-  const rankOf = (group: DeskGroup) => (group.key === UNASSIGNED_GROUP ? LAST : rank(group.key));
+  const rankOf = (group: QueueGroup) => (group.key === UNASSIGNED_GROUP ? LAST : rank(group.key));
   return [...groups.values()].sort((a, b) => rankOf(a) - rankOf(b) || a.label.localeCompare(b.label));
 }
 
 // ── On court ───────────────────────────────────────────────────────────────────────────────────────────────────────
 
 /** On one court: live before called, then by row. */
-const onCourtWithin = (a: DeskCard, b: DeskCard) =>
+const onCourtWithin = (a: QueueCard, b: QueueCard) =>
   Number(b.state === 'live') - Number(a.state === 'live') || rowOf(a) - rowOf(b) || byId(a, b);
 
 /**
  * The projected order: the least time left first. A card with no projection follows those with one (live first),
  * and a called match with no score comes last, in the order it was called. Ties fall to the court, then the id.
  */
-export function projectedOrder(cards: DeskCard[], inputs: Pick<DeskModelInputs, 'projections' | 'courtIds'>) {
+export function projectedOrder(cards: QueueCard[], inputs: Pick<QueueModelInputs, 'projections' | 'courtIds'>) {
   const rank = courtRanker(inputs.courtIds);
-  const minutes = (card: DeskCard) => inputs.projections?.[card.matchUpId]?.expectedMinutesLeft;
-  const tier = (card: DeskCard) => {
+  const minutes = (card: QueueCard) => inputs.projections?.[card.matchUpId]?.expectedMinutesLeft;
+  const tier = (card: QueueCard) => {
     if (minutes(card) !== undefined) return 0;
     return card.state === 'live' ? 1 : 2;
   };
@@ -316,9 +316,9 @@ export function projectedOrder(cards: DeskCard[], inputs: Pick<DeskModelInputs, 
  * dropped.
  */
 export function settleFinishingOrder(
-  cards: DeskCard[],
+  cards: QueueCard[],
   setsPlayed: Record<string, number>,
-  projected: DeskCard[],
+  projected: QueueCard[],
   memory?: FinishingOrderMemory
 ): FinishingOrderMemory {
   const ids = new Set(cards.map((card) => card.matchUpId));
@@ -344,8 +344,8 @@ export function settleFinishingOrder(
 
 function onCourtColumn(
   entries: Entry[],
-  inputs: DeskModelInputs
-): { column: DeskColumn; memory?: FinishingOrderMemory } {
+  inputs: QueueModelInputs
+): { column: QueueColumn; memory?: FinishingOrderMemory } {
   const cards = entries.map((entry) => cardOf(entry, inputs, scoreAction(entry.matchUp, inputs)));
   // Finishing next is offered only with a projection to order by: without one it would be a control that does nothing.
   const projected = !!inputs.projections;
@@ -366,16 +366,16 @@ function onCourtColumn(
 // ── Completed ──────────────────────────────────────────────────────────────────────────────────────────────────────
 
 /** Closest first (higher spread); matchUps with no band (walkovers, defaults) last, in either direction. */
-export function compareCompetitiveness(a: DeskCard, b: DeskCard, reversed = false): number {
+export function compareCompetitiveness(a: QueueCard, b: QueueCard, reversed = false): number {
   const sa = a.competitiveness?.pctSpread;
   const sb = b.competitiveness?.pctSpread;
   if (sa === undefined || sb === undefined) return Number(sa === undefined) - Number(sb === undefined) || byId(a, b);
   return (reversed ? sa - sb : sb - sa) || byId(a, b);
 }
 
-export function sortCompleted(cards: DeskCard[], sorts: DeskSorts, courtIds?: string[]): DeskGroup[] {
+export function sortCompleted(cards: QueueCard[], sorts: QueueSorts, courtIds?: string[]): QueueGroup[] {
   if (sorts.completed === 'court') {
-    const playedOrder = (a: DeskCard, b: DeskCard) =>
+    const playedOrder = (a: QueueCard, b: QueueCard) =>
       compareInstants(a.endTime, b.endTime, false) || rowOf(a) - rowOf(b) || byId(a, b);
     return groupByCourt(cards, courtIds, playedOrder);
   }
@@ -387,21 +387,21 @@ export function sortCompleted(cards: DeskCard[], sorts: DeskSorts, courtIds?: st
   return [{ key: ALL_GROUP, label: '', cards: sorted }];
 }
 
-function completedColumn(entries: Entry[], inputs: DeskModelInputs): DeskColumn {
+function completedColumn(entries: Entry[], inputs: QueueModelInputs): QueueColumn {
   const cards = entries.map((entry) => cardOf(entry, inputs, scoreAction(entry.matchUp, inputs)));
   const groups = sortCompleted(cards, inputs.sorts, inputs.courtIds);
-  const sort: DeskSort = inputs.sorts.completed;
+  const sort: QueueSort = inputs.sorts.completed;
   return { key: 'completed', count: entries.length, sort, sorts: COMPLETED_SORTS, groups };
 }
 
 /** The whole board for `inputs.date`. */
-export function buildDeskModel(inputs: DeskModelInputs): DeskModelResult {
-  const columns = classify(deskMatchUps(inputs.matchUps, inputs.date), inputs);
+export function buildQueueModel(inputs: QueueModelInputs): QueueModelResult {
+  const columns = classify(queueMatchUps(inputs.matchUps, inputs.date), inputs);
   const onCourt = onCourtColumn(columns.get('onCourt') ?? [], inputs);
   return {
     date: inputs.date,
     columns: [
-      queueColumn(columns.get('queue') ?? [], inputs),
+      waitingColumn(columns.get('waiting') ?? [], inputs),
       onCourt.column,
       completedColumn(columns.get('completed') ?? [], inputs)
     ],

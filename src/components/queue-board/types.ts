@@ -1,5 +1,5 @@
 /**
- * Desk board — the model's types.
+ * Queue board — the model's types.
  *
  * The board is plain data: columns, then groups, then cards. Nothing in it is DOM, a translated string or an engine
  * call, so any client can draw it. Codes (`state`, `sort`, an action's `kind`) are localized by the board's labels;
@@ -7,26 +7,26 @@
  */
 import type { MatchUpCatalogGroupBy } from '../schedule-page/types';
 
-export type DeskColumnKey = 'queue' | 'onCourt' | 'completed';
+export type QueueColumnKey = 'waiting' | 'onCourt' | 'completed';
 
 /** A card's place in the day: the Today classifier's buckets. */
-export type DeskCardState = 'notReady' | 'readyToScore' | 'suspended' | 'incomplete' | 'called' | 'live' | 'complete';
+export type QueueCardState = 'notReady' | 'readyToScore' | 'suspended' | 'incomplete' | 'called' | 'live' | 'complete';
 
-export type QueueSort = MatchUpCatalogGroupBy;
+export type WaitingSort = MatchUpCatalogGroupBy;
 /** `finishingNext` orders by the finish projection the caller supplies; without one it is not offered and the court order is used. */
 export type OnCourtSort = 'court' | 'finishingNext';
 export type CompletedSort = 'finish' | 'competitiveness' | 'court';
-export type DeskSort = QueueSort | OnCourtSort | CompletedSort;
+export type QueueSort = WaitingSort | OnCourtSort | CompletedSort;
 
-export type DeskActionKind = 'score' | 'call' | 'moveUp' | 'moveDown';
+export type QueueActionKind = 'score' | 'call' | 'moveUp' | 'moveDown';
 
-export interface DeskAction {
-  kind: DeskActionKind;
+export interface QueueAction {
+  kind: QueueActionKind;
   /** Shown but not available, such as a move at a time block's edge. */
   disabled?: boolean;
 }
 
-export interface DeskCardSide {
+export interface QueueCardSide {
   participantId?: string;
   label: string;
   seed?: number | string;
@@ -35,7 +35,7 @@ export interface DeskCardSide {
 }
 
 /** A finish projection for one matchUp, as the caller supplies it (the factory's `projectMatchUpsFinish`). */
-export interface DeskProjection {
+export interface QueueProjection {
   /** Expected minutes left; the Finishing next order. */
   expectedMinutesLeft?: number;
   /** 0–1; may go down. */
@@ -44,17 +44,17 @@ export interface DeskProjection {
   basis?: string;
 }
 
-export interface DeskCardProgress {
+export interface QueueCardProgress {
   fraction: number;
   basis?: string;
   expectedMinutesLeft?: number;
 }
 
-export interface DeskCard {
+export interface QueueCard {
   matchUpId: string;
   drawId: string;
-  state: DeskCardState;
-  sides: DeskCardSide[];
+  state: QueueCardState;
+  sides: QueueCardSide[];
   eventName?: string;
   roundName?: string;
   courtId?: string;
@@ -74,34 +74,34 @@ export interface DeskCard {
   /** Completed matches: the competitive band, and the spread it came from (higher is closer). */
   competitiveness?: { band: string; pctSpread?: number };
   /** On court matches with a projection. */
-  progress?: DeskCardProgress;
-  actions: DeskAction[];
+  progress?: QueueCardProgress;
+  actions: QueueAction[];
 }
 
-export interface DeskGroup {
+export interface QueueGroup {
   /** Stable within the column: the catalog group key, a court id, `unassigned` or `all`. */
   key: string;
   /** Data, not a translation: a time, an event name, a court name. Empty for an ungrouped list or no court. */
   label: string;
-  cards: DeskCard[];
+  cards: QueueCard[];
 }
 
-export interface DeskColumn {
-  key: DeskColumnKey;
+export interface QueueColumn {
+  key: QueueColumnKey;
   count: number;
-  sort: DeskSort;
-  sorts: DeskSort[];
-  groups: DeskGroup[];
+  sort: QueueSort;
+  sorts: QueueSort[];
+  groups: QueueGroup[];
 }
 
-export interface DeskBoard {
+export interface QueueBoard {
   /** The calendar date the board shows. */
   date: string;
-  columns: [DeskColumn, DeskColumn, DeskColumn];
+  columns: [QueueColumn, QueueColumn, QueueColumn];
 }
 
-export interface DeskSorts {
-  queue: QueueSort;
+export interface QueueSorts {
+  waiting: WaitingSort;
   onCourt: OnCourtSort;
   completed: CompletedSort;
   /** Completed by competitiveness: least close first. */

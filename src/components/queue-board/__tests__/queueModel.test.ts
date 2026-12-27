@@ -3,22 +3,22 @@ import { describe, expect, it } from 'vitest';
 import {
   ALL_GROUP,
   UNASSIGNED_GROUP,
-  buildDeskModel,
+  buildQueueModel,
   compareCompetitiveness,
-  deskMatchUps,
-  deskStateOf,
+  queueMatchUps,
+  queueStateOf,
   moveActions,
   projectedOrder,
   settleFinishingOrder,
   sortCompleted
-} from '../deskModel';
+} from '../queueModel';
 
 // constants and types
 import type { CatalogMatchUpItem } from '../../schedule-page/types';
-import type { DeskCard, DeskSorts } from '../types';
+import type { QueueCard, QueueSorts } from '../types';
 
 const DATE = '2026-12-26';
-const SORTS: DeskSorts = { queue: 'time', onCourt: 'court', completed: 'finish' };
+const SORTS: QueueSorts = { waiting: 'time', onCourt: 'court', completed: 'finish' };
 
 function matchUp(id: string, overrides: any = {}): any {
   const { schedule, ...rest } = overrides;
@@ -55,10 +55,10 @@ const toCatalogItem = (m: any): CatalogMatchUpItem =>
     timeOrder: m.schedule?.timeOrder
   }) as CatalogMatchUpItem;
 
-const board = (matchUps: any[], sorts: Partial<DeskSorts> = {}, extra: any = {}) =>
-  buildDeskModel({ date: DATE, matchUps, sorts: { ...SORTS, ...sorts }, toCatalogItem, ...extra });
+const board = (matchUps: any[], sorts: Partial<QueueSorts> = {}, extra: any = {}) =>
+  buildQueueModel({ date: DATE, matchUps, sorts: { ...SORTS, ...sorts }, toCatalogItem, ...extra });
 
-const ids = (cards: DeskCard[]) => cards.map((card) => card.matchUpId);
+const ids = (cards: QueueCard[]) => cards.map((card) => card.matchUpId);
 const live = { matchUpStatus: 'IN_PROGRESS', score: { scoreStringSide1: '6-3 2-1' } };
 const done = (endTime: string, extra: any = {}) => ({
   matchUpStatus: 'COMPLETED',
@@ -68,7 +68,7 @@ const done = (endTime: string, extra: any = {}) => ({
   schedule: { endTime, ...extra.schedule }
 });
 
-describe('deskMatchUps', () => {
+describe('queueMatchUps', () => {
   it('keeps the date’s matchUps once each and leaves out byes and other days', () => {
     const list = [
       matchUp('a'),
@@ -77,11 +77,11 @@ describe('deskMatchUps', () => {
       matchUp('other', { schedule: { scheduledDate: '2026-12-27' } }),
       matchUp('undated', { schedule: { scheduledDate: undefined } })
     ];
-    expect(deskMatchUps(list, DATE).map((m) => m.matchUpId)).toEqual(['a']);
+    expect(queueMatchUps(list, DATE).map((m) => m.matchUpId)).toEqual(['a']);
   });
 });
 
-describe('buildDeskModel columns', () => {
+describe('buildQueueModel columns', () => {
   it('puts every matchUp in exactly one column, by the Today buckets', () => {
     const list = [
       matchUp('ready', { schedule: { scheduledTime: '10:00' } }),
@@ -92,10 +92,10 @@ describe('buildDeskModel columns', () => {
       matchUp('live', { ...live, schedule: { courtId: 'c2' } }),
       matchUp('done', done(`${DATE}T16:00:00.000Z`))
     ];
-    const [queue, onCourt, completed] = board(list).columns;
+    const [waiting, onCourt, completed] = board(list).columns;
 
-    expect([queue.count, onCourt.count, completed.count]).toEqual([4, 2, 1]);
-    expect(queue.count + onCourt.count + completed.count).toBe(list.length);
+    expect([waiting.count, onCourt.count, completed.count]).toEqual([4, 2, 1]);
+    expect(waiting.count + onCourt.count + completed.count).toBe(list.length);
     const states = Object.fromEntries(
       board(list)
         .columns.flatMap((column) => column.groups.flatMap((group) => group.cards))
@@ -114,12 +114,12 @@ describe('buildDeskModel columns', () => {
 
   it('treats a call from an earlier day as not called today', () => {
     const list = [matchUp('stale', { schedule: { calledAt: '2026-12-25T15:00:00.000Z' } })];
-    const [queue, onCourt] = board(list).columns;
-    expect(queue.count).toBe(1);
+    const [waiting, onCourt] = board(list).columns;
+    expect(waiting.count).toBe(1);
     expect(onCourt.count).toBe(0);
   });
 
-  it('keeps a suspended match’s score in the Queue', () => {
+  it('keeps a suspended match’s score in Waiting', () => {
     const list = [matchUp('s', { matchUpStatus: 'SUSPENDED', score: { scoreStringSide1: '6-4 2-3' } })];
     expect(board(list).columns[0].groups[0].cards[0].score).toBe('6-4 2-3');
   });
@@ -145,7 +145,7 @@ describe('buildDeskModel columns', () => {
   });
 });
 
-describe('Queue', () => {
+describe('Waiting', () => {
   const day = [
     matchUp('t10a', { schedule: { scheduledTime: '10:00' } }),
     matchUp('t10b', { schedule: { scheduledTime: '10:00' } }),
@@ -165,8 +165,8 @@ describe('Queue', () => {
   });
 
   it('keeps the readiness order the caller supplies within a block', () => {
-    const orderQueue = (list: any[]) => [...list].reverse();
-    expect(ids(board(day, {}, { orderQueue }).columns[0].groups[0].cards)).toEqual(['t10c', 't10b', 't10a']);
+    const orderWaiting = (list: any[]) => [...list].reverse();
+    expect(ids(board(day, {}, { orderWaiting }).columns[0].groups[0].cards)).toEqual(['t10c', 't10b', 't10a']);
   });
 
   it('puts an operator’s timeOrder first within a block', () => {
@@ -176,7 +176,7 @@ describe('Queue', () => {
 
   it('offers move up and down within a time block, disabled at its edges', () => {
     const [block, single, untimed] = board(day).columns[0].groups;
-    const moves = (card: DeskCard) => card.actions.filter((action) => action.kind !== 'score');
+    const moves = (card: QueueCard) => card.actions.filter((action) => action.kind !== 'score');
     expect(moves(block.cards[0])).toEqual([
       { kind: 'moveUp', disabled: true },
       { kind: 'moveDown', disabled: false }
@@ -194,7 +194,7 @@ describe('Queue', () => {
   });
 
   it('offers no moves outside the time grouping', () => {
-    const cards = board(day, { queue: 'event' }).columns[0].groups.flatMap((group) => group.cards);
+    const cards = board(day, { waiting: 'event' }).columns[0].groups.flatMap((group) => group.cards);
     expect(cards.every((card) => card.actions.every((action) => action.kind === 'score'))).toBe(true);
   });
 
@@ -225,7 +225,7 @@ describe('On court', () => {
 });
 
 describe('Completed', () => {
-  const card = (id: string, endTime?: string, pctSpread?: number, courtId?: string, courtOrder?: number): DeskCard =>
+  const card = (id: string, endTime?: string, pctSpread?: number, courtId?: string, courtOrder?: number): QueueCard =>
     ({
       matchUpId: id,
       drawId: 'd1',
@@ -237,7 +237,7 @@ describe('Completed', () => {
       courtOrder,
       competitiveness: pctSpread === undefined ? undefined : { band: 'X', pctSpread },
       actions: []
-    }) as DeskCard;
+    }) as QueueCard;
 
   it('orders by finish, latest first, with missing end times last', () => {
     const cards = [card('early', '2026-12-26T14:00Z'), card('none'), card('late', '2026-12-26T18:00Z')];
@@ -314,14 +314,14 @@ describe('against a generated tournament', () => {
 
     result = tournamentEngine.competitionScheduleMatchUps({ courtCompletedMatchUps: true });
     const day = [...(result.dateMatchUps ?? []), ...(result.completedMatchUps ?? [])];
-    const scheduled = deskMatchUps(day, DATE);
+    const scheduled = queueMatchUps(day, DATE);
     expect(scheduled.length).toBe(firstRound.length);
 
-    const desk = buildDeskModel({ date: DATE, matchUps: day, sorts: SORTS, toCatalogItem });
-    const counts = desk.columns.map((column) => column.count);
+    const queue = buildQueueModel({ date: DATE, matchUps: day, sorts: SORTS, toCatalogItem });
+    const counts = queue.columns.map((column) => column.count);
     expect(counts.reduce((sum, count) => sum + count, 0)).toBe(scheduled.length);
-    expect(ids(desk.columns[2].groups.flatMap((group) => group.cards))).toContain(decided.matchUpId);
-    const all = desk.columns.flatMap((column) => column.groups.flatMap((group) => ids(group.cards)));
+    expect(ids(queue.columns[2].groups.flatMap((group) => group.cards))).toContain(decided.matchUpId);
+    const all = queue.columns.flatMap((column) => column.groups.flatMap((group) => ids(group.cards)));
     expect(new Set(all).size).toBe(all.length);
   });
 });
@@ -329,8 +329,8 @@ describe('against a generated tournament', () => {
 describe('day state', () => {
   it('uses the caller’s classifier when one is given', () => {
     const list = [matchUp('a', { schedule: { scheduledTime: '10:00' } })];
-    const desk = board(list, {}, { stateOf: () => 'live' });
-    expect(desk.columns[1].count).toBe(1);
+    const queue = board(list, {}, { stateOf: () => 'live' });
+    expect(queue.columns[1].count).toBe(1);
   });
 
   it('reads a call on the caller’s clock', () => {
@@ -343,7 +343,7 @@ describe('day state', () => {
 
   it('treats a double walkover, a cancellation and an abandonment as decided', () => {
     for (const matchUpStatus of ['DOUBLE_WALKOVER', 'CANCELLED', 'ABANDONED']) {
-      expect(deskStateOf({ matchUpStatus })).toBe('complete');
+      expect(queueStateOf({ matchUpStatus })).toBe('complete');
     }
   });
 });
@@ -379,7 +379,7 @@ describe('Finishing next', () => {
       ...extra,
       schedule: { courtId: `c-${id}`, courtName: id, ...extra.schedule }
     });
-  const order = (desk: any) => ids(desk.columns[1].groups[0].cards);
+  const order = (queue: any) => ids(queue.columns[1].groups[0].cards);
 
   it('orders by the least time left, unprojected live next, called without a score last', () => {
     const list = [
@@ -389,9 +389,9 @@ describe('Finishing next', () => {
       matchUp('called', { schedule: { courtId: 'c9', calledAt: `${DATE}T15:00:00.000Z` } })
     ];
     const projections = { slow: { expectedMinutesLeft: 40 }, fast: { expectedMinutesLeft: 9 } };
-    const desk = board(list, { onCourt: 'finishingNext' }, { projections });
-    expect(order(desk)).toEqual(['fast', 'slow', 'unprojected', 'called']);
-    expect(desk.columns[1].sorts).toEqual(['court', 'finishingNext']);
+    const queue = board(list, { onCourt: 'finishingNext' }, { projections });
+    expect(order(queue)).toEqual(['fast', 'slow', 'unprojected', 'called']);
+    expect(queue.columns[1].sorts).toEqual(['court', 'finishingNext']);
   });
 
   it('keeps its order between set ends, and re-sorts when a set ends', () => {
@@ -429,7 +429,7 @@ describe('Finishing next', () => {
 
   it('places a match that comes on court at its projected place, and drops one that leaves', () => {
     const memory = { order: ['a', 'gone', 'b'], setsPlayed: { a: 1, gone: 1, b: 1 } };
-    const cards = ['a', 'b', 'new'].map((id) => ({ matchUpId: id, state: 'live' }) as DeskCard);
+    const cards = ['a', 'b', 'new'].map((id) => ({ matchUpId: id, state: 'live' }) as QueueCard);
     const projected = projectedOrder(cards, {
       projections: { a: { expectedMinutesLeft: 10 }, new: { expectedMinutesLeft: 20 }, b: { expectedMinutesLeft: 30 } }
     });

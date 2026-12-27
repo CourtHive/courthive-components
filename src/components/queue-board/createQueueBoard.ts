@@ -1,6 +1,6 @@
 /**
- * Desk board — the board. Draws a `DeskBoard` (from `buildDeskModel`) as three columns and reports what the operator
- * does: an action on a card, a sort change, a column switch. It writes nothing.
+ * Queue board — the board. Draws a `QueueBoard` (from `buildQueueModel`) as three columns and reports what the
+ * operator does: an action on a card, a sort change, a column switch. It writes nothing.
  *
  * - **Phone (the board under 720px wide):** one column at a time, chosen with a tab switch that shows each column's
  *   count. It opens on On court, remembers the last column chosen (`storageKey`), and follows a horizontal swipe. A
@@ -12,40 +12,40 @@
  * Widths are the board's own (a container query), not the window's, so it behaves the same in a pane or full screen.
  * An update keeps each column's scroll position and the focused control; a card that changes place slides there.
  */
-import { buildDeskCard, type DeskActionHandler, type DeskProgressRenderer } from './deskCard';
-import { deskLabels, type DeskBoardLabels } from './deskLabels';
-import { ALL_GROUP, UNASSIGNED_GROUP } from './deskModel';
+import { buildQueueCard, type QueueActionHandler, type QueueProgressRenderer } from './queueCard';
+import { queueLabels, type QueueBoardLabels } from './queueLabels';
+import { ALL_GROUP, UNASSIGNED_GROUP } from './queueModel';
 
 // constants and types
-import type { DeskBoard, DeskColumn, DeskColumnKey, DeskSort } from './types';
+import type { QueueBoard, QueueColumn, QueueColumnKey, QueueSort } from './types';
 
-import './desk-board.css';
+import './queue-board.css';
 
-const COLUMN_KEYS: DeskColumnKey[] = ['queue', 'onCourt', 'completed'];
-const DEFAULT_COLUMN: DeskColumnKey = 'onCourt';
+const COLUMN_KEYS: QueueColumnKey[] = ['waiting', 'onCourt', 'completed'];
+const DEFAULT_COLUMN: QueueColumnKey = 'onCourt';
 const SWIPE_PX = 60;
 const ARIA_LABEL = 'aria-label';
 
-export type DeskPanelSide = 'left' | 'right';
+export type QueuePanelSide = 'left' | 'right';
 
-export interface DeskBoardOptions {
-  labels?: Partial<DeskBoardLabels>;
-  onAction: DeskActionHandler;
-  onSortChange?: (column: DeskColumnKey, sort: DeskSort) => void;
+export interface QueueBoardOptions {
+  labels?: Partial<QueueBoardLabels>;
+  onAction: QueueActionHandler;
+  onSortChange?: (column: QueueColumnKey, sort: QueueSort) => void;
   /** Draws an On court card's progress; without it the slot shows only the time left. */
-  renderProgress?: DeskProgressRenderer;
+  renderProgress?: QueueProgressRenderer;
   /** Panels the app fills, shown above 1440px. */
-  panels?: Partial<Record<DeskPanelSide, HTMLElement>>;
+  panels?: Partial<Record<QueuePanelSide, HTMLElement>>;
   /** Remembers the phone column and the panels' collapse in localStorage under this key. */
   storageKey?: string;
 }
 
-export interface DeskBoardHandle {
+export interface QueueBoardHandle {
   element: HTMLElement;
-  update: (board: DeskBoard) => void;
+  update: (board: QueueBoard) => void;
   /** The column the phone switch shows. */
-  setActiveColumn: (column: DeskColumnKey) => void;
-  activeColumn: () => DeskColumnKey;
+  setActiveColumn: (column: QueueColumnKey) => void;
+  activeColumn: () => QueueColumnKey;
   destroy: () => void;
 }
 
@@ -75,7 +75,7 @@ function el(tag: string, className: string, text?: string): HTMLElement {
 }
 
 /** What a column shows, so a change can be noticed while it is hidden. */
-const signatureOf = (column: DeskColumn) =>
+const signatureOf = (column: QueueColumn) =>
   column.groups
     .map((group) => group.cards.map((card) => `${card.matchUpId}:${card.state}:${card.score ?? ''}`).join(','))
     .join('|');
@@ -93,7 +93,7 @@ interface ColumnView {
 /** Where each card sits, by matchUpId; empty for a column that is not drawn. */
 function cardTops(list: HTMLElement): Map<string, number> {
   const tops = new Map<string, number>();
-  for (const card of list.querySelectorAll<HTMLElement>('.chc-desk-card')) {
+  for (const card of list.querySelectorAll<HTMLElement>('.chc-queue-card')) {
     const rect = card.getBoundingClientRect();
     if (rect.height && card.dataset.matchUpId) tops.set(card.dataset.matchUpId, rect.top);
   }
@@ -103,7 +103,7 @@ function cardTops(list: HTMLElement): Map<string, number> {
 /** A card that changed place slides from where it was, so the eye can follow it. Not under reduced motion. */
 function slideMoved(list: HTMLElement, before: Map<string, number>): void {
   if (!before.size || globalThis.matchMedia?.('(prefers-reduced-motion: reduce)').matches) return;
-  for (const card of list.querySelectorAll<HTMLElement>('.chc-desk-card')) {
+  for (const card of list.querySelectorAll<HTMLElement>('.chc-queue-card')) {
     const was = before.get(card.dataset.matchUpId ?? '');
     if (was === undefined) continue;
     const delta = was - card.getBoundingClientRect().top;
@@ -117,61 +117,61 @@ function slideMoved(list: HTMLElement, before: Map<string, number>): void {
   }
 }
 
-export function createDeskBoard(options: DeskBoardOptions): DeskBoardHandle {
-  const labels = deskLabels(options.labels);
-  const root = el('div', 'chc-desk');
-  const stored = readStored(options.storageKey) as DeskColumnKey | null;
-  let active: DeskColumnKey = stored && COLUMN_KEYS.includes(stored) ? stored : DEFAULT_COLUMN;
+export function createQueueBoard(options: QueueBoardOptions): QueueBoardHandle {
+  const labels = queueLabels(options.labels);
+  const root = el('div', 'chc-queue');
+  const stored = readStored(options.storageKey) as QueueColumnKey | null;
+  let active: QueueColumnKey = stored && COLUMN_KEYS.includes(stored) ? stored : DEFAULT_COLUMN;
 
-  const tabs = el('div', 'chc-desk__switch');
+  const tabs = el('div', 'chc-queue__switch');
   tabs.setAttribute('role', 'tablist');
   tabs.setAttribute(ARIA_LABEL, labels.columnSwitch);
-  const body = el('div', 'chc-desk__body');
-  const columnsEl = el('div', 'chc-desk__columns');
+  const body = el('div', 'chc-queue__body');
+  const columnsEl = el('div', 'chc-queue__columns');
   root.append(tabs, body);
 
-  const views = new Map<DeskColumnKey, ColumnView>();
+  const views = new Map<QueueColumnKey, ColumnView>();
   for (const key of COLUMN_KEYS) views.set(key, buildColumn(key));
 
-  function buildColumn(key: DeskColumnKey): ColumnView {
-    const section = el('section', 'chc-desk__column');
+  function buildColumn(key: QueueColumnKey): ColumnView {
+    const section = el('section', 'chc-queue__column');
     section.dataset.column = key;
-    section.id = `chc-desk-${key}-${Math.random().toString(36).slice(2, 8)}`;
+    section.id = `chc-queue-${key}-${Math.random().toString(36).slice(2, 8)}`;
     section.setAttribute('role', 'tabpanel');
-    const header = el('header', 'chc-desk__column-head');
-    const title = el('h3', 'chc-desk__column-title', labels.columns[key]);
-    const count = el('span', 'chc-desk__count', '0');
+    const header = el('header', 'chc-queue__column-head');
+    const title = el('h3', 'chc-queue__column-title', labels.columns[key]);
+    const count = el('span', 'chc-queue__count', '0');
     title.appendChild(count);
     const sort = document.createElement('select');
-    sort.className = 'chc-desk__sort';
+    sort.className = 'chc-queue__sort';
     sort.setAttribute(ARIA_LABEL, `${labels.columns[key]}: ${labels.sort}`);
-    sort.addEventListener('change', () => options.onSortChange?.(key, sort.value as DeskSort));
+    sort.addEventListener('change', () => options.onSortChange?.(key, sort.value as QueueSort));
     header.append(title, sort);
-    const list = el('div', 'chc-desk__list');
+    const list = el('div', 'chc-queue__list');
     section.append(header, list);
     columnsEl.appendChild(section);
 
-    const tab = el('button', 'chc-desk__tab') as HTMLButtonElement;
+    const tab = el('button', 'chc-queue__tab') as HTMLButtonElement;
     tab.type = 'button';
     tab.dataset.column = key;
     tab.setAttribute('role', 'tab');
     tab.setAttribute('aria-controls', section.id);
-    const tabCount = el('span', 'chc-desk__tab-count', '0');
-    tab.append(el('span', 'chc-desk__tab-label', labels.columns[key]), tabCount);
+    const tabCount = el('span', 'chc-queue__tab-count', '0');
+    tab.append(el('span', 'chc-queue__tab-label', labels.columns[key]), tabCount);
     tab.addEventListener('click', () => setActiveColumn(key));
     tabs.appendChild(tab);
     return { section, count, sort, list, tab, tabCount };
   }
 
-  function panelFor(side: DeskPanelSide): HTMLElement | undefined {
+  function panelFor(side: QueuePanelSide): HTMLElement | undefined {
     const content = options.panels?.[side];
     if (!content) return undefined;
-    const panel = el('aside', 'chc-desk__panel');
+    const panel = el('aside', 'chc-queue__panel');
     panel.dataset.side = side;
     const key = options.storageKey ? `${options.storageKey}:panel:${side}` : undefined;
-    const toggle = el('button', 'chc-desk__panel-toggle') as HTMLButtonElement;
+    const toggle = el('button', 'chc-queue__panel-toggle') as HTMLButtonElement;
     toggle.type = 'button';
-    const holder = el('div', 'chc-desk__panel-body');
+    const holder = el('div', 'chc-queue__panel-body');
     holder.appendChild(content);
     const setOpen = (open: boolean) => {
       panel.dataset.open = String(open);
@@ -204,12 +204,12 @@ export function createDeskBoard(options: DeskBoardOptions): DeskBoardHandle {
     }
   }
 
-  function paintTabName(key: DeskColumnKey, view: ColumnView): void {
+  function paintTabName(key: QueueColumnKey, view: ColumnView): void {
     const changed = view.tab.dataset.changed === 'true' ? `, ${labels.changed}` : '';
     view.tab.setAttribute(ARIA_LABEL, `${labels.columns[key]}: ${view.tabCount.textContent}${changed}`);
   }
 
-  function setActiveColumn(column: DeskColumnKey): void {
+  function setActiveColumn(column: QueueColumnKey): void {
     active = column;
     writeStored(options.storageKey, column);
     paintActive();
@@ -252,7 +252,7 @@ export function createDeskBoard(options: DeskBoardOptions): DeskBoardHandle {
     return key === ALL_GROUP ? '' : label;
   }
 
-  function fillColumn(view: ColumnView, column: DeskColumn): void {
+  function fillColumn(view: ColumnView, column: QueueColumn): void {
     view.count.textContent = String(column.count);
     view.tabCount.textContent = String(column.count);
     view.sort.replaceChildren(
@@ -269,10 +269,10 @@ export function createDeskBoard(options: DeskBoardOptions): DeskBoardHandle {
     const cards: HTMLElement[] = [];
     for (const group of column.groups) {
       const heading = groupLabel(group.key, group.label);
-      if (heading) cards.push(el('h4', 'chc-desk__group', heading));
+      if (heading) cards.push(el('h4', 'chc-queue__group', heading));
       for (const card of group.cards) {
         cards.push(
-          buildDeskCard(card, {
+          buildQueueCard(card, {
             column: column.key,
             labels,
             onAction: options.onAction,
@@ -281,7 +281,7 @@ export function createDeskBoard(options: DeskBoardOptions): DeskBoardHandle {
         );
       }
     }
-    if (!column.count) cards.push(el('p', 'chc-desk__empty', labels.empty));
+    if (!column.count) cards.push(el('p', 'chc-queue__empty', labels.empty));
     view.list.replaceChildren(...cards);
     view.list.scrollTop = scrollTop;
     slideMoved(view.list, before);
@@ -294,7 +294,7 @@ export function createDeskBoard(options: DeskBoardOptions): DeskBoardHandle {
     return `[data-match-up-id="${CSS.escape(focused.dataset.matchUpId)}"][data-action="${focused.dataset.action ?? ''}"]`;
   }
 
-  function update(board: DeskBoard): void {
+  function update(board: QueueBoard): void {
     const refocus = focusKey();
     const narrow = isNarrow();
     for (const column of board.columns) {

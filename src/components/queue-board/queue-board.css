@@ -1,7 +1,7 @@
-/* Desk board. Tokens only; widths are the board's own (container queries), so it behaves alike in a pane or full screen. */
+/* Queue board. Tokens only; widths are the board's own (container queries), so it behaves alike in a pane or full screen. */
 
-.chc-desk {
-  container: chc-desk / inline-size;
+.chc-queue {
+  container: chc-queue / inline-size;
   display: flex;
   flex-direction: column;
   gap: 0.5rem;
@@ -11,7 +11,7 @@
 }
 
 /* ── Phone column switch: shown only when the board is narrow ── */
-.chc-desk__switch {
+.chc-queue__switch {
   display: none;
   gap: 0.25rem;
   padding: 0.25rem;
@@ -20,7 +20,7 @@
   background: var(--chc-bg-secondary);
 }
 
-.chc-desk__tab {
+.chc-queue__tab {
   position: relative;
   flex: 1 1 0;
   display: inline-flex;
@@ -38,26 +38,26 @@
   cursor: pointer;
 }
 
-.chc-desk__tab[aria-selected='true'] {
+.chc-queue__tab[aria-selected='true'] {
   background: var(--chc-bg-primary);
   color: var(--chc-text-primary);
   box-shadow: 0 0 0 1px var(--chc-border-strong);
 }
 
-.chc-desk__tab:focus-visible,
-.chc-desk__action:focus-visible,
-.chc-desk__sort:focus-visible,
-.chc-desk__panel-toggle:focus-visible {
+.chc-queue__tab:focus-visible,
+.chc-queue__action:focus-visible,
+.chc-queue__sort:focus-visible,
+.chc-queue__panel-toggle:focus-visible {
   outline: 2px solid var(--chc-border-focus);
   outline-offset: 2px;
 }
 
-.chc-desk__tab-count {
+.chc-queue__tab-count {
   font-variant-numeric: tabular-nums;
 }
 
 /* A change in a hidden column: a dot, never a jump. */
-.chc-desk__tab[data-changed='true']::after {
+.chc-queue__tab[data-changed='true']::after {
   content: '';
   position: absolute;
   top: 0.4rem;
@@ -69,13 +69,13 @@
 }
 
 /* ── Body: panels either side of the columns ── */
-.chc-desk__body {
+.chc-queue__body {
   display: flex;
   gap: 0.75rem;
   min-height: 0;
 }
 
-.chc-desk__columns {
+.chc-queue__columns {
   flex: 1 1 auto;
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
@@ -84,7 +84,7 @@
   touch-action: pan-y;
 }
 
-.chc-desk__column {
+.chc-queue__column {
   display: flex;
   flex-direction: column;
   min-width: 0;
@@ -94,7 +94,7 @@
   background: var(--chc-bg-secondary);
 }
 
-.chc-desk__column-head {
+.chc-queue__column-head {
   display: flex;
   align-items: center;
   justify-content: space-between;
@@ -103,7 +103,7 @@
   border-bottom: 1px solid var(--chc-border-primary);
 }
 
-.chc-desk__column-title {
+.chc-queue__column-title {
   display: flex;
   align-items: baseline;
   gap: 0.375rem;
@@ -112,13 +112,13 @@
   font-weight: 650;
 }
 
-.chc-desk__count {
+.chc-queue__count {
   color: var(--chc-text-secondary);
   font-variant-numeric: tabular-nums;
 }
 
-/* The schedule catalog's select (`.sp-select`): same tokens, shape and type, so the Desk reads as part of Schedule. */
-.chc-desk__sort {
+/* The schedule catalog's select (`.sp-select`): same tokens, shape and type, so the Queue reads as part of Schedule. */
+.chc-queue__sort {
   max-width: 170px;
   padding: 6px 10px;
   border: 1px solid var(--sp-border);
@@ -130,7 +130,7 @@
   cursor: pointer;
 }
 
-.chc-desk__list {
+.chc-queue__list {
   display: flex;
   flex-direction: column;
   gap: 0.5rem;
@@ -139,7 +139,7 @@
   min-height: 0;
 }
 
-.chc-desk__group {
+.chc-queue__group {
   margin: 0.25rem 0.25rem 0;
   color: var(--chc-text-secondary);
   font-size: 0.75rem;
@@ -148,14 +148,14 @@
   text-transform: uppercase;
 }
 
-.chc-desk__empty {
+.chc-queue__empty {
   margin: 1.5rem 0;
   color: var(--chc-text-muted);
   text-align: center;
 }
 
 /* ── Panels: only above 1440px, each collapsible ── */
-.chc-desk__panel {
+.chc-queue__panel {
   display: none;
   flex: 0 0 16rem;
   flex-direction: column;
@@ -163,15 +163,15 @@
   min-width: 0;
 }
 
-.chc-desk__panel[data-open='false'] {
+.chc-queue__panel[data-open='false'] {
   flex-basis: auto;
 }
 
-.chc-desk__panel[data-open='false'] .chc-desk__panel-body {
+.chc-queue__panel[data-open='false'] .chc-queue__panel-body {
   display: none;
 }
 
-.chc-desk__panel-toggle {
+.chc-queue__panel-toggle {
   align-self: flex-start;
   min-height: 32px;
   padding: 0 0.625rem;
@@ -183,7 +183,7 @@
   cursor: pointer;
 }
 
-.chc-desk__panel-body {
+.chc-queue__panel-body {
   padding: 0.75rem;
   border: 1px solid var(--chc-border-primary);
   border-radius: 8px;
@@ -191,7 +191,7 @@
 }
 
 /* ── Cards ── */
-.chc-desk-card {
+.chc-queue-card {
   display: flex;
   flex-direction: column;
   gap: 0.25rem;
@@ -201,22 +201,22 @@
   background: var(--chc-bg-primary);
 }
 
-.chc-desk-card[data-state='live'] {
+.chc-queue-card[data-state='live'] {
   border-inline-start: 3px solid var(--chc-status-success);
 }
 
-.chc-desk-card[data-state='called'] {
+.chc-queue-card[data-state='called'] {
   border-inline-start: 3px solid var(--chc-status-info);
 }
 
-.chc-desk-card__head {
+.chc-queue-card__head {
   display: flex;
   align-items: center;
   justify-content: space-between;
   gap: 0.5rem;
 }
 
-.chc-desk-card__state {
+.chc-queue-card__state {
   padding: 0 0.375rem;
   border: 1px solid var(--chc-border-strong);
   border-radius: var(--chc-radius-pill, 999px);
@@ -227,24 +227,24 @@
   text-transform: uppercase;
 }
 
-.chc-desk-card__state[data-state='live'] {
+.chc-queue-card__state[data-state='live'] {
   border-color: var(--chc-status-success);
   color: var(--chc-text-primary);
 }
 
-.chc-desk-card__where {
+.chc-queue-card__where {
   color: var(--chc-text-secondary);
   font-size: 0.75rem;
   font-variant-numeric: tabular-nums;
 }
 
-.chc-desk-card__sides {
+.chc-queue-card__sides {
   margin: 0;
   padding: 0;
   list-style: none;
 }
 
-.chc-desk-card__side {
+.chc-queue-card__side {
   display: flex;
   gap: 0.25rem;
   overflow: hidden;
@@ -252,16 +252,16 @@
   white-space: nowrap;
 }
 
-.chc-desk-card__side.is-winner {
+.chc-queue-card__side.is-winner {
   font-weight: 650;
 }
 
-.chc-desk-card__seed {
+.chc-queue-card__seed {
   color: var(--chc-text-secondary);
   font-variant-numeric: tabular-nums;
 }
 
-.chc-desk-card__score {
+.chc-queue-card__score {
   display: flex;
   align-items: center;
   gap: 0.375rem;
@@ -269,7 +269,7 @@
   font-variant-numeric: tabular-nums;
 }
 
-.chc-desk-card__live {
+.chc-queue-card__live {
   padding: 0 0.25rem;
   border: 1px solid currentColor;
   border-radius: 3px;
@@ -278,7 +278,7 @@
   letter-spacing: 0.04em;
 }
 
-.chc-desk-card__meta {
+.chc-queue-card__meta {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
@@ -287,36 +287,36 @@
   font-size: 0.75rem;
 }
 
-.chc-desk-card__band {
+.chc-queue-card__band {
   padding: 0 0.375rem;
   border-radius: var(--chc-radius-pill, 999px);
   background: var(--chc-bg-tertiary);
   color: var(--chc-text-primary);
 }
 
-.chc-desk-card__progress {
+.chc-queue-card__progress {
   display: flex;
   flex-direction: column;
   gap: 0.125rem;
 }
 
-.chc-desk-card__progress:empty {
+.chc-queue-card__progress:empty {
   display: none;
 }
 
-.chc-desk-card__left {
+.chc-queue-card__left {
   color: var(--chc-text-secondary);
   font-size: 0.75rem;
 }
 
-.chc-desk-card__actions {
+.chc-queue-card__actions {
   display: flex;
   flex-wrap: wrap;
   gap: 0.375rem;
   margin-top: 0.125rem;
 }
 
-.chc-desk-card__action {
+.chc-queue-card__action {
   min-height: 32px;
   padding: 0 0.625rem;
   border: 1px solid var(--chc-border-strong);
@@ -328,48 +328,48 @@
   cursor: pointer;
 }
 
-.chc-desk-card__action:disabled {
+.chc-queue-card__action:disabled {
   color: var(--chc-text-muted);
   cursor: default;
   opacity: 0.6;
 }
 
 /* ── Phone: one column at a time ── */
-@container chc-desk (max-width: 719px) {
-  .chc-desk__switch {
+@container chc-queue (max-width: 719px) {
+  .chc-queue__switch {
     display: flex;
   }
 
   /* The swipe surface: a mouse swipe must not select text, or the next swipe drags the selection instead. */
-  .chc-desk__columns {
+  .chc-queue__columns {
     grid-template-columns: minmax(0, 1fr);
     user-select: none;
   }
 
-  .chc-desk__column {
+  .chc-queue__column {
     display: none;
   }
 
-  .chc-desk[data-active-column='queue'] .chc-desk__column[data-column='queue'],
-  .chc-desk[data-active-column='onCourt'] .chc-desk__column[data-column='onCourt'],
-  .chc-desk[data-active-column='completed'] .chc-desk__column[data-column='completed'] {
+  .chc-queue[data-active-column='waiting'] .chc-queue__column[data-column='waiting'],
+  .chc-queue[data-active-column='onCourt'] .chc-queue__column[data-column='onCourt'],
+  .chc-queue[data-active-column='completed'] .chc-queue__column[data-column='completed'] {
     display: flex;
   }
 
-  .chc-desk-card__action {
+  .chc-queue-card__action {
     min-height: 44px;
   }
 }
 
 /* ── Wide: the app's panels ── */
-@container chc-desk (min-width: 1440px) {
-  .chc-desk__panel {
+@container chc-queue (min-width: 1440px) {
+  .chc-queue__panel {
     display: flex;
   }
 }
 
 @media (prefers-reduced-motion: no-preference) {
-  .chc-desk__tab {
+  .chc-queue__tab {
     transition: background 0.15s;
   }
 }

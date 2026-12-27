@@ -1002,16 +1002,16 @@ export type { TeamColors, TeamPaletteColor } from './types';
 export { renderTeamColorsEditor } from './components/team-display/teamColorsEditor';
 export { renderTeamPresentationEditor } from './components/team-display/teamPresentationEditor';
 
-// Desk board — the day's matchUps in three columns (Queue, On court, Completed): a pure model and its board
-import './components/desk-board/desk-board.css';
+// Queue board — the day's matchUps in three columns (Waiting, On court, Completed): a pure model and its board
+import './components/queue-board/queue-board.css';
 export {
-  buildDeskModel,
-  createDeskBoard,
-  buildDeskCard,
-  deskMoveChange,
-  deskStateOf,
-  deskMatchUps,
-  deskLabels,
+  buildQueueModel,
+  createQueueBoard,
+  buildQueueCard,
+  queueMoveChange,
+  queueStateOf,
+  queueMatchUps,
+  queueLabels,
   decidedSets,
   moveActions,
   groupByCourt,
@@ -1019,39 +1019,39 @@ export {
   settleFinishingOrder,
   sortCompleted,
   compareCompetitiveness,
-  DEFAULT_DESK_LABELS,
-  QUEUE_SORTS,
+  DEFAULT_QUEUE_LABELS,
+  WAITING_SORTS,
   ON_COURT_SORTS,
   COMPLETED_SORTS,
   UNASSIGNED_GROUP,
   ALL_GROUP
-} from './components/desk-board';
+} from './components/queue-board';
 export type {
-  DeskAction,
-  DeskActionHandler,
-  DeskActionKind,
-  DeskBoard,
-  DeskBoardHandle,
-  DeskBoardLabels,
-  DeskBoardOptions,
-  DeskCard,
-  DeskCardOptions,
-  DeskCardProgress,
-  DeskCardSide,
-  DeskCardState,
-  DeskColumn,
-  DeskColumnKey,
-  DeskGroup,
-  DeskModelInputs,
-  DeskModelResult,
-  DeskMoveDirection,
-  DeskPanelSide,
-  DeskProgressRenderer,
-  DeskProjection,
-  DeskSort,
-  DeskSorts,
+  QueueAction,
+  QueueActionHandler,
+  QueueActionKind,
+  QueueBoard,
+  QueueBoardHandle,
+  QueueBoardLabels,
+  QueueBoardOptions,
+  QueueCard,
+  QueueCardOptions,
+  QueueCardProgress,
+  QueueCardSide,
+  QueueCardState,
+  QueueColumn,
+  QueueColumnKey,
+  QueueGroup,
+  QueueModelInputs,
+  QueueModelResult,
+  QueueMoveDirection,
+  QueuePanelSide,
+  QueueProgressRenderer,
+  QueueProjection,
+  QueueSort,
+  QueueSorts,
   CompletedSort,
   FinishingOrderMemory,
   OnCourtSort,
-  QueueSort
-} from './components/desk-board';
+  WaitingSort
+} from './components/queue-board';
