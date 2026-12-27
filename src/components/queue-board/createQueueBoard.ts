@@ -18,6 +18,7 @@ import { ALL_GROUP, UNASSIGNED_GROUP } from './queueModel';
 
 // constants and types
 import type { QueueBoard, QueueColumn, QueueColumnKey, QueueSort } from './types';
+import type { Composition } from '../../types';
 
 import './queue-board.css';
 
@@ -38,6 +39,8 @@ export interface QueueBoardOptions {
   panels?: Partial<Record<QueuePanelSide, HTMLElement>>;
   /** Remembers the phone column and the panels' collapse in localStorage under this key. */
   storageKey?: string;
+  /** How each card draws its matchUp. Default: the Scoreboard composition, without connectors. */
+  composition?: Composition;
 }
 
 export interface QueueBoardHandle {
@@ -276,7 +279,8 @@ export function createQueueBoard(options: QueueBoardOptions): QueueBoardHandle {
             column: column.key,
             labels,
             onAction: options.onAction,
-            renderProgress: options.renderProgress
+            renderProgress: options.renderProgress,
+            composition: options.composition
           })
         );
       }

@@ -80,6 +80,8 @@ export interface QueueCard {
   /** On court matches with a projection. */
   progress?: QueueCardProgress;
   actions: QueueAction[];
+  /** The matchUp the card was built from, as given: the board draws it with the Scoreboard composition. */
+  matchUp?: any;
 }
 
 export interface QueueGroup {

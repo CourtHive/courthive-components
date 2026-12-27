@@ -195,7 +195,8 @@ function cardOf(entry: Entry, inputs: QueueModelInputs, actions: QueueAction[]):
     score: live ?? matchUp.score?.scoreStringSide1,
     liveScore: !!live,
     matchUpStatus: matchUp.matchUpStatus,
-    actions
+    actions,
+    matchUp
   };
   if (COLUMN_OF[state] === 'waiting' && card.courtId && card.courtOrder === undefined) card.targetCourt = true;
   if (state === 'complete') {
