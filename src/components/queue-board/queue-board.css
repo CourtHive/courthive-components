@@ -199,6 +199,7 @@
   border: 1px solid var(--chc-border-primary);
   border-inline-start: 3px solid var(--chc-queue-card-accent);
   border-radius: 10px;
+  flex-shrink: 0;
   background: var(--chc-bg-primary);
   box-shadow: 0 1px 2px color-mix(in srgb, var(--chc-text-primary) 10%, transparent);
 }
@@ -287,15 +288,20 @@
   letter-spacing: 0.04em;
 }
 
-/* The matchUp sits flush in the card: the card is its frame, so its own border and inset go. */
-.chc-queue-card__body {
-  padding: 0.25rem 0.375rem;
+/* The matchUp sits flush in the card: the card is its frame, so the structure's container height, the matchUp's own
+   border, inset, corners and shadow go. */
+.chc-queue-card__body > .chc-container {
+  height: auto;
+  overflow: visible;
+  background: transparent;
 }
 
 .chc-queue-card__body .matchup {
   --chc-border-width-matchup: 0;
   --chc-matchup-inset: 0;
   width: 100%;
+  border-radius: 0;
+  box-shadow: none;
 }
 
 .chc-queue-card__plain {

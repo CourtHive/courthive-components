@@ -51,10 +51,15 @@ const ICONS: Record<QueueActionKind, string[]> = {
 
 const HEADER_ACTIONS = new Set<QueueActionKind>(['moveUp', 'moveDown']);
 
-/** The Scoreboard composition, as a lone card: no connectors, no round footer. */
+/** The Scoreboard composition, as a lone card in a view of one day: no connectors, no round footer, no date. */
 const DEFAULT_COMPOSITION: Composition = {
   ...compositions.Scoreboard,
-  configuration: { ...compositions.Scoreboard.configuration, connectors: false, matchUpFooter: false }
+  configuration: {
+    ...compositions.Scoreboard.configuration,
+    connectors: false,
+    matchUpFooter: false,
+    scheduleInfo: { elapsed: true, eventRound: true, timeOnly: true }
+  }
 };
 
 function el(tag: string, className: string, text?: string): HTMLElement {
