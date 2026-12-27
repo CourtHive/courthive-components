@@ -179,6 +179,12 @@ export const EveryStateInEveryLayout: StoryObj = {
         cell('finalThreeSets').querySelector<HTMLElement>('.spl-gc-side[data-winner="true"]')?.dataset.side
       ).toBe('2');
       await expect(cell('final').querySelector('.spl-gc-win')?.getAttribute('aria-label')).toBe('winner');
+      // The winner mark is visually hidden by absolute positioning, so the cell must be its containing
+      // block: positioned against anything outside, it escapes the clip of a scroller the cell sits in,
+      // and on a phone it widened courthive-public's page until the browser zoomed it out (2026-12-26).
+      for (const mark of Array.from(cell('final').querySelectorAll<HTMLElement>('.spl-gc-win'))) {
+        await expect(cell('final').contains(mark.offsetParent)).toBe(true);
+      }
 
       // A booking and an open slot are drawn to match.
       await expect(cell('practice').classList.contains('spl-grid-cell--layout')).toBe(true);
