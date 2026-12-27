@@ -21,6 +21,7 @@ export default meta;
 const DATE = '2026-12-26';
 const COURTS = ['c1', 'c2', 'c3', 'c4'];
 const BOARD = '.chc-queue';
+const ARIA_LABEL = 'aria-label';
 
 const side = (name: string, sideNumber: number) => ({
   sideNumber,
@@ -184,6 +185,18 @@ export const ColumnsAndActionsTest: StoryObj = {
     const counts = [...root.querySelectorAll('.chc-queue__count')].map((node) => node.textContent);
     await expect(counts).toEqual(['3', '2', '2']);
 
+    // Moves are arrows in the card's header, the other actions icons in its footer, each named and with hover text.
+    const moveUp = action(root, 'q2', 'moveUp') as HTMLElement;
+    await expect(moveUp.closest('.chc-queue-card__header')).not.toBeNull();
+    const MOVE_UP = 'Move up';
+    await expect(moveUp.title).toBe(MOVE_UP);
+    await expect(moveUp.getAttribute(ARIA_LABEL)).toBe(MOVE_UP);
+    await expect(action(root, 'q2', 'score')?.closest('.chc-queue-card__footer')).not.toBeNull();
+    // The matchUp itself is drawn as the structures draw it.
+    await expect(
+      root.querySelector('.chc-queue-card[data-match-up-id="q2"] .chc-queue-card__body .matchup')
+    ).not.toBeNull();
+
     // Court 1 has a live match, so q1 cannot be called onto it (CA, 27 December 2026); q2's court is free.
     await expect(action(root, 'q1', 'call')).toBeNull();
     await user.click(action(root, 'q2', 'score') as HTMLElement);
@@ -243,7 +256,7 @@ export const PhoneSwitchTest: StoryObj = {
     await expect(visible(root.querySelector('.chc-queue__switch'))).toBe(true);
     await expect(visible(column(root, 'onCourt'))).toBe(true);
     await expect(visible(column(root, 'waiting'))).toBe(false);
-    await expect(tab(root, 'waiting')?.getAttribute('aria-label')).toBe('Waiting: 3');
+    await expect(tab(root, 'waiting')?.getAttribute(ARIA_LABEL)).toBe('Waiting: 3');
 
     await user.click(tab(root, 'completed') as HTMLElement);
     await expect(visible(column(root, 'completed'))).toBe(true);
@@ -294,7 +307,7 @@ export const PhoneSwitchTest: StoryObj = {
     host.board.update(buildQueueModel(inputs(finished)));
     await expect(host.board.activeColumn()).toBe('onCourt');
     await expect(tab(root, 'completed')?.dataset.changed).toBe('true');
-    await expect(tab(root, 'completed')?.getAttribute('aria-label')).toBe('Completed: 3, changed');
+    await expect(tab(root, 'completed')?.getAttribute(ARIA_LABEL)).toBe('Completed: 3, changed');
     await user.click(tab(root, 'completed') as HTMLElement);
     await expect(tab(root, 'completed')?.dataset.changed).toBeUndefined();
 
