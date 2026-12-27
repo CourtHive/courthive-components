@@ -364,6 +364,14 @@ describe('call', () => {
 });
 
 describe('Finishing next', () => {
+  it('is offered only with a projection; asked for without one, the court order is used', () => {
+    const list = [matchUp('a', { ...live, schedule: { courtId: 'c1', courtName: 'Court 1' } })];
+    const without = board(list, { onCourt: 'finishingNext' }).columns[1];
+    expect([without.sorts, without.sort, without.groups[0].key]).toEqual([['court'], 'court', 'c1']);
+    const withProjection = board(list, { onCourt: 'finishingNext' }, { projections: {} }).columns[1];
+    expect([withProjection.sorts, withProjection.sort]).toEqual([['court', 'finishingNext'], 'finishingNext']);
+  });
+
   const onCourt = (id: string, sets: number, extra: any = {}) =>
     matchUp(id, {
       ...live,

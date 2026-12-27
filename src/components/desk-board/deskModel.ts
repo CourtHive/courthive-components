@@ -9,7 +9,7 @@
  * - **Queue** uses the scheduled catalog's groupings and order unchanged (`groupMatchUpCatalog`, with the caller's
  *   readiness order going in), so the Desk and the catalog agree. Move up and move down are offered within a time
  *   block, in the time grouping, as the catalog's own reorder is.
- * - **On court** is by court, or Finishing next from a finish projection. Finishing next re-sorts only when a set
+ * - **On court** is by court, or Finishing next from a finish projection (offered only when one is given). Finishing next re-sorts only when a set
  *   ends (CA, 2026-12-26): between set ends a card keeps its place and updates where it stands.
  * - **Completed** is by order of finish, by competitiveness, or by court in the order played.
  */
@@ -346,8 +346,12 @@ function onCourtColumn(
   inputs: DeskModelInputs
 ): { column: DeskColumn; memory?: FinishingOrderMemory } {
   const cards = entries.map((entry) => cardOf(entry, inputs, scoreAction(entry.matchUp, inputs)));
-  const base = { key: 'onCourt' as const, count: entries.length, sort: inputs.sorts.onCourt, sorts: ON_COURT_SORTS };
-  if (inputs.sorts.onCourt !== 'finishingNext') {
+  // Finishing next is offered only with a projection to order by: without one it would be a control that does nothing.
+  const projected = !!inputs.projections;
+  const sort: OnCourtSort = projected ? inputs.sorts.onCourt : 'court';
+  const sorts: OnCourtSort[] = projected ? ON_COURT_SORTS : ['court'];
+  const base = { key: 'onCourt' as const, count: entries.length, sort, sorts };
+  if (sort !== 'finishingNext') {
     return { column: { ...base, groups: groupByCourt(cards, inputs.courtIds, onCourtWithin) } };
   }
   const setsOf = inputs.setsPlayedFor ?? decidedSets;

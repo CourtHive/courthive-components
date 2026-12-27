@@ -13,7 +13,7 @@ export type DeskColumnKey = 'queue' | 'onCourt' | 'completed';
 export type DeskCardState = 'notReady' | 'readyToScore' | 'suspended' | 'incomplete' | 'called' | 'live' | 'complete';
 
 export type QueueSort = MatchUpCatalogGroupBy;
-/** `finishingNext` orders by the finish projection the caller supplies; without one it falls back to the court order. */
+/** `finishingNext` orders by the finish projection the caller supplies; without one it is not offered and the court order is used. */
 export type OnCourtSort = 'court' | 'finishingNext';
 export type CompletedSort = 'finish' | 'competitiveness' | 'court';
 export type DeskSort = QueueSort | OnCourtSort | CompletedSort;

@@ -315,6 +315,30 @@ export const PanelsTest: StoryObj = {
   }
 };
 
+/** A card that changes place slides there; one that stays put does not. */
+export const MovesAnimateTest: StoryObj = {
+  tags: ['!dev'],
+  render: () => (host = mount(1100)).wrap,
+  play: async ({ canvasElement }) => {
+    // Completed by order of finish: a match that ends now goes to the top and pushes the others down.
+    const finished = dayMatchUps().map((m) =>
+      m.matchUpId === 'live1'
+        ? {
+            ...m,
+            winningSide: 1,
+            matchUpStatus: 'COMPLETED',
+            schedule: { ...m.schedule, endTime: `${DATE}T14:20:00.000Z` }
+          }
+        : m
+    );
+    host.board.update(buildDeskModel(inputs(finished)));
+    const card = (id: string) => canvasElement.querySelector<HTMLElement>(`.chc-desk-card[data-match-up-id="${id}"]`);
+    await expect(card('done1')?.dataset.moved).toBe('true');
+    await expect(card('live1')?.dataset.moved).toBeUndefined();
+    await expect(card('q1')?.dataset.moved).toBeUndefined();
+  }
+};
+
 /** An update keeps the focused control and each column's scroll. */
 export const UpdateKeepsFocusTest: StoryObj = {
   tags: ['!dev'],

@@ -10,7 +10,7 @@
  *   remembered.
  *
  * Widths are the board's own (a container query), not the window's, so it behaves the same in a pane or full screen.
- * An update keeps each column's scroll position and the focused control.
+ * An update keeps each column's scroll position and the focused control; a card that changes place slides there.
  */
 import { buildDeskCard, type DeskActionHandler, type DeskProgressRenderer } from './deskCard';
 import { deskLabels, type DeskBoardLabels } from './deskLabels';
@@ -88,6 +88,33 @@ interface ColumnView {
   tab: HTMLButtonElement;
   tabCount: HTMLElement;
   signature?: string;
+}
+
+/** Where each card sits, by matchUpId; empty for a column that is not drawn. */
+function cardTops(list: HTMLElement): Map<string, number> {
+  const tops = new Map<string, number>();
+  for (const card of list.querySelectorAll<HTMLElement>('.chc-desk-card')) {
+    const rect = card.getBoundingClientRect();
+    if (rect.height && card.dataset.matchUpId) tops.set(card.dataset.matchUpId, rect.top);
+  }
+  return tops;
+}
+
+/** A card that changed place slides from where it was, so the eye can follow it. Not under reduced motion. */
+function slideMoved(list: HTMLElement, before: Map<string, number>): void {
+  if (!before.size || globalThis.matchMedia?.('(prefers-reduced-motion: reduce)').matches) return;
+  for (const card of list.querySelectorAll<HTMLElement>('.chc-desk-card')) {
+    const was = before.get(card.dataset.matchUpId ?? '');
+    if (was === undefined) continue;
+    const delta = was - card.getBoundingClientRect().top;
+    if (Math.abs(delta) < 1 || typeof card.animate !== 'function') continue;
+    card.dataset.moved = 'true';
+    const slide = card.animate([{ transform: `translateY(${delta}px)` }, { transform: 'none' }], {
+      duration: 220,
+      easing: 'ease-out'
+    });
+    slide.onfinish = () => delete card.dataset.moved;
+  }
 }
 
 export function createDeskBoard(options: DeskBoardOptions): DeskBoardHandle {
@@ -231,6 +258,7 @@ export function createDeskBoard(options: DeskBoardOptions): DeskBoardHandle {
       })
     );
     const scrollTop = view.list.scrollTop;
+    const before = cardTops(view.list);
     const cards: HTMLElement[] = [];
     for (const group of column.groups) {
       const heading = groupLabel(group.key, group.label);
@@ -249,6 +277,7 @@ export function createDeskBoard(options: DeskBoardOptions): DeskBoardHandle {
     if (!column.count) cards.push(el('p', 'chc-desk__empty', labels.empty));
     view.list.replaceChildren(...cards);
     view.list.scrollTop = scrollTop;
+    slideMoved(view.list, before);
   }
 
   /** The focused control, by what it is, so an update can restore it on the rebuilt card. */
