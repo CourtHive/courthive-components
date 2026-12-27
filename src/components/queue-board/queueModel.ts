@@ -88,8 +88,15 @@ export interface QueueModelInputs {
   finishingOrder?: FinishingOrderMemory;
   /** Whether a card offers score entry; refusals are the app's. Default: yes. */
   canScore?: (matchUp: any) => boolean;
-  /** Whether a waiting matchUp with a court can be called. Default: when it is ready. */
+  /**
+   * Whether a waiting matchUp can be called. Default: when it is ready and its court, if it has one, has no live
+   * matchUp. A ready matchUp without a court is offered Call too; the app asks which court.
+   */
   canCall?: (matchUp: any) => boolean;
+  /** Whether a waiting matchUp offers a target court. Default: when it is not ready or ready. */
+  canPickCourt?: (matchUp: any) => boolean;
+  /** Whether a called matchUp with no score offers Uncall. Default: yes. */
+  canUncall?: (matchUp: any) => boolean;
 }
 
 export interface QueueModelResult extends QueueBoard {
@@ -162,6 +169,11 @@ function sidesOf(matchUp: any): QueueCard['sides'] {
   }));
 }
 
+const rowOfSchedule = (schedule: any): number | undefined =>
+  schedule?.courtOrder === undefined || schedule?.courtOrder === null || schedule?.courtOrder === ''
+    ? undefined
+    : Number(schedule.courtOrder);
+
 function cardOf(entry: Entry, inputs: QueueModelInputs, actions: QueueAction[]): QueueCard {
   const { matchUp, state } = entry;
   const schedule = matchUp.schedule ?? {};
@@ -175,8 +187,7 @@ function cardOf(entry: Entry, inputs: QueueModelInputs, actions: QueueAction[]):
     roundName: matchUp.roundName,
     courtId: schedule.courtId,
     courtName: schedule.courtName,
-    courtOrder:
-      schedule.courtOrder === undefined || schedule.courtOrder === '' ? undefined : Number(schedule.courtOrder),
+    courtOrder: rowOfSchedule(schedule),
     scheduledTime: schedule.scheduledTime,
     calledAt: schedule.calledAt,
     startTime: schedule.startTime,
@@ -186,6 +197,7 @@ function cardOf(entry: Entry, inputs: QueueModelInputs, actions: QueueAction[]):
     matchUpStatus: matchUp.matchUpStatus,
     actions
   };
+  if (COLUMN_OF[state] === 'waiting' && card.courtId && card.courtOrder === undefined) card.targetCourt = true;
   if (state === 'complete') {
     const competitiveness = inputs.competitivenessOf?.(matchUp);
     if (competitiveness) card.competitiveness = competitiveness;
@@ -204,9 +216,36 @@ function cardOf(entry: Entry, inputs: QueueModelInputs, actions: QueueAction[]):
 const scoreAction = (matchUp: any, inputs: QueueModelInputs): QueueAction[] =>
   inputs.canScore?.(matchUp) === false ? [] : [{ kind: 'score' }];
 
-function callAction(entry: Entry, inputs: QueueModelInputs): QueueAction[] {
-  if (entry.state !== 'readyToScore' || !entry.matchUp.schedule?.courtId) return [];
+/** Courts with a live matchUp: nothing can be called onto them (CA, 27 December 2026). */
+function liveCourtIds(onCourt: Entry[]): Set<string> {
+  const courts = new Set<string>();
+  for (const entry of onCourt) {
+    const courtId = entry.matchUp.schedule?.courtId;
+    if (entry.state === 'live' && courtId) courts.add(courtId);
+  }
+  return courts;
+}
+
+/** Call: a ready matchUp, with no court (the app asks which) or a court with nothing live on it. */
+function callAction(entry: Entry, inputs: QueueModelInputs, liveCourts: Set<string>): QueueAction[] {
+  if (entry.state !== 'readyToScore') return [];
+  const courtId = entry.matchUp.schedule?.courtId;
+  if (courtId && liveCourts.has(courtId)) return [];
   return inputs.canCall?.(entry.matchUp) === false ? [] : [{ kind: 'call' }];
+}
+
+/** A target court: any waiting matchUp not yet begun, busy court or not; the app asks which court. */
+function courtAction(entry: Entry, inputs: QueueModelInputs): QueueAction[] {
+  if (entry.state !== 'readyToScore' && entry.state !== 'notReady') return [];
+  return inputs.canPickCourt?.(entry.matchUp) === false ? [] : [{ kind: 'court' }];
+}
+
+/** Uncall: a called matchUp with no score, official or live, goes back to Waiting. */
+function uncallAction(entry: Entry, inputs: QueueModelInputs): QueueAction[] {
+  if (entry.state !== 'called') return [];
+  const scored = !!entry.matchUp.score?.scoreStringSide1 || !!inputs.liveScoreFor?.(entry.matchUp.matchUpId);
+  if (scored) return [];
+  return inputs.canUncall?.(entry.matchUp) === false ? [] : [{ kind: 'uncall' }];
 }
 
 // ── Waiting ────────────────────────────────────────────────────────────────────────────────────────────────────────
@@ -224,7 +263,7 @@ export function moveActions(groupBy: WaitingSort, index: number, blockSize: numb
   ];
 }
 
-function waitingColumn(entries: Entry[], inputs: QueueModelInputs): QueueColumn {
+function waitingColumn(entries: Entry[], inputs: QueueModelInputs, liveCourts: Set<string>): QueueColumn {
   const groupBy = inputs.sorts.waiting;
   const matchUps = entries.map((entry) => entry.matchUp);
   const ordered = inputs.orderWaiting ? inputs.orderWaiting(matchUps) : matchUps;
@@ -237,7 +276,8 @@ function waitingColumn(entries: Entry[], inputs: QueueModelInputs): QueueColumn 
       const entry = entryOf.get(item.matchUpId) as Entry;
       const actions = [
         ...scoreAction(entry.matchUp, inputs),
-        ...callAction(entry, inputs),
+        ...callAction(entry, inputs, liveCourts),
+        ...courtAction(entry, inputs),
         ...moveActions(groupBy, index, items.length, !!item.scheduledTime)
       ];
       return cardOf(entry, inputs, actions);
@@ -346,7 +386,9 @@ function onCourtColumn(
   entries: Entry[],
   inputs: QueueModelInputs
 ): { column: QueueColumn; memory?: FinishingOrderMemory } {
-  const cards = entries.map((entry) => cardOf(entry, inputs, scoreAction(entry.matchUp, inputs)));
+  const cards = entries.map((entry) =>
+    cardOf(entry, inputs, [...scoreAction(entry.matchUp, inputs), ...uncallAction(entry, inputs)])
+  );
   // Finishing next is offered only with a projection to order by: without one it would be a control that does nothing.
   const projected = !!inputs.projections;
   const sort: OnCourtSort = projected ? inputs.sorts.onCourt : 'court';
@@ -397,11 +439,12 @@ function completedColumn(entries: Entry[], inputs: QueueModelInputs): QueueColum
 /** The whole board for `inputs.date`. */
 export function buildQueueModel(inputs: QueueModelInputs): QueueModelResult {
   const columns = classify(queueMatchUps(inputs.matchUps, inputs.date), inputs);
-  const onCourt = onCourtColumn(columns.get('onCourt') ?? [], inputs);
+  const onCourtEntries = columns.get('onCourt') ?? [];
+  const onCourt = onCourtColumn(onCourtEntries, inputs);
   return {
     date: inputs.date,
     columns: [
-      waitingColumn(columns.get('waiting') ?? [], inputs),
+      waitingColumn(columns.get('waiting') ?? [], inputs, liveCourtIds(onCourtEntries)),
       onCourt.column,
       completedColumn(columns.get('completed') ?? [], inputs)
     ],

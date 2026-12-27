@@ -41,8 +41,14 @@ function headOf(card: QueueCard, labels: QueueBoardLabels): HTMLElement {
   const pill = el('span', 'chc-queue-card__state', labels.states[card.state]);
   pill.dataset.state = card.state;
   head.appendChild(pill);
-  const where = [card.courtName, card.scheduledTime].filter(Boolean).join(' · ');
-  if (where) head.appendChild(el('span', 'chc-queue-card__where', where));
+  // A target court is where the match goes once the court is free, not a placement: said so, not shown as one.
+  const court = card.courtName && card.targetCourt ? labels.forCourt(card.courtName) : card.courtName;
+  const where = [court, card.scheduledTime].filter(Boolean).join(' · ');
+  if (where) {
+    const span = el('span', 'chc-queue-card__where', where);
+    if (card.targetCourt) span.dataset.target = 'true';
+    head.appendChild(span);
+  }
   return head;
 }
 

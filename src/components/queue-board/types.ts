@@ -18,7 +18,7 @@ export type OnCourtSort = 'court' | 'finishingNext';
 export type CompletedSort = 'finish' | 'competitiveness' | 'court';
 export type QueueSort = WaitingSort | OnCourtSort | CompletedSort;
 
-export type QueueActionKind = 'score' | 'call' | 'moveUp' | 'moveDown';
+export type QueueActionKind = 'score' | 'call' | 'court' | 'uncall' | 'moveUp' | 'moveDown';
 
 export interface QueueAction {
   kind: QueueActionKind;
@@ -60,6 +60,10 @@ export interface QueueCard {
   courtId?: string;
   courtName?: string;
   courtOrder?: number;
+  /**
+   * A waiting matchUp given a court but no row: the court it goes to once that court is free and its time has come.
+   */
+  targetCourt?: boolean;
   /** `HH:MM`, the planned time. */
   scheduledTime?: string;
   /** ISO instants, when recorded. */

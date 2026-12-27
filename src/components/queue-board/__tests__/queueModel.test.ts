@@ -176,7 +176,7 @@ describe('Waiting', () => {
 
   it('offers move up and down within a time block, disabled at its edges', () => {
     const [block, single, untimed] = board(day).columns[0].groups;
-    const moves = (card: QueueCard) => card.actions.filter((action) => action.kind !== 'score');
+    const moves = (card: QueueCard) => card.actions.filter((action) => action.kind.startsWith('move'));
     expect(moves(block.cards[0])).toEqual([
       { kind: 'moveUp', disabled: true },
       { kind: 'moveDown', disabled: false }
@@ -195,7 +195,7 @@ describe('Waiting', () => {
 
   it('offers no moves outside the time grouping', () => {
     const cards = board(day, { waiting: 'event' }).columns[0].groups.flatMap((group) => group.cards);
-    expect(cards.every((card) => card.actions.every((action) => action.kind === 'score'))).toBe(true);
+    expect(cards.some((card) => card.actions.some((action) => action.kind.startsWith('move')))).toBe(false);
   });
 
   it('moveActions: a block of one, or an untimed card, has none', () => {
@@ -348,18 +348,69 @@ describe('day state', () => {
   });
 });
 
-describe('call', () => {
-  it('offers a call for a ready matchUp with a court, not for one without, and lets the app refuse', () => {
+describe('call, target court and uncall (CA, 27 December 2026)', () => {
+  const waitingCards = (list: any[], extra: any = {}) =>
+    board(list, {}, extra).columns[0].groups.flatMap((group) => group.cards);
+  const has = (cards: QueueCard[], id: string, kind: string) =>
+    !!cards.find((card) => card.matchUpId === id)?.actions.some((action) => action.kind === kind);
+
+  it('offers Call on a ready matchUp, with or without a court; never on one not ready; and lets the app refuse', () => {
     const list = [
-      matchUp('court', { schedule: { scheduledTime: '10:00', courtId: 'c1' } }),
+      matchUp('court', { schedule: { scheduledTime: '10:00', courtId: 'c1', courtOrder: 1 } }),
       matchUp('nocourt', { schedule: { scheduledTime: '10:00' } }),
-      matchUp('waiting', { readyToScore: false, schedule: { scheduledTime: '10:00', courtId: 'c2' } })
+      matchUp('notready', { readyToScore: false, schedule: { scheduledTime: '10:00', courtId: 'c2' } })
     ];
-    const cards = board(list).columns[0].groups.flatMap((group) => group.cards);
-    const calls = (id: string) => cards.find((card) => card.matchUpId === id)?.actions.some((a) => a.kind === 'call');
-    expect([calls('court'), calls('nocourt'), calls('waiting')]).toEqual([true, false, false]);
-    const refused = board(list, {}, { canCall: () => false }).columns[0].groups.flatMap((group) => group.cards);
+    const cards = waitingCards(list);
+    expect(['court', 'nocourt', 'notready'].map((id) => has(cards, id, 'call'))).toEqual([true, true, false]);
+    const refused = waitingCards(list, { canCall: () => false });
     expect(refused.some((card) => card.actions.some((action) => action.kind === 'call'))).toBe(false);
+  });
+
+  it('withholds Call while the card’s court has a live matchUp, and offers it again once the court is free', () => {
+    const next = matchUp('next', { schedule: { scheduledTime: '10:00', courtId: 'c1' } });
+    const playing = matchUp('playing', { ...live, schedule: { courtId: 'c1', courtOrder: 1 } });
+    const calledOnly = matchUp('calledOnly', {
+      schedule: { courtId: 'c1', courtOrder: 1, calledAt: `${DATE}T15:00:00.000Z` }
+    });
+    expect(has(waitingCards([next, playing]), 'next', 'call')).toBe(false);
+    // A court with a called match but nothing live is not refused: the refusal is for a live court.
+    expect(has(waitingCards([next, calledOnly]), 'next', 'call')).toBe(true);
+    expect(has(waitingCards([next]), 'next', 'call')).toBe(true);
+  });
+
+  it('offers a target court on a waiting matchUp not yet begun, busy court or not', () => {
+    const list = [
+      matchUp('ready', { schedule: { scheduledTime: '10:00' } }),
+      matchUp('notready', { readyToScore: false, schedule: { scheduledTime: '10:00' } }),
+      matchUp('busy', { schedule: { scheduledTime: '10:00', courtId: 'c1' } }),
+      matchUp('playing', { ...live, schedule: { courtId: 'c1', courtOrder: 1 } })
+    ];
+    const cards = waitingCards(list);
+    expect(['ready', 'notready', 'busy'].map((id) => has(cards, id, 'court'))).toEqual([true, true, true]);
+    expect(waitingCards(list, { canPickCourt: () => false }).some((card) => has([card], card.matchUpId, 'court'))).toBe(
+      false
+    );
+  });
+
+  it('marks a waiting matchUp with a court and no row as having a target court, not a placement', () => {
+    const list = [
+      matchUp('target', { schedule: { scheduledTime: '10:00', courtId: 'c1', courtName: 'Court 1' } }),
+      matchUp('placed', { schedule: { scheduledTime: '10:00', courtId: 'c2', courtName: 'Court 2', courtOrder: 2 } })
+    ];
+    const cards = waitingCards(list);
+    const flag = (id: string) => cards.find((card) => card.matchUpId === id)?.targetCourt;
+    expect([flag('target'), flag('placed')]).toEqual([true, undefined]);
+  });
+
+  it('offers Uncall on a called matchUp with no score, official or live, and lets the app refuse', () => {
+    const called = (id: string, extra: any = {}) =>
+      matchUp(id, { ...extra, schedule: { courtId: 'c1', courtOrder: 1, calledAt: `${DATE}T15:00:00.000Z` } });
+    const list = [called('bare'), called('scored', { score: { scoreStringSide1: '1-0' } }), called('livescored')];
+    const onCourt = (extra: any = {}) => board(list, {}, extra).columns[1].groups.flatMap((group) => group.cards);
+    const liveScoreFor = (id: string) => (id === 'livescored' ? '2-1' : undefined);
+    const cards = onCourt({ liveScoreFor });
+    expect(['bare', 'scored', 'livescored'].map((id) => has(cards, id, 'uncall'))).toEqual([true, false, false]);
+    expect(has(onCourt({ canUncall: () => false }), 'bare', 'uncall')).toBe(false);
   });
 });
 

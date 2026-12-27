@@ -184,14 +184,21 @@ export const ColumnsAndActionsTest: StoryObj = {
     const counts = [...root.querySelectorAll('.chc-queue__count')].map((node) => node.textContent);
     await expect(counts).toEqual(['3', '2', '2']);
 
+    // Court 1 has a live match, so q1 cannot be called onto it (CA, 27 December 2026); q2's court is free.
+    await expect(action(root, 'q1', 'call')).toBeNull();
     await user.click(action(root, 'q2', 'score') as HTMLElement);
     await user.click(action(root, 'q2', 'moveUp') as HTMLElement);
-    await user.click(action(root, 'q1', 'call') as HTMLElement);
+    await user.click(action(root, 'q2', 'call') as HTMLElement);
+    // q3 has no court: it can be given a target court. called1 has no score: it can be sent back.
+    await user.click(action(root, 'q3', 'court') as HTMLElement);
+    await user.click(action(root, 'called1', 'uncall') as HTMLElement);
     await expect(action(root, 'q1', 'moveUp')?.disabled).toBe(true);
     await expect(host.log).toEqual([
       { kind: 'score', matchUpId: 'q2' },
       { kind: 'moveUp', matchUpId: 'q2' },
-      { kind: 'call', matchUpId: 'q1' }
+      { kind: 'call', matchUpId: 'q2' },
+      { kind: 'court', matchUpId: 'q3' },
+      { kind: 'uncall', matchUpId: 'called1' }
     ]);
 
     // Completed by competitiveness: the sort is reported, not applied, until the app rebuilds.

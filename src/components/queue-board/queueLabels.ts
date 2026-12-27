@@ -27,6 +27,8 @@ export interface QueueBoardLabels {
   hidePanel: string;
   /** Coarse time left, from the projection's minutes. */
   minutesLeft: (minutes: number) => string;
+  /** A waiting card's target court: the court it goes to once that court is free. */
+  forCourt: (courtName: string) => string;
 }
 
 export const DEFAULT_QUEUE_LABELS: QueueBoardLabels = {
@@ -52,7 +54,8 @@ export const DEFAULT_QUEUE_LABELS: QueueBoardLabels = {
     finish: 'Order of finish',
     competitiveness: 'Competitiveness'
   },
-  actions: { score: 'Score', call: 'Call', moveUp: 'Move up', moveDown: 'Move down' },
+  actions: { score: 'Score', call: 'Call', court: 'Court', uncall: 'Uncall', moveUp: 'Move up', moveDown: 'Move down' },
+  forCourt: (courtName: string) => `For ${courtName}`,
   bands: { COMPETITIVE: 'Competitive', ROUTINE: 'Routine', DECISIVE: 'Decisive', WALKOVER: 'Walkover' },
   unassigned: 'No court',
   empty: 'Nothing here',
