@@ -117,14 +117,17 @@
   font-variant-numeric: tabular-nums;
 }
 
+/* The schedule catalog's select (`.sp-select`): same tokens, shape and type, so the Desk reads as part of Schedule. */
 .chc-desk__sort {
-  min-height: 32px;
-  max-width: 50%;
-  border: 1px solid var(--chc-border-primary);
-  border-radius: 6px;
-  background: var(--chc-bg-primary);
-  color: var(--chc-text-primary);
-  font: inherit;
+  max-width: 170px;
+  padding: 6px 10px;
+  border: 1px solid var(--sp-border);
+  border-radius: 12px;
+  background: var(--sp-input-bg);
+  color: var(--sp-text);
+  font-family: inherit;
+  font-size: 12px;
+  cursor: pointer;
 }
 
 .chc-desk__list {
