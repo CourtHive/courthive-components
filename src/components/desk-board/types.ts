@@ -1,0 +1,119 @@
+/**
+ * Desk board — the model's types.
+ *
+ * The board is plain data: columns, then groups, then cards. Nothing in it is DOM, a translated string or an engine
+ * call, so any client can draw it. Codes (`state`, `sort`, an action's `kind`) are localized by the board's labels;
+ * labels that are data (names, event and round, court) are given as they are.
+ */
+import type { MatchUpCatalogGroupBy } from '../schedule-page/types';
+
+export type DeskColumnKey = 'queue' | 'onCourt' | 'completed';
+
+/** A card's place in the day: the Today classifier's buckets. */
+export type DeskCardState = 'notReady' | 'readyToScore' | 'suspended' | 'incomplete' | 'called' | 'live' | 'complete';
+
+export type QueueSort = MatchUpCatalogGroupBy;
+/** `finishingNext` orders by the finish projection the caller supplies; without one it falls back to the court order. */
+export type OnCourtSort = 'court' | 'finishingNext';
+export type CompletedSort = 'finish' | 'competitiveness' | 'court';
+export type DeskSort = QueueSort | OnCourtSort | CompletedSort;
+
+export type DeskActionKind = 'score' | 'call' | 'moveUp' | 'moveDown';
+
+export interface DeskAction {
+  kind: DeskActionKind;
+  /** Shown but not available, such as a move at a time block's edge. */
+  disabled?: boolean;
+}
+
+export interface DeskCardSide {
+  participantId?: string;
+  label: string;
+  seed?: number | string;
+  /** This side won a completed match. */
+  winner?: boolean;
+}
+
+/** A finish projection for one matchUp, as the caller supplies it (the factory's `projectMatchUpsFinish`). */
+export interface DeskProjection {
+  /** Expected minutes left; the Finishing next order. */
+  expectedMinutesLeft?: number;
+  /** 0–1; may go down. */
+  fractionComplete?: number;
+  /** What the estimate came from: `points`, `games`, `clock` or `average`. */
+  basis?: string;
+}
+
+export interface DeskCardProgress {
+  fraction: number;
+  basis?: string;
+  expectedMinutesLeft?: number;
+}
+
+export interface DeskCard {
+  matchUpId: string;
+  drawId: string;
+  state: DeskCardState;
+  sides: DeskCardSide[];
+  eventName?: string;
+  roundName?: string;
+  courtId?: string;
+  courtName?: string;
+  courtOrder?: number;
+  /** `HH:MM`, the planned time. */
+  scheduledTime?: string;
+  /** ISO instants, when recorded. */
+  calledAt?: string;
+  startTime?: string;
+  endTime?: string;
+  /** Side 1's score string. */
+  score?: string;
+  /** The score shown is a live (unofficial) one. */
+  liveScore?: boolean;
+  matchUpStatus?: string;
+  /** Completed matches: the competitive band, and the spread it came from (higher is closer). */
+  competitiveness?: { band: string; pctSpread?: number };
+  /** On court matches with a projection. */
+  progress?: DeskCardProgress;
+  actions: DeskAction[];
+}
+
+export interface DeskGroup {
+  /** Stable within the column: the catalog group key, a court id, `unassigned` or `all`. */
+  key: string;
+  /** Data, not a translation: a time, an event name, a court name. Empty for an ungrouped list or no court. */
+  label: string;
+  cards: DeskCard[];
+}
+
+export interface DeskColumn {
+  key: DeskColumnKey;
+  count: number;
+  sort: DeskSort;
+  sorts: DeskSort[];
+  groups: DeskGroup[];
+}
+
+export interface DeskBoard {
+  /** The calendar date the board shows. */
+  date: string;
+  columns: [DeskColumn, DeskColumn, DeskColumn];
+}
+
+export interface DeskSorts {
+  queue: QueueSort;
+  onCourt: OnCourtSort;
+  completed: CompletedSort;
+  /** Completed by competitiveness: least close first. */
+  completedReversed?: boolean;
+}
+
+/**
+ * Finishing next keeps its order between set ends (CA, 2026-12-26). The caller holds this between builds and passes
+ * it back; the model returns the next one on the board.
+ */
+export interface FinishingOrderMemory {
+  order: string[];
+  /** Sets completed per matchUp when the order was last settled. */
+  setsPlayed: Record<string, number>;
+}
