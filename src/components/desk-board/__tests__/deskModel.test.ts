@@ -155,7 +155,7 @@ describe('Queue', () => {
   ];
 
   it('offers each of the catalog’s six groupings', () => {
-    expect(board(day).columns[0].sorts).toEqual(['event', 'draw', 'round', 'structure', 'time', 'status']);
+    expect(board(day).columns[0].sorts).toEqual(['time', 'event', 'draw', 'round', 'structure', 'status']);
   });
 
   it('groups by time with the catalog’s grouping: blocks by clock, untimed last', () => {

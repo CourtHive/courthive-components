@@ -34,7 +34,8 @@ import type {
   QueueSort
 } from './types';
 
-export const QUEUE_SORTS: QueueSort[] = ['event', 'draw', 'round', 'structure', 'time', 'status'];
+/** The catalog's own order (the scheduled catalog's grouping select). */
+export const QUEUE_SORTS: QueueSort[] = ['time', 'event', 'draw', 'round', 'structure', 'status'];
 export const ON_COURT_SORTS: OnCourtSort[] = ['court', 'finishingNext'];
 export const COMPLETED_SORTS: CompletedSort[] = ['finish', 'competitiveness', 'court'];
 
