@@ -37,8 +37,12 @@ export {
   computeActiveStrip,
   computeActiveStripCell,
   computeActiveStripDropTarget,
-  computeReschedulePlacements
+  computeReschedulePlacements,
+  computeDueMatchUpIds
 } from './domain/activeStrip';
+export { commitmentOf } from './domain/timeCommitment';
+export type { TimeCommitment } from './domain/timeCommitment';
+export { venueClockHHMM } from './domain/venueClock';
 export type {
   ActiveStripCell,
   ActiveStripCellState,
