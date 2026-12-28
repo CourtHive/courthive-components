@@ -151,6 +151,9 @@ const advantageLabel = (labels: any, noAd: boolean) =>
 const matchRootLabel = (labels: any, root: string) => labels?.matchRoots?.[root] || MATCH_ROOT_LABELS[root] || root;
 
 const button = (text: string) => `${text}${CLICKABLE}`;
+/** What a control reads, without the mark that says it opens a dropdown. */
+export const controlText = (control: ControlView): string =>
+  control.label.endsWith(CLICKABLE) ? control.label.slice(0, -CLICKABLE.length) : control.label;
 const asOptions = (values: any[], text: (value: any) => string = String): Option[] =>
   values.map((value) => ({ value, text: text(value) }));
 

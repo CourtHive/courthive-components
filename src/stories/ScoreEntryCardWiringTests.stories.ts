@@ -501,9 +501,10 @@ export const SharedGeometry = story(
   }
 );
 
-export const FormatAndContext = story('Shows the format code and the context', async (canvas) => {
+export const FormatAndContext = story('Shows the format in words and the context', async (canvas) => {
   const h = mount(canvas);
-  await expect(one(h.root, '.chc-sec-format').textContent).toBe(FORMAT);
+  await expect(one(h.root, '.chc-sec-format').textContent).toBe('Best of 3 Sets to 6, TB to 7');
+  await expect(one(h.root, '.chc-sec-format').dataset.format).toBe(FORMAT);
   await expect(one(h.root, '.chc-sec-context').textContent).toBe('R16 · Court 3');
   await expect(one(h.root, '.chc-sec-context')).toBeVisible();
 });

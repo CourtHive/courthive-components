@@ -341,7 +341,7 @@ export const DialogReportsEngineOutcome: StoryObj = {
         // Back to nothing played, then the chip: the injected picker answers FAST4.
         await user.click(inModal('button[data-action="clear"]'));
         await user.click(inModal('button[data-action="editFormat"]'));
-        await expect(inModal('button[data-action="editFormat"]')).toHaveTextContent(FAST4);
+        await expect(inModal('button[data-action="editFormat"]').dataset.format).toBe(FAST4);
         await press(2, 4, 1, 4);
         await user.click(inModal(SUBMIT));
         await expect(launched.submitted.at(-1).outcome.matchUpFormat).toBe(FAST4);

@@ -15,7 +15,6 @@ import exactly what they did. What stays here is this dialog's own:
 - per-approach policy: `dialPadEntry.ts`, `dynamicSetsEntry.ts`, `freeScoreEntry.ts` (Free Score's unfinished raw text
   stays in its region, never in the score state), `endingShortcutKeys.ts`, `scoreRowLayout.ts`, `scoreEntrySummary.ts`,
   `scoreEntryDialogRules.ts`, and Dynamic Sets' `shouldApplySmartComplement` / `shouldCreateNextSet`.
-- DOM: `statusScopeNotice.ts`, split from `statusScope.ts` so the sentences stay importable without a `document`.
 
 The history below describes the original extraction of these functions from the Dynamic Sets approach.
 
