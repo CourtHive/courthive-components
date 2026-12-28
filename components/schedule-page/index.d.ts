@@ -12,7 +12,10 @@ export { catalogTimeBlock, reorderCatalogTimeBlock } from './domain/catalogReord
 export type { CatalogReorderMove } from './domain/catalogReorder';
 export { buildScheduleIssueIndex } from './domain/scheduleIssues';
 export { matchUpLabel, participantLabel, matchUpSearchKey, memberNamesLabel, deepClone } from './domain/utils';
-export { computeActiveStrip, computeActiveStripCell, computeActiveStripDropTarget, computeReschedulePlacements } from './domain/activeStrip';
+export { computeActiveStrip, computeActiveStripCell, computeActiveStripDropTarget, computeReschedulePlacements, computeDueMatchUpIds } from './domain/activeStrip';
+export { commitmentOf } from './domain/timeCommitment';
+export type { TimeCommitment } from './domain/timeCommitment';
+export { venueClockHHMM } from './domain/venueClock';
 export type { ActiveStripCell, ActiveStripCellState, ActiveStripCourtColumn, ActiveStripDropCandidate, ActiveStripDropTarget, ActiveStripGrid, ActiveStripGridMatchUp, ActiveStripStatusOptions, RescheduleCandidate, ReschedulePlacement } from './domain/activeStrip';
 export { buildScheduleDateStrip } from './ui/dateStrip';
 export { buildScheduleIssuesPanel } from './ui/issuesPanel';

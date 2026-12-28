@@ -21,7 +21,11 @@
  *             the dragged matchUp must land below those rows too.
  *       The dragged matchUp's own existing cell is ignored (relocation).
  *
- * Both functions are framework-free and DOM-free; tests do not require a UI.
+ *   - computeDueMatchUpIds(grid, nowHHMM)
+ *       The matchUps on idle courts whose scheduled time has passed, for the
+ *       strip's `due` state. The consumer supplies the venue clock.
+ *
+ * All are framework-free and DOM-free; tests do not require a UI.
  */
 export interface ActiveStripGridMatchUp {
     matchUpId: string;
@@ -38,6 +42,16 @@ export interface ActiveStripGridMatchUp {
     /** True when at least one set/score has been entered. */
     hasScore?: boolean;
     participantIds: string[];
+    /** Venue-local `HH:MM` the schedule gives the matchUp. Read by `computeDueMatchUpIds`. */
+    scheduledTime?: string;
+    /** The schedule's time modifiers (`NOT_BEFORE`, `FOLLOWED_BY`, …). A withdrawn time is never due. */
+    timeModifiers?: string[];
+    /**
+     * How many of the two sides have a participant. A matchUp still waiting for an opponent is never due.
+     * When absent, `participantIds.length >= 2` stands in, which is right for singles only: consumers with
+     * doubles or team matchUps should set it.
+     */
+    sidesPresent?: number;
     /**
      * Consumer-defined opaque payload, passed through unchanged.
      * Useful so the cell renderer can reach the full grid-cell data.
@@ -88,6 +102,9 @@ export interface ActiveStripStatusOptions {
      * Only consulted for a court with nothing live and nothing called, which is
      * the case where the `free` state was lying: the court is not free-and-fine,
      * it is idle with work waiting on it.
+     *
+     * `computeDueMatchUpIds` computes it from the cells and a venue clock the
+     * consumer supplies (`venueClockHHMM`).
      */
     dueMatchUpIds?: ReadonlySet<string>;
 }
@@ -111,3 +128,18 @@ export interface ReschedulePlacement {
     placed: boolean;
 }
 export declare function computeReschedulePlacements(targetGrid: ActiveStripGrid, candidates: RescheduleCandidate[]): ReschedulePlacement[];
+/**
+ * MatchUps that should have started by now and have not been called: the `dueMatchUpIds` for
+ * `computeActiveStrip` / `ActiveStripPanelData`.
+ *
+ * Only a court with nothing live, suspended or called is considered; whatever waits behind an occupied
+ * court is the grid's business. On an idle court every row is scanned, not only the first, so a match
+ * whose time has passed surfaces even when an earlier row is still waiting for its time.
+ *
+ * A cell is due when it is pending and not called, both sides are present, the schedule commits to its
+ * time (`commitmentOf` is not `none`), and that time is at or before `nowHHMM`. With no clock (`''`)
+ * nothing is due. The caller decides the day: pass this only for today's schedule.
+ *
+ * Pure: the caller supplies the venue-local clock (`venueClockHHMM`) and redraws as it moves.
+ */
+export declare function computeDueMatchUpIds(grid: ActiveStripGrid, nowHHMM: string, options?: Omit<ActiveStripStatusOptions, 'dueMatchUpIds'>): string[];
