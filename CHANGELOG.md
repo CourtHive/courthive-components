@@ -1,5 +1,17 @@
 # Changelog
 
+## [8.7.0](https://github.com/CourtHive/courthive-components/compare/v8.6.4...v8.7.0) (2026-12-28)
+
+
+### Features
+
+* **schedule-page:** compute the Now strip's due matchUps in one shared place ([#1206](https://github.com/CourtHive/courthive-components/issues/1206)) ([def2e50](https://github.com/CourtHive/courthive-components/commit/def2e502b4af506aac946d39ac33903cb6573e0f))
+
+
+### Documentation
+
+* describe the package as part of the CourtHive platform ([#1203](https://github.com/CourtHive/courthive-components/issues/1203)) ([b263b8f](https://github.com/CourtHive/courthive-components/commit/b263b8f3a2c20c9e7aee45d8b25d4be6c13aa3c2))
+
 ## [8.6.4](https://github.com/CourtHive/courthive-components/compare/v8.6.3...v8.6.4) (2026-12-27)
 
 
