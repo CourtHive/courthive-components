@@ -5,7 +5,7 @@
   "engines": {
     "node": ">=24"
   },
-  "description": "Components for competitions projects",
+  "description": "Shared UI components for CourtHive competition apps: draws, schedules, scoring and forms",
   "files": [
     "dist"
   ],
