@@ -32,8 +32,11 @@ export const RestrictedStatus = {
   play: async ({ canvasElement }: { canvasElement: HTMLElement }) => {
     await user.click(canvasElement.querySelector<HTMLButtonElement>('button')!);
     try {
+      // Nothing has been refused yet, so the dialog says nothing about the statuses it leaves out.
+      await expect(document.querySelector(MODAL)!.textContent).not.toContain('unavailable');
       await user.click(find<HTMLButtonElement>('button[data-action="other"]'));
       await expect(document.querySelector(DEAD_OPTION)).toBeNull();
+      await expect(document.querySelector(MODAL)!.textContent).not.toContain('unavailable');
       const field = find<HTMLInputElement>('.chc-sec-score-region input');
       await user.fill(field, 'dead rubber');
       await expect(find<HTMLButtonElement>(SUBMIT).disabled).toBe(true);

@@ -148,7 +148,8 @@ export const PlayedOut = {
     // rather than opened as a second modal, and its rule in `logic/__tests__/scoreEntryDialogRules.test.ts`.
     const chip = canvasElement.querySelector<HTMLButtonElement>('button[data-action="editFormat"]');
     await expect(chip).toBeTruthy();
-    await expect(chip!.textContent).toBe(FORMAT);
+    await expect(chip!.dataset.format).toBe(FORMAT);
+    await expect(chip!.textContent).toBe('Best of 3 Sets to 6, TB to 7');
   }
 };
 

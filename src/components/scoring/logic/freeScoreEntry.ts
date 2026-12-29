@@ -6,11 +6,13 @@
  * field, and only the note can say so. Lifted out of `freeScoreRegion.ts` so the rule is tested without a DOM.
  */
 
+import { formatSummary } from '../../matchUpFormat/machine/summary';
 import { parseScore } from '../../../tools/freeScore/freeScore';
 import { isComplete } from './scoreEntrySelectors';
 import { scoreEntryText } from './scoreEntryText';
 import { statusScopeError } from './statusScope';
 
+import type { MatchUpFormatConfig } from '../../matchUpFormat/machine/pickerConfig';
 import type { ScoreEntryModel } from './scoreEntryModel';
 
 export type FreeScoreNoteTone = 'idle' | 'good' | 'error';
@@ -25,6 +27,8 @@ export type FreeScoreNoteParams = {
   disabledMatchUpStatuses?: string[];
   statusScopeLabels?: Record<string, string>;
   labels?: Record<string, string | undefined>;
+  /** The format picker's configuration: its `labels` are the words the format is said in, as on the card's chip. */
+  formatConfig?: MatchUpFormatConfig;
 };
 
 export function freeScoreNote(params: FreeScoreNoteParams): { tone: FreeScoreNoteTone; text: string } {
@@ -52,7 +56,9 @@ export function freeScoreNote(params: FreeScoreNoteParams): { tone: FreeScoreNot
   // "Finished" is the MODEL's judgement, not the parser's: the parser calls `4-2 2-6 2-6` complete, and
   // it is not.
   const finished = !result.matchUpStatus && isComplete(model);
+  // The format in words, as the card's chip says it; its code only where the picker has no words for it.
+  const format = formatSummary(model.matchUpFormat, params.formatConfig) ?? model.matchUpFormat;
   return finished
-    ? { tone: 'good', text: scoreEntryText(labels, 'completeMatch', { format: model.matchUpFormat }) }
+    ? { tone: 'good', text: scoreEntryText(labels, 'completeMatch', { format }) }
     : { tone: 'idle', text: scoreEntryText(labels, 'notFinished', { score: result.formattedScore }) };
 }

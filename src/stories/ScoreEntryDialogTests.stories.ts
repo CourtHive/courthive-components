@@ -56,6 +56,13 @@ const SIDES: [{ participantName: string }, { participantName: string }] = [
 const FORMAT = 'SET3-S:6/TB7';
 const SHORT_FORMAT = 'SET1-S:TB10';
 const BEST_OF_ONE = 'SET1-S:6/TB7';
+// What the chip reads for each: the picker's words, not the code.
+const FORMAT_WORDS = 'Best of 3 Sets to 6, TB to 7';
+const SHORT_FORMAT_WORDS = 'Best of 1 Tiebreak, TB to 10';
+const MATCH_TIEBREAK_FORMAT = 'SET3-S:6NOAD/TB7-F:TB10';
+const TIMED_FORMAT = 'SET7XA-S:T10P';
+// Numbered sets: a format the picker opens read-only, so it has no words for it.
+const NUMBERED_SETS_FORMAT = 'SET3-S:6/TB7-S2:4/TB7';
 
 const BAND = '.chc-sec-band';
 const FORMAT_TEXT = '.chc-sec-format';
@@ -595,7 +602,8 @@ export const HydratesEveryApproach: StoryObj = {
 
     closeAllModals();
     await openFrom(canvasElement, 'formatOffMatchUp');
-    await expect(inModal(FORMAT_TEXT).textContent).toBe(SHORT_FORMAT);
+    await expect(inModal(FORMAT_TEXT).dataset.format).toBe(SHORT_FORMAT);
+    await expect(inModal(FORMAT_TEXT).textContent).toBe(SHORT_FORMAT_WORDS);
     closeAllModals();
   }
 };
@@ -699,14 +707,140 @@ export const FormatPickerAppliesWhatComesBack: StoryObj = {
     picker!.callback('');
     picker!.onClose?.();
     await expect(onFormatChange).not.toHaveBeenCalled();
-    await expect(inModal(EDIT_FORMAT).textContent).toBe(FORMAT);
+    await expect(inModal(EDIT_FORMAT).dataset.format).toBe(FORMAT);
+    await expect(inModal(EDIT_FORMAT).textContent).toBe(FORMAT_WORDS);
 
     await user.click(inModal(EDIT_FORMAT));
     picker!.callback(SHORT_FORMAT);
     picker!.onClose?.();
 
-    await expect(inModal(EDIT_FORMAT).textContent).toBe(SHORT_FORMAT);
+    await expect(inModal(EDIT_FORMAT).dataset.format).toBe(SHORT_FORMAT);
+    await expect(inModal(EDIT_FORMAT).textContent).toBe(SHORT_FORMAT_WORDS);
     await expect(onFormatChange).toHaveBeenCalledWith(SHORT_FORMAT);
+    await user.click(inModal(CANCEL));
+  }
+};
+
+/**
+ * The chip says the format in words. The code is what the factory reads; an operator at a court reads "Best of 3
+ * Sets to 6, TB to 7". The words are the picker's own (`formatSummary`), so pressing the chip opens a picker that
+ * reads the same. The code stays on `data-format`, and is the inert chip's tooltip.
+ */
+export const FormatChipReadsInWords: StoryObj = {
+  name: 'Format: the chip says the format in the picker’s words, and keeps the code on data-format',
+  render: () =>
+    launchers(
+      dialogLauncher(() => base({ onFormatChange })),
+      dialogLauncher(() => base({ matchUpFormat: MATCH_TIEBREAK_FORMAT, onFormatChange }), 'Match tiebreak', 'final'),
+      dialogLauncher(() => base({ matchUpFormat: TIMED_FORMAT, onFormatChange }), 'Timed', 'timed'),
+      dialogLauncher(() => base({ matchUpFormat: TIMED_FORMAT }), 'Timed, inert', 'inert'),
+      dialogLauncher(() => base({ matchUpFormat: NUMBERED_SETS_FORMAT, onFormatChange }), 'Numbered sets', 'numbered')
+    ),
+  play: async ({ canvasElement, step }) => {
+    fresh();
+    const reads: [string | undefined, string, string][] = [
+      [undefined, FORMAT, FORMAT_WORDS],
+      ['final', MATCH_TIEBREAK_FORMAT, 'Best of 3 No-Ad Sets to 6, TB to 7, Final set: TB to 10'],
+      ['timed', TIMED_FORMAT, 'Exactly 7 Timed sets, 10 Minutes, Points, Aggregate']
+    ];
+    for (const [launcher, code, words] of reads) {
+      await step(`${code} reads "${words}"`, async () => {
+        closeAllModals();
+        await openFrom(canvasElement, launcher);
+        const chip = inModal(EDIT_FORMAT);
+        await expect(chip.textContent).toBe(words);
+        await expect(chip.dataset.format).toBe(code);
+        await expect(chip.getAttribute('aria-label')).toBe(`Scoring format ${words} — edit`);
+        await expect(topModal()!.textContent, 'the code is not shown').not.toContain(code);
+      });
+    }
+
+    await step('the inert chip reads the same words, with the code as its tooltip', async () => {
+      closeAllModals();
+      await openFrom(canvasElement, 'inert');
+      const chip = inModal(FORMAT_TEXT);
+      await expect(chip.tagName).not.toBe('BUTTON');
+      await expect(chip.textContent).toBe('Exactly 7 Timed sets, 10 Minutes, Points, Aggregate');
+      await expect(chip.title).toBe(TIMED_FORMAT);
+      await expect(chip.dataset.format).toBe(TIMED_FORMAT);
+    });
+
+    await step('a format the picker cannot say in full keeps its code', async () => {
+      closeAllModals();
+      await openFrom(canvasElement, 'numbered');
+      await expect(inModal(EDIT_FORMAT).textContent).toBe(NUMBERED_SETS_FORMAT);
+      await expect(inModal(EDIT_FORMAT).dataset.format).toBe(NUMBERED_SETS_FORMAT);
+    });
+    closeAllModals();
+  }
+};
+
+/**
+ * A chip in words is longer than a code. It must not run past the header (it did at 320px while the chip could
+ * not wrap) and must not squeeze the title onto two lines (it did at 620px while the header could not wrap).
+ */
+export const FormatChipFitsTheHeader: StoryObj = {
+  name: 'Format: a long format wraps inside the header, at phone and desktop widths, and leaves the title whole',
+  render: opens({ matchUpFormat: MATCH_TIEBREAK_FORMAT, context: 'R16 · Court 3', onFormatChange }),
+  play: async ({ canvasElement, step }) => {
+    fresh();
+    const before = { width: globalThis.innerWidth, height: globalThis.innerHeight };
+    try {
+      for (const width of [320, 390, 620, 1000]) {
+        await step(`${width}px wide`, async () => {
+          await user.viewport(width, 800);
+          closeAllModals();
+          await openFrom(canvasElement);
+          const header = inModal('.chc-sec-header');
+          const title = inModal('.chc-sec-title');
+          const chip = inModal(EDIT_FORMAT);
+          const headerBox = header.getBoundingClientRect();
+          const chipBox = chip.getBoundingClientRect();
+          await expect(chip.textContent).toBe('Best of 3 No-Ad Sets to 6, TB to 7, Final set: TB to 10');
+          await expect(header.scrollWidth, 'the header holds the chip').toBeLessThanOrEqual(header.clientWidth);
+          await expect(chipBox.left).toBeGreaterThanOrEqual(headerBox.left);
+          await expect(chipBox.right).toBeLessThanOrEqual(headerBox.right);
+          // Two lines of the title would be at least twice its font size tall.
+          const oneLine = Number.parseFloat(getComputedStyle(title).fontSize) * 2;
+          await expect(title.getBoundingClientRect().height, 'the title is on one line').toBeLessThan(oneLine);
+          // On a phone the chip is pressed with a finger.
+          if (width <= 560) await expect(chipBox.height).toBeGreaterThanOrEqual(44);
+        });
+      }
+    } finally {
+      closeAllModals();
+      await user.viewport(before.width, before.height);
+    }
+  }
+};
+
+/** The words are the picker's, so a host that translates the picker translates the chip with the same object. */
+export const FormatChipSpeaksThePickersLanguage: StoryObj = {
+  name: 'Format: the picker’s labels translate the chip, and reach the picker it opens',
+  render: opens({
+    matchUpFormat: MATCH_TIEBREAK_FORMAT,
+    onFormatChange,
+    openFormatPicker: fakePicker,
+    formatConfig: {
+      labels: {
+        finalSetLabel: 'Dernier set',
+        descriptors: { bestOf: 'Au meilleur des' },
+        whatPlural: { sets: 'Sets' },
+        advantage: { noAd: 'Sans avantage' },
+        setTo: 'à {n}',
+        tiebreakTo: 'JD à {n}'
+      }
+    }
+  }),
+  play: async ({ canvasElement }) => {
+    fresh();
+    await openFrom(canvasElement);
+    await expect(inModal(EDIT_FORMAT).textContent).toBe(
+      'Au meilleur des 3 Sans avantage Sets à 6, JD à 7, Dernier set: JD à 10'
+    );
+    await user.click(inModal(EDIT_FORMAT));
+    await expect(picker?.config?.labels?.finalSetLabel).toBe('Dernier set');
+    picker!.onClose?.();
     await user.click(inModal(CANCEL));
   }
 };

@@ -304,7 +304,8 @@ describe('Free Score', () => {
 
   it('says whether the text was UNDERSTOOD, separately from what will be submitted', () => {
     // A typo produces a sane band and an unparseable field; only the note can say so.
-    expect(note('6-4 6-3')).toEqual({ tone: 'good', text: `A complete match under ${FORMAT}` });
+    // The format in words, as the card's chip says it (`formatSummary`), not its code.
+    expect(note('6-4 6-3')).toEqual({ tone: 'good', text: 'A complete match under Best of 3 Sets to 6, TB to 7' });
     const nonsense = note('qqq');
     expect(nonsense.tone).toBe('error');
     expect(nonsense.text).toBe('Not a score this format allows');
