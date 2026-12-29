@@ -1,5 +1,12 @@
 # Changelog
 
+## [8.8.0](https://github.com/CourtHive/courthive-components/compare/v8.7.0...v8.8.0) (2026-12-29)
+
+
+### Features
+
+* **scoring:** say the format in words, and stop listing statuses that do not apply ([#1210](https://github.com/CourtHive/courthive-components/issues/1210)) ([b8767db](https://github.com/CourtHive/courthive-components/commit/b8767dba5ab9e2c2c8d315951a92aeacc7498b03))
+
 ## [8.7.0](https://github.com/CourtHive/courthive-components/compare/v8.6.4...v8.7.0) (2026-12-28)
 
 
