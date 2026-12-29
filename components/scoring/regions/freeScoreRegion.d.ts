@@ -1,3 +1,4 @@
+import { MatchUpFormatConfig } from '../../matchUpFormat/machine/pickerConfig';
 import { ScoreEntryStore } from '../logic/scoreEntryStore';
 import { ScoreRegion } from '../scoreEntryCard';
 import { SetScore } from '../types';
@@ -13,6 +14,8 @@ export type FreeScoreRegionParams = {
     label?: string;
     /** The host's translations (see `SCORE_ENTRY_TEXT`); anything left out reads English. */
     labels?: Record<string, string | undefined>;
+    /** The format picker's configuration, for the words the note says the format in. */
+    formatConfig?: MatchUpFormatConfig;
     /** Called after any change. Wire to the card's `refresh`. */
     onChange?: () => void;
 };

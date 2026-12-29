@@ -1,1 +1,0 @@
-import{n as e}from"./everything.js-Dg2kaoiT.js";e();

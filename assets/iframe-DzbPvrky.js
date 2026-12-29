@@ -1,0 +1,1 @@
+import{n as e}from"./everything.js-Dx7d4f4Q.js";e();

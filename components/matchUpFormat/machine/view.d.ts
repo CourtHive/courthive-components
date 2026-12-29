@@ -108,5 +108,7 @@ export declare const DEFAULT_LABELS: {
     tieAllowed: string;
     consecutive: string;
 };
+/** What a control reads, without the mark that says it opens a dropdown. */
+export declare const controlText: (control: ControlView) => string;
 export declare function gameFormatText(gameFormat: GameFormat | undefined, labels?: any): string;
 export declare function deriveView(state: EditorState, config: ViewConfig): EditorView;

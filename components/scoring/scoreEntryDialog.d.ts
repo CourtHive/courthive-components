@@ -1,3 +1,4 @@
+import { MatchUpFormatConfig } from '../matchUpFormat/machine/pickerConfig';
 import { EngineOutcome } from './logic/engineOutcome';
 import { SetScore } from './types';
 import { ScoreEntryCard, ScoreEntryCardParams, ScoreEntryOutcome } from './scoreEntryCard';
@@ -94,6 +95,8 @@ export type ScoreEntryDialogParams = Omit<ScoreEntryCardParams, 'region' | 'appr
         callback: (matchUpFormat: string) => void;
         /** Called however the picker closes; the dialog is inert until then. */
         onClose?: () => void;
+        /** The dialog's `formatConfig`, so the picker opens in the words the chip is written in. */
+        config?: MatchUpFormatConfig;
     }) => void;
 };
 export type ScoreEntryDialog = {

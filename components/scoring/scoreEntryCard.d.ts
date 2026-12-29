@@ -1,5 +1,6 @@
 import { ScoreEntryOutcome } from './logic/scoreEntryRules';
 import { ScoreEntryState, SideNumber } from './logic/scoreEntryState';
+import { MatchUpFormatConfig } from '../matchUpFormat/machine/pickerConfig';
 import { ScoreEntryModel } from './logic/scoreEntryModel';
 import { ScoreEntryStore } from './logic/scoreEntryStore';
 import { StatusCodeGroups } from './logic/statusCodes';
@@ -104,6 +105,11 @@ export type ScoreEntryCardParams = {
         seed?: string;
     }];
     matchUpFormat?: string;
+    /**
+     * The format picker's configuration. Its `labels` are the words the format chip is written in, so a host
+     * that translates the picker passes the same object here and the chip reads in the same language.
+     */
+    formatConfig?: MatchUpFormatConfig;
     /** e.g. `'R16 · Court 3'`. */
     context?: string;
     title?: string;
