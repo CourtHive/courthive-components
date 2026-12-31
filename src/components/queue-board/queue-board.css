@@ -1,0 +1,460 @@
+/* Queue board. Tokens only; widths are the board's own (container queries), so it behaves alike in a pane or full screen. */
+
+.chc-queue {
+  container: chc-queue / inline-size;
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+  min-height: 0;
+  color: var(--chc-text-primary);
+  font-size: 0.875rem;
+}
+
+/* ── Phone column switch: shown only when the board is narrow ── */
+.chc-queue__switch {
+  display: none;
+  gap: 0.25rem;
+  padding: 0.25rem;
+  border: 1px solid var(--chc-border-primary);
+  border-radius: var(--chc-radius-pill, 999px);
+  background: var(--chc-bg-secondary);
+}
+
+.chc-queue__tab {
+  position: relative;
+  flex: 1 1 0;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.375rem;
+  min-height: 44px;
+  padding: 0 0.75rem;
+  border: 0;
+  border-radius: var(--chc-radius-pill, 999px);
+  background: transparent;
+  color: var(--chc-text-secondary);
+  font: inherit;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.chc-queue__tab[aria-selected='true'] {
+  background: var(--chc-bg-primary);
+  color: var(--chc-text-primary);
+  box-shadow: 0 0 0 1px var(--chc-border-strong);
+}
+
+.chc-queue__tab:focus-visible,
+.chc-queue__action:focus-visible,
+.chc-queue__sort:focus-visible,
+.chc-queue__panel-toggle:focus-visible {
+  outline: 2px solid var(--chc-border-focus);
+  outline-offset: 2px;
+}
+
+.chc-queue__tab-count {
+  font-variant-numeric: tabular-nums;
+}
+
+/* A change in a hidden column: a dot, never a jump. */
+.chc-queue__tab[data-changed='true']::after {
+  content: '';
+  position: absolute;
+  top: 0.4rem;
+  inset-inline-end: 0.5rem;
+  width: 0.5rem;
+  height: 0.5rem;
+  border-radius: 50%;
+  background: var(--chc-status-info);
+}
+
+/* ── Body: panels either side of the columns ── */
+.chc-queue__body {
+  display: flex;
+  gap: 0.75rem;
+  min-height: 0;
+}
+
+.chc-queue__columns {
+  flex: 1 1 auto;
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 0.75rem;
+  min-width: 0;
+  touch-action: pan-y;
+}
+
+.chc-queue__column {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  min-height: 0;
+  border: 1px solid var(--chc-border-primary);
+  border-radius: 8px;
+  background: var(--chc-bg-secondary);
+}
+
+.chc-queue__column-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+  padding: 0.5rem 0.75rem;
+  border-bottom: 1px solid var(--chc-border-primary);
+}
+
+.chc-queue__column-title {
+  display: flex;
+  align-items: baseline;
+  gap: 0.375rem;
+  margin: 0;
+  font-size: 0.9375rem;
+  font-weight: 650;
+}
+
+.chc-queue__count {
+  color: var(--chc-text-secondary);
+  font-variant-numeric: tabular-nums;
+}
+
+/* The schedule catalog's select (`.sp-select`): same tokens, shape and type, so the Queue reads as part of Schedule. */
+.chc-queue__sort {
+  max-width: 170px;
+  padding: 6px 10px;
+  border: 1px solid var(--sp-border);
+  border-radius: 12px;
+  background: var(--sp-input-bg);
+  color: var(--sp-text);
+  font-family: inherit;
+  font-size: 12px;
+  cursor: pointer;
+}
+
+.chc-queue__list {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+  padding: 0.5rem;
+  overflow-y: auto;
+  min-height: 0;
+}
+
+.chc-queue__group {
+  margin: 0.25rem 0.25rem 0;
+  color: var(--chc-text-secondary);
+  font-size: 0.75rem;
+  font-weight: 650;
+  letter-spacing: 0.02em;
+  text-transform: uppercase;
+}
+
+.chc-queue__empty {
+  margin: 1.5rem 0;
+  color: var(--chc-text-muted);
+  text-align: center;
+}
+
+/* ── Panels: only above 1440px, each collapsible ── */
+.chc-queue__panel {
+  display: none;
+  flex: 0 0 16rem;
+  flex-direction: column;
+  gap: 0.5rem;
+  min-width: 0;
+}
+
+.chc-queue__panel[data-open='false'] {
+  flex-basis: auto;
+}
+
+.chc-queue__panel[data-open='false'] .chc-queue__panel-body {
+  display: none;
+}
+
+.chc-queue__panel-toggle {
+  align-self: flex-start;
+  min-height: 32px;
+  padding: 0 0.625rem;
+  border: 1px solid var(--chc-border-primary);
+  border-radius: 6px;
+  background: var(--chc-bg-primary);
+  color: var(--chc-text-secondary);
+  font: inherit;
+  cursor: pointer;
+}
+
+.chc-queue__panel-body {
+  padding: 0.75rem;
+  border: 1px solid var(--chc-border-primary);
+  border-radius: 8px;
+  background: var(--chc-bg-secondary);
+}
+
+/* ── Cards: a header (state, target, moves), the matchUp as the structures draw it, a footer (info, actions) ── */
+.chc-queue-card {
+  --chc-queue-card-accent: var(--chc-border-strong);
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  border: 1px solid var(--chc-border-primary);
+  border-inline-start: 3px solid var(--chc-queue-card-accent);
+  border-radius: 10px;
+  flex-shrink: 0;
+  background: var(--chc-bg-primary);
+  box-shadow: 0 1px 2px color-mix(in srgb, var(--chc-text-primary) 10%, transparent);
+}
+
+.chc-queue-card[data-state='live'],
+.chc-queue-card[data-state='incomplete'] {
+  --chc-queue-card-accent: var(--chc-status-success);
+}
+
+.chc-queue-card[data-state='called'] {
+  --chc-queue-card-accent: var(--chc-status-info);
+}
+
+.chc-queue-card[data-state='suspended'] {
+  --chc-queue-card-accent: var(--chc-status-warning);
+}
+
+.chc-queue-card[data-state='complete'] {
+  --chc-queue-card-accent: var(--chc-border-primary);
+}
+
+.chc-queue-card__header,
+.chc-queue-card__footer {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+  min-height: 2rem;
+  padding: 0.25rem 0.375rem 0.25rem 0.625rem;
+  background: var(--chc-bg-secondary);
+}
+
+.chc-queue-card__header {
+  border-bottom: 1px solid var(--chc-border-primary);
+}
+
+.chc-queue-card__footer {
+  border-top: 1px solid var(--chc-border-primary);
+}
+
+.chc-queue-card__facts,
+.chc-queue-card__info {
+  display: flex;
+  flex: 1 1 auto;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.375rem;
+  min-width: 0;
+}
+
+.chc-queue-card__state {
+  padding: 0.0625rem 0.5rem;
+  border-radius: var(--chc-radius-pill, 999px);
+  background: var(--chc-bg-tertiary);
+  color: var(--chc-text-secondary);
+  font-size: 0.6875rem;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+
+.chc-queue-card__state[data-state='live'],
+.chc-queue-card__state[data-state='incomplete'] {
+  background: var(--chc-status-success);
+  color: var(--chc-text-inverse);
+}
+
+.chc-queue-card__state[data-state='called'] {
+  background: var(--chc-status-info);
+  color: var(--chc-text-inverse);
+}
+
+.chc-queue-card__where {
+  color: var(--chc-text-primary);
+  font-size: 0.75rem;
+  font-weight: 600;
+}
+
+.chc-queue-card__live {
+  padding: 0 0.25rem;
+  border: 1px solid currentColor;
+  border-radius: 3px;
+  color: var(--chc-status-success);
+  font-size: 0.625rem;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+}
+
+/* The matchUp sits flush in the card: the card is its frame, so the structure's container height, the matchUp's own
+   border, inset, corners and shadow go. */
+.chc-queue-card__body > .chc-container {
+  height: auto;
+  overflow: visible;
+  background: transparent;
+}
+
+.chc-queue-card__body .matchup {
+  --chc-border-width-matchup: 0;
+  --chc-matchup-inset: 0;
+  width: 100%;
+  margin: 0;
+  border-radius: 0;
+  box-shadow: none;
+}
+
+.chc-queue-card__plain {
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+  padding: 0.25rem;
+}
+
+.chc-queue-card__sides {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.chc-queue-card__side {
+  display: flex;
+  gap: 0.25rem;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.chc-queue-card__side.is-winner {
+  font-weight: 650;
+}
+
+.chc-queue-card__seed {
+  color: var(--chc-text-secondary);
+  font-variant-numeric: tabular-nums;
+}
+
+.chc-queue-card__score {
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+
+.chc-queue-card__meta {
+  color: var(--chc-text-secondary);
+  font-size: 0.75rem;
+}
+
+.chc-queue-card__band {
+  padding: 0.0625rem 0.5rem;
+  border-radius: var(--chc-radius-pill, 999px);
+  background: var(--chc-bg-tertiary);
+  color: var(--chc-text-primary);
+  font-size: 0.75rem;
+}
+
+.chc-queue-card__progress {
+  display: flex;
+  flex: 1 1 100%;
+  flex-direction: column;
+  gap: 0.125rem;
+}
+
+.chc-queue-card__progress:empty {
+  display: none;
+}
+
+.chc-queue-card__left {
+  color: var(--chc-text-secondary);
+  font-size: 0.75rem;
+  font-variant-numeric: tabular-nums;
+}
+
+.chc-queue-card__actions {
+  display: flex;
+  flex: 0 0 auto;
+  gap: 0.125rem;
+}
+
+.chc-queue-card__action {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 28px;
+  height: 28px;
+  padding: 0;
+  border: 1px solid transparent;
+  border-radius: 6px;
+  background: transparent;
+  color: var(--chc-text-secondary);
+  cursor: pointer;
+}
+
+.chc-queue-card__action:hover:not(:disabled) {
+  border-color: var(--chc-border-strong);
+  background: var(--chc-bg-primary);
+  color: var(--chc-text-primary);
+}
+
+.chc-queue-card__action:focus-visible {
+  outline: 2px solid var(--chc-border-focus);
+  outline-offset: 1px;
+}
+
+.chc-queue-card__action:disabled {
+  color: var(--chc-text-muted);
+  cursor: default;
+  opacity: 0.45;
+}
+
+.chc-queue-card__icon {
+  width: 18px;
+  height: 18px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+/* ── Phone: one column at a time ── */
+@container chc-queue (max-width: 719px) {
+  .chc-queue__switch {
+    display: flex;
+  }
+
+  /* The swipe surface: a mouse swipe must not select text, or the next swipe drags the selection instead. */
+  .chc-queue__columns {
+    grid-template-columns: minmax(0, 1fr);
+    user-select: none;
+  }
+
+  .chc-queue__column {
+    display: none;
+  }
+
+  .chc-queue[data-active-column='waiting'] .chc-queue__column[data-column='waiting'],
+  .chc-queue[data-active-column='onCourt'] .chc-queue__column[data-column='onCourt'],
+  .chc-queue[data-active-column='completed'] .chc-queue__column[data-column='completed'] {
+    display: flex;
+  }
+
+  /* Phone-first clients: a 44px target, the icon's shape inset in it (design standards §8). */
+  .chc-queue-card__action {
+    width: 44px;
+    height: 44px;
+  }
+}
+
+/* ── Wide: the app's panels ── */
+@container chc-queue (min-width: 1440px) {
+  .chc-queue__panel {
+    display: flex;
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .chc-queue__tab {
+    transition: background 0.15s;
+  }
+}
