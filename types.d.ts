@@ -187,6 +187,8 @@ export interface ScheduleInfoOptions {
     elapsed?: boolean;
     /** The event and round: `Men's Singles - R32` (split layout) or two more `·` parts (inline layout). */
     eventRound?: boolean;
+    /** The time alone, without the date: for a view of one day. A matchUp with no time shows none. */
+    timeOnly?: boolean;
     /**
      * `split` (default): time on the left, location on the right — or, with `eventRound`, icons, time and location
      * left and the event and round right. `inline`: one line of `·`-separated parts led by `Live` while in progress:

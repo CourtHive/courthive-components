@@ -30,6 +30,8 @@ export type { ScheduleInspectorPanelOptions } from './ui/inspectorPanel';
 export { buildCourtGridSlot } from './ui/courtGridSlot';
 export { buildSchedulePageLayout } from './ui/schedulePageLayout';
 export { buildActiveStripPanel } from './ui/activeStrip';
+export { clampProgress, createProgressBar } from './ui/progressBar';
+export type { ProgressBasis, ProgressValue } from './ui/progressBar';
 export type { ActiveStripPanel, ActiveStripPanelCallbacks, ActiveStripPanelData, ActiveStripPanelOptions, ActiveStripCourtMeta, ActiveStripCourtBlock, ActiveStripUpcomingBlock } from './ui/activeStrip';
 export { buildScheduleGridCell, mapMatchUpToCellData, DEFAULT_SCHEDULE_CELL_CONFIG } from './ui/scheduleGridCell';
 export { defaultScheduleCellLayout, scheduleCellState, sideSetScores, DEFAULT_LAYOUT_LABELS, LAYOUT_COURT_LIMIT } from './ui/scheduleGridCellLayouts';

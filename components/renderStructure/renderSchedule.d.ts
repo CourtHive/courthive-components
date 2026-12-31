@@ -9,4 +9,6 @@ export declare function renderSchedule({ configuration, eventHandlers, matchUp }
  * The month is abbreviated with a period when it is shortened (`May` stays as it is), and the hour drops the
  * leading zero and the space before AM/PM (CA, 2026-10-26: `07:30 AM` wrapped the header).
  */
+/** `10:30AM`, as `formatScheduleDate` writes the time; empty with no time. */
+export declare function formatScheduleTime(time?: string): string;
 export declare function formatScheduleDate(date: string, time?: string): string;

@@ -1,4 +1,5 @@
 import { SchedulePageDragPayload, SchedulePageState, UIPanel } from '../types';
+import { ProgressValue } from './progressBar';
 import { ActiveStripDropTarget, ActiveStripGrid, ActiveStripGridMatchUp, ActiveStripStatusOptions } from '../domain/activeStrip';
 export interface ActiveStripCourtMeta {
     courtId: string;
@@ -60,6 +61,11 @@ export interface ActiveStripPanelData {
      * moves with the clock.
      */
     dueMatchUpIds?: readonly string[];
+    /**
+     * matchUpId → how far that live matchUp has gone towards its end, drawn as a bar along the bottom of its cell.
+     * Only a cell in the `in-progress` state shows it. Supplied per refresh because it moves with every score.
+     */
+    matchUpProgress?: Record<string, ProgressValue>;
     /**
      * courtId → the block bearing down on a court that is currently FREE. The
      * consumer decides when one is worth showing; the strip only paints it.
