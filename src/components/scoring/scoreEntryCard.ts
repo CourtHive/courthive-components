@@ -37,8 +37,8 @@ import { statusCodeSubtext, statusCodeDisplay, codesForStatus } from './logic/st
 import { chooseEnding, changeFormat, clearAll } from './logic/scoreEntryModel';
 import { isThenable, messageOf, refusalOf } from './logic/controlledSubmit';
 import { matchUpStatusConstants } from 'competition-factory/constants';
+import { formatSummary } from '../matchUpFormat/machine/summary';
 import { createScoreEntryStore } from './logic/scoreEntryStore';
-import { statusScopeNotice } from './logic/statusScopeNotice';
 import { scoreEntrySummary } from './logic/scoreEntrySummary';
 import { ENTRY_SIDE, hasCommandModifier } from './keyboard';
 import { endingForKey } from './logic/endingShortcutKeys';
@@ -63,6 +63,7 @@ import {
 
 import type { ScoreEntryView, ScoreEntryRulesContext, ScoreEntryOutcome, ClearGate } from './logic/scoreEntryRules';
 import type { ScoreEntryState, ScoreEntryResolution, SideNumber } from './logic/scoreEntryState';
+import type { MatchUpFormatConfig } from '../matchUpFormat/machine/pickerConfig';
 import type { ScoreEntryModel, EndingIntent } from './logic/scoreEntryModel';
 import type { ScoreEntryTextKey } from './logic/scoreEntryText';
 import type { ScoreEntryStore } from './logic/scoreEntryStore';
@@ -238,6 +239,11 @@ export type { ScoreEntryOutcome };
 export type ScoreEntryCardParams = {
   sides: [{ participantName: string; seed?: string }, { participantName: string; seed?: string }];
   matchUpFormat?: string;
+  /**
+   * The format picker's configuration. Its `labels` are the words the format chip is written in, so a host
+   * that translates the picker passes the same object here and the chip reads in the same language.
+   */
+  formatConfig?: MatchUpFormatConfig;
   /** e.g. `'R16 · Court 3'`. */
   context?: string;
   title?: string;
@@ -643,18 +649,29 @@ export function renderScoreEntryCard(params: ScoreEntryCardParams): ScoreEntryCa
   }
 
   /**
-   * The format code, as a button when the host offers an editor and as plain text otherwise.
+   * The format, as a button when the host offers an editor and as plain text otherwise.
+   *
+   * In words, the ones the picker shows for it (`formatSummary`): `SET3-S:6/TB7` reads "Best of 3 Sets to 6,
+   * TB to 7". The code is what the factory reads, not what an operator at a court does. A format the picker
+   * cannot say in full keeps its code, since words that left part of it out would misdescribe it. The code
+   * stays on `data-format` for a host or a test that needs it, and is the inert chip's tooltip.
    *
    * A button only when it does something: a chip that looks pressable and is not is worse than one that
-   * looks inert. The accessible name says what editing it means, since `SET3-S:6/TB7` read aloud is not a
-   * sentence.
+   * looks inert.
    */
   function formatChip(matchUpFormat: string): HTMLElement {
-    if (!params.onEditFormat) return text('chc-sec-format', matchUpFormat);
+    const label = formatSummary(matchUpFormat, params.formatConfig) ?? matchUpFormat;
+    if (!params.onEditFormat) {
+      const inert = text('chc-sec-format', label);
+      inert.dataset.format = matchUpFormat;
+      if (label !== matchUpFormat) inert.title = matchUpFormat;
+      return inert;
+    }
 
-    const chip = button(matchUpFormat, 'chc-sec-format chc-sec-format-button');
+    const chip = button(label, 'chc-sec-format chc-sec-format-button');
     chip.dataset.action = 'editFormat';
-    chip.setAttribute(ARIA_LABEL, say('formatEditAria', { format: matchUpFormat }));
+    chip.dataset.format = matchUpFormat;
+    chip.setAttribute(ARIA_LABEL, say('formatEditAria', { format: label }));
     chip.title = say('formatEditTitle');
     chip.addEventListener('click', () => params.onEditFormat?.());
     return chip;
@@ -1417,7 +1434,9 @@ export function renderScoreEntryCard(params: ScoreEntryCardParams): ScoreEntryCa
   function renderMatchEndings(): void {
     endingsContainer.replaceChildren();
 
-    endingsContainer.append(statusScopeNotice(params.disabledMatchUpStatuses, labels));
+    // A status the host's scope refuses is left out, and nothing is said about it: a note under every match
+    // naming endings that do not apply to it (a dead rubber outside a team match) is noise. The refusal is said
+    // only where one is met, by a stored or a typed out-of-scope status (`scoreEntryError`).
     const all = matchEndingOptions().filter((status) => !disabledStatuses.has(status));
     const privileged = all.filter((status) => PRIVILEGED_MATCH_ENDINGS.includes(status));
     const others = all.filter((status) => !PRIVILEGED_MATCH_ENDINGS.includes(status));

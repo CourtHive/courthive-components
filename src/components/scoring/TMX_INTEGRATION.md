@@ -18,9 +18,33 @@ openScoreEntryDialog({ matchUp, sides, labels: { ...statusLabels, ...labels }, o
 ```
 
 Set messages carry `{{ordinal}}` (`1st`, English only) and `{{number}}` (`1`); a language without ordinals
-uses `{{number}}`. Score strings, format codes, participant names, and messages the factory itself returns
-are not translated by the dialog. `scoreEntryTranslations.test.ts` fails if any default English survives
+uses `{{number}}`. Score strings, participant names, and messages the factory itself returns are not translated
+by the dialog. The format is said in the format picker's words, which have their own translation (below). `scoreEntryTranslations.test.ts` fails if any default English survives
 with every key translated.
+
+## The format is shown in words
+
+The format chip in the dialog's header, and Free Score's "A complete match under …" note, say the format in
+words: `SET3-S:6/TB7` reads "Best of 3 Sets to 6, TB to 7", and `SET7XA-S:T10P` reads "Exactly 7 Timed sets, 10
+Minutes, Points, Aggregate". The words are the format picker's own (`formatSummary`, in
+`matchUpFormat/machine/summary.ts`): what its controls read for the code, leaving out each control at its default.
+A code the picker opens read-only (numbered sets, overtime) keeps its code, because words built from the picker's
+controls would leave part of it out. The chip carries the code on `data-format`.
+
+The picker's words are translated through its own `config.labels`, not through the dialog's `labels`. Pass the
+same object as `formatConfig`, and the chip, the note and the picker the chip opens all read in that language:
+
+```typescript
+openScoreEntryDialog({
+  matchUp,
+  sides,
+  labels, // the dialog's words
+  formatConfig: { labels: pickerLabels }, // the format picker's words, as passed to getMatchUpFormatModal
+  onFormatChange
+});
+```
+
+A host that injects its own `openFormatPicker` receives `config` with the same object.
 
 ## Scoped status choices
 
@@ -37,9 +61,9 @@ openScoreEntryDialog({
 });
 ```
 
-The dialogs remove these choices from status pickers, refuse parsed aliases in Free Score and explain that the status is unavailable for this match. A saved restricted status remains visible but cannot be resubmitted; it can be cleared or corrected. Missing metadata preserves the existing vocabulary for older factory versions and other hosts. Components do not infer scope from draw names or types. The engine remains authoritative at submission; TMX rechecks the metadata before dispatching.
+The dialogs remove these choices from status pickers and say nothing about them. A status typed as an alias in Free Score is refused, with the reason. A saved restricted status remains visible but cannot be resubmitted; it can be cleared or corrected. Missing metadata preserves the existing vocabulary for older factory versions and other hosts. Components do not infer scope from draw names or types. The engine remains authoritative at submission; TMX rechecks the metadata before dispatching.
 
-Hosts can translate scope notices and typed-input refusals. For the card/dialog,
+Hosts can translate the refusals. For the card/dialog,
 pass status-keyed `labels` (for example `DEAD_RUBBER: 'Match sans enjeu'`) plus
 `statusUnavailable: '{{status}} indisponible pour ce match'`. Scope messages use those names; they do not derive translated names
 from enum constants. English remains the default for hosts that omit labels.

@@ -198,7 +198,7 @@ export const ChosenFormatRidesToTheEngine: StoryObj = {
     // `setMatchUpFormat` is what the picker's callback calls, and it reports through `onFormatChange`.
     dialog.setMatchUpFormat(FAST4);
     await expect(logText()).toContain(`format → ${FAST4}`);
-    await expect(inModal('button[data-action="editFormat"]')!.textContent).toBe(FAST4);
+    await expect(inModal('button[data-action="editFormat"]')!.dataset.format).toBe(FAST4);
     await user.fill(cell(2, 1), '2');
     await user.fill(cell(1, 1), '4');
     await user.fill(cell(2, 2), '1');
@@ -213,7 +213,8 @@ export const ChosenFormatRidesToTheEngine: StoryObj = {
     host.open();
     const chip = inModal('button[data-action="editFormat"]')!;
     await expect(chip).toBeVisible();
-    await expect(chip.textContent, 'the chip reads the engine’s format').toBe(FAST4);
+    await expect(chip.dataset.format, 'the chip holds the engine’s format').toBe(FAST4);
+    await expect(chip.textContent, 'and says it in words').toBe('Best of 3 Sets to 4, TB to 7');
     closeAll();
   }
 };

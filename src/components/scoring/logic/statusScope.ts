@@ -1,7 +1,8 @@
 /**
  * The words for a status the host's scope refuses. Whether a status is out of scope is the factory's score-state rule
- * (`statusOutOfScope`, from the host's `SCORE` action); this module only says so, in the host's labels. The DOM
- * notice that shows these sentences is `statusScopeNotice.ts`, kept apart so this stays importable without a DOM.
+ * (`statusOutOfScope`, from the host's `SCORE` action); this module only says so, in the host's labels. The sentence
+ * is said where a refusal is met: a stored or a typed out-of-scope status. A status that is merely out of scope is
+ * left out of the choices and not mentioned.
  */
 import { statusOutOfScope } from 'competition-factory/score-entry-state';
 import { endingLabels } from './irregularEnding';

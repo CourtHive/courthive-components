@@ -41,6 +41,7 @@ import { renderScoreEntryCard } from './scoreEntryCard';
 import { endingLabels } from './logic/irregularEnding';
 import { cModal } from '../modal/cmodal';
 
+import type { MatchUpFormatConfig } from '../matchUpFormat/machine/pickerConfig';
 import type { ScoreEntryTextKey } from './logic/scoreEntryText';
 import type { EngineOutcome } from './logic/engineOutcome';
 import type { SetScore } from './types';
@@ -161,6 +162,8 @@ export type ScoreEntryDialogParams = Omit<
     callback: (matchUpFormat: string) => void;
     /** Called however the picker closes; the dialog is inert until then. */
     onClose?: () => void;
+    /** The dialog's `formatConfig`, so the picker opens in the words the chip is written in. */
+    config?: MatchUpFormatConfig;
   }) => void;
 };
 
@@ -301,7 +304,8 @@ export function openScoreEntryDialog(params: ScoreEntryDialogParams): ScoreEntry
         onChange,
         disabledMatchUpStatuses: params.disabledMatchUpStatuses,
         statusScopeLabels: labels,
-        labels
+        labels,
+        formatConfig: params.formatConfig
       });
     if (next === 'dialPad') return createDialPadRegion({ store, onChange, labels });
     return createDynamicSetsRegion({
@@ -426,7 +430,8 @@ export function openScoreEntryDialog(params: ScoreEntryDialogParams): ScoreEntry
       onClose: () => {
         if (section) section.inert = false;
         focusEntry();
-      }
+      },
+      config: params.formatConfig
     });
   }
 

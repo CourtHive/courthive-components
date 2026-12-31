@@ -1,5 +1,32 @@
 # Changelog
 
+## [8.8.0](https://github.com/CourtHive/courthive-components/compare/v8.7.0...v8.8.0) (2026-12-29)
+
+
+### Features
+
+* **scoring:** say the format in words, and stop listing statuses that do not apply ([#1210](https://github.com/CourtHive/courthive-components/issues/1210)) ([b8767db](https://github.com/CourtHive/courthive-components/commit/b8767dba5ab9e2c2c8d315951a92aeacc7498b03))
+
+## [8.7.0](https://github.com/CourtHive/courthive-components/compare/v8.6.4...v8.7.0) (2026-12-28)
+
+
+### Features
+
+* **schedule-page:** compute the Now strip's due matchUps in one shared place ([#1206](https://github.com/CourtHive/courthive-components/issues/1206)) ([def2e50](https://github.com/CourtHive/courthive-components/commit/def2e502b4af506aac946d39ac33903cb6573e0f))
+
+
+### Documentation
+
+* describe the package as part of the CourtHive platform ([#1203](https://github.com/CourtHive/courthive-components/issues/1203)) ([b263b8f](https://github.com/CourtHive/courthive-components/commit/b263b8f3a2c20c9e7aee45d8b25d4be6c13aa3c2))
+
+## [8.6.4](https://github.com/CourtHive/courthive-components/compare/v8.6.3...v8.6.4) (2026-12-27)
+
+
+### Bug Fixes
+
+* **deps:** update competition-factory to 8.8.0 ([#1199](https://github.com/CourtHive/courthive-components/issues/1199)) ([ed0b555](https://github.com/CourtHive/courthive-components/commit/ed0b555fc89f69e94d5fd35613997a81a211682f))
+* **schedule-grid-cell:** contain the winner mark in its cell ([#1195](https://github.com/CourtHive/courthive-components/issues/1195)) ([f24335a](https://github.com/CourtHive/courthive-components/commit/f24335a5337ebfc780b741c5631afee57268e2e1))
+
 ## [8.6.3](https://github.com/CourtHive/courthive-components/compare/v8.6.2...v8.6.3) (2026-12-26)
 
 
