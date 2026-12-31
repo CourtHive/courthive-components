@@ -13,9 +13,10 @@
  * Two placeholders exist only for translators: set messages carry both `{{ordinal}}` (`1st`, English
  * only) and `{{number}}` (`1`). English uses the ordinal; a language that has no `1st` uses the number.
  *
- * Score strings (`6-4 6-3`), format codes and participant names are data and are never translated here.
- * Messages the factory itself returns (a set the engine refuses, a parse error) arrive in the factory's
- * words.
+ * Score strings (`6-4 6-3`) and participant names are data and are never translated here. A format fills
+ * `{{format}}` in the format picker's words (`formatSummary`), which a host translates through the picker's
+ * own labels (`formatConfig`), or as its code where the picker has no words for it. Messages the factory
+ * itself returns (a set the engine refuses, a parse error) arrive in the factory's words.
  */
 export const SCORE_ENTRY_TEXT = {
   // ── The card's frame ──

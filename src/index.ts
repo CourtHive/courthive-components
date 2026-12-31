@@ -758,7 +758,10 @@ export {
   buildActiveStripPanel,
   computeActiveStrip,
   computeActiveStripCell,
-  computeReschedulePlacements
+  computeReschedulePlacements,
+  computeDueMatchUpIds,
+  commitmentOf,
+  venueClockHHMM
 } from './components/schedule-page';
 
 export type {
@@ -816,7 +819,8 @@ export type {
   ActiveStripGrid,
   ActiveStripGridMatchUp,
   RescheduleCandidate,
-  ReschedulePlacement
+  ReschedulePlacement,
+  TimeCommitment
 } from './components/schedule-page';
 
 // Composition Editor

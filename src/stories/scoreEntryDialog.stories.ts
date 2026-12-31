@@ -378,8 +378,9 @@ export const FormatPicker = {
     await user.click(canvasElement.querySelector<HTMLButtonElement>(OPEN_BUTTON)!);
 
     const chip = inModal<HTMLButtonElement>('button[data-action="editFormat"]')!;
-    await expect(chip.textContent).toBe(FORMAT);
-    await expect(chip.getAttribute('aria-label')).toBe(`Scoring format ${FORMAT} — edit`);
+    await expect(chip.dataset.format).toBe(FORMAT);
+    await expect(chip.textContent).toBe('Best of 3 Sets to 6, TB to 7');
+    await expect(chip.getAttribute('aria-label')).toBe('Scoring format Best of 3 Sets to 6, TB to 7 — edit');
 
     await user.click(chip);
 
