@@ -27,11 +27,16 @@
 
 /* ── Header ────────────────────────────────────────────────────────── */
 
+/* The header wraps at every width. The format chip reads in words ("Best of 3 Sets to 6, TB to 7, Final set:
+   TB to 10"), so it can be wider than what is left beside the title; it then takes the next line rather than
+   squeezing the title onto two. */
 .chc-sec-header {
   display: flex;
   flex-shrink: 0;
+  flex-wrap: wrap;
   align-items: center;
   gap: 12px;
+  row-gap: 8px;
   padding: 14px 20px;
   border-bottom: 1px solid var(--chc-border-secondary);
 }
@@ -50,11 +55,15 @@
   flex-grow: 1;
 }
 
+/* `min-width: 0` lets a chip longer than the header's line wrap its words inside the line instead of running
+   past the dialog's edge; left-aligned, because a <button> centres its lines. */
 .chc-sec-format {
+  min-width: 0;
   padding: 3px 7px;
   border: 1px solid var(--chc-border-primary);
   border-radius: 4px;
   font-size: 11px;
+  text-align: left;
 }
 
 /* The chip as a button when the format is editable. It keeps the inert chip's exact box so the header
@@ -564,15 +573,13 @@
      its own line and the cells keep their columns under their headings. This block used to flatten every
      row to one column instead, which stretched each set cell across the screen and hid which set it was. */
 
-  /* The header wraps rather than squeezing the title and the format chip onto two lines each. */
-  .chc-sec-header {
-    flex-wrap: wrap;
-    row-gap: 8px;
+  .chc-sec-title {
+    white-space: nowrap;
   }
 
-  .chc-sec-title,
-  .chc-sec-format {
-    white-space: nowrap;
+  /* The chip is pressed with a finger here, so it is as tall as every other control on the card. */
+  .chc-sec-format-button {
+    min-height: 44px;
   }
 
   .chc-sec-footer {

@@ -262,13 +262,18 @@ export const WalkoverLocksScore: StoryObj = {
 };
 
 const DISABLED = [DEAD_RUBBER, 'CHALLENGED'];
-const UNAVAILABLE = 'Dead Rubber is unavailable for this match';
+const UNAVAILABLE = 'is unavailable for this match';
 const APPROACHES = ['dynamicSets', 'dialPad', 'freeScore'] as const;
 const SWITCH = 'button[data-action="switchApproach"]';
 
 /**
  * The host's scope holds in every approach and across the switcher: Other… omits Dead Rubber and says
- * why, and a STORED Dead Rubber is shown, refused, and removable by Clear + Submit in each approach.
+ * nothing about it, and a STORED Dead Rubber is shown, refused in words, and removable by Clear + Submit in
+ * each approach.
+ *
+ * The card used to carry a standing note under every match ("Challenged is unavailable for this match. Dead
+ * Rubber is unavailable for this match"), whether or not anyone had asked for either. An ending that does not
+ * apply to a match is left out; the sentence is for a refusal that was met.
  */
 export const StatusScopeAcrossApproaches: StoryObj = {
   render: () =>
@@ -297,7 +302,8 @@ export const StatusScopeAcrossApproaches: StoryObj = {
           await user.click(inModal(OTHER));
           await expect(inModalOrNull(`[data-ending="${DEAD_RUBBER}"]`)).toBeNull();
           await expect(inModal(`[data-ending="${CANCELLED}"]`)).toBeVisible();
-          await expect(topModal()).toHaveTextContent(UNAVAILABLE);
+          await expect(topModal()!.textContent, 'nothing was refused, so nothing is said').not.toContain(UNAVAILABLE);
+          await expect(topModal()!.textContent).not.toMatch(/dead rubber|challenged/i);
           await user.click(inModal(OTHER));
         });
       }
@@ -307,6 +313,10 @@ export const StatusScopeAcrossApproaches: StoryObj = {
         await step(`a stored Dead Rubber is refused and clearable in ${approach}`, async () => {
           const launched = await openFrom(canvasElement, `stored-${approach}`);
           await expect(topModal()!.textContent?.toLowerCase()).toContain('dead rubber');
+          await expect(topModal()!.textContent, 'the refusal that was met is said').toContain(
+            `Dead Rubber ${UNAVAILABLE}`
+          );
+          await expect(topModal()!.textContent, 'and only that one').not.toContain(`Challenged ${UNAVAILABLE}`);
           await expect(inModal(SUBMIT)).toBeDisabled();
           await user.click(inModal(CLEAR));
           await expect(inModal(SUBMIT)).toBeEnabled();

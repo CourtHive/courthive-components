@@ -36,6 +36,7 @@ import { scoreEntryText } from '../logic/scoreEntryText';
 import { freeScoreNote } from '../logic/freeScoreEntry';
 import { replaceSets } from '../logic/scoreEntryModel';
 
+import type { MatchUpFormatConfig } from '../../matchUpFormat/machine/pickerConfig';
 import type { ScoreEntryStore } from '../logic/scoreEntryStore';
 import type { ScoreEntryModel } from '../logic/scoreEntryModel';
 import type { ScoreRegion } from '../scoreEntryCard';
@@ -53,6 +54,8 @@ export type FreeScoreRegionParams = {
   label?: string;
   /** The host's translations (see `SCORE_ENTRY_TEXT`); anything left out reads English. */
   labels?: Record<string, string | undefined>;
+  /** The format picker's configuration, for the words the note says the format in. */
+  formatConfig?: MatchUpFormatConfig;
   /** Called after any change. Wire to the card's `refresh`. */
   onChange?: () => void;
 };
@@ -212,7 +215,8 @@ export function createFreeScoreRegion(params: FreeScoreRegionParams): FreeScoreR
       model: model(),
       disabledMatchUpStatuses: params.disabledMatchUpStatuses,
       statusScopeLabels: params.statusScopeLabels,
-      labels
+      labels,
+      formatConfig: params.formatConfig
     });
     note.textContent = shown.text;
     note.dataset.tone = shown.tone;

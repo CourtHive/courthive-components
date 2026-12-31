@@ -1,11 +1,11 @@
 {
   "name": "courthive-components",
-  "packageManager": "pnpm@12.30.1",
-  "version": "8.6.3",
+  "packageManager": "pnpm@12.31.0",
+  "version": "8.8.0",
   "engines": {
     "node": ">=24"
   },
-  "description": "Components for competitions projects",
+  "description": "Shared UI components for CourtHive competition apps: draws, schedules, scoring and forms",
   "files": [
     "dist"
   ],
@@ -105,13 +105,13 @@
     "@types/leaflet": "^1.9.12",
     "@types/node": "^26.6.6",
     "@types/vanillajs-datepicker": "^1.3.5",
-    "@typescript-eslint/eslint-plugin": "8.76.0",
-    "@typescript-eslint/parser": "8.76.0",
+    "@typescript-eslint/eslint-plugin": "8.77.0",
+    "@typescript-eslint/parser": "8.77.0",
     "@vitest/browser": "^5.0.3",
     "@vitest/browser-playwright": "^5.0.3",
     "@vitest/coverage-v8": "^5.0.0",
     "@vitest/ui": "^5.0.0",
-    "competition-factory": "8.7.1",
+    "competition-factory": "8.8.0",
     "eslint": "10.17.0",
     "eslint-plugin-sonarjs": "4.2.3",
     "eslint-plugin-storybook": "^11.0.0",
@@ -119,14 +119,14 @@
     "globals": "^17.3.0",
     "husky": "9.1.7",
     "leaflet": "1.9.4",
-    "lint-staged": "17.7.0",
+    "lint-staged": "17.7.1",
     "playwright": "^1.57.0",
     "prettier": "^3.8.1",
     "semver": "7.8.6",
     "storybook": "^11.0.0",
     "tabulator-tables": "6.7.1",
     "typescript": "^6.0.2",
-    "vite": "8.4.4",
+    "vite": "8.4.6",
     "vite-plugin-dts": "^5.0.0",
     "vitest": "^5.0.0"
   },
