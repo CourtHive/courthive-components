@@ -43,13 +43,14 @@ export function renderSchedule({
 
   // configuration.scheduleInfo as an object: playing time in place of the date, the event and round on the right
   const options = scheduleInfoOptions(configuration);
+  const shownDate = options.timeOnly ? formatScheduleTime(extractTime(scheduledTime)) : displayDate;
   const elapsed = options.elapsed ? elapsedOf(matchUp) : undefined;
   const eventRound = options.eventRound ? eventRoundLabel(matchUp) : '';
 
   const dateDisplay = document.createElement('div');
   dateDisplay.className = 'chc-scheduling__date';
   if (elapsed === undefined) {
-    dateDisplay.innerHTML = displayDate;
+    dateDisplay.innerHTML = shownDate;
   } else {
     dateDisplay.classList.add('chc-scheduling__elapsed');
     dateDisplay.textContent = formatElapsed(elapsed);
@@ -208,6 +209,11 @@ function inlineParts({
  * The month is abbreviated with a period when it is shortened (`May` stays as it is), and the hour drops the
  * leading zero and the space before AM/PM (CA, 2026-10-26: `07:30 AM` wrapped the header).
  */
+/** `10:30AM`, as `formatScheduleDate` writes the time; empty with no time. */
+export function formatScheduleTime(time?: string): string {
+  return time ? dayjs(`2000-01-01T${time}`).format('h:mmA') : '';
+}
+
 export function formatScheduleDate(date: string, time?: string): string {
   const parsed = dayjs(time ? `${date}T${time}` : date);
   const shortMonth = parsed.format('MMM');

@@ -756,6 +756,8 @@ export {
   LAYOUT_COURT_LIMIT,
   activateScheduleCellTypeAhead,
   buildActiveStripPanel,
+  createProgressBar,
+  clampProgress,
   computeActiveStrip,
   computeActiveStripCell,
   computeReschedulePlacements,
@@ -811,6 +813,8 @@ export type {
   ActiveStripPanelCallbacks,
   ActiveStripPanelData,
   ActiveStripPanelOptions,
+  ProgressBasis,
+  ProgressValue,
   ActiveStripCourtMeta,
   ActiveStripCourtBlock,
   ActiveStripUpcomingBlock,
@@ -1005,3 +1009,57 @@ export type { TeamColors, TeamPaletteColor } from './types';
 
 export { renderTeamColorsEditor } from './components/team-display/teamColorsEditor';
 export { renderTeamPresentationEditor } from './components/team-display/teamPresentationEditor';
+
+// Queue board — the day's matchUps in three columns (Waiting, On court, Completed): a pure model and its board
+import './components/queue-board/queue-board.css';
+export {
+  buildQueueModel,
+  createQueueBoard,
+  buildQueueCard,
+  queueMoveChange,
+  queueStateOf,
+  queueMatchUps,
+  queueLabels,
+  decidedSets,
+  moveActions,
+  groupByCourt,
+  projectedOrder,
+  settleFinishingOrder,
+  sortCompleted,
+  compareCompetitiveness,
+  DEFAULT_QUEUE_LABELS,
+  WAITING_SORTS,
+  ON_COURT_SORTS,
+  COMPLETED_SORTS,
+  UNASSIGNED_GROUP,
+  ALL_GROUP
+} from './components/queue-board';
+export type {
+  QueueAction,
+  QueueActionHandler,
+  QueueActionKind,
+  QueueBoard,
+  QueueBoardHandle,
+  QueueBoardLabels,
+  QueueBoardOptions,
+  QueueCard,
+  QueueCardOptions,
+  QueueCardProgress,
+  QueueCardSide,
+  QueueCardState,
+  QueueColumn,
+  QueueColumnKey,
+  QueueGroup,
+  QueueModelInputs,
+  QueueModelResult,
+  QueueMoveDirection,
+  QueuePanelSide,
+  QueueProgressRenderer,
+  QueueProjection,
+  QueueSort,
+  QueueSorts,
+  CompletedSort,
+  FinishingOrderMemory,
+  OnCourtSort,
+  WaitingSort
+} from './components/queue-board';

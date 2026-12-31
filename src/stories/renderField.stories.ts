@@ -1,7 +1,8 @@
 import '../components/forms/styles';
 import { openDatepicker, pickDay } from './helpers/datepickerHelpers';
 import { renderField } from '../components/forms/renderField';
-import { expect, waitFor } from 'storybook/test';
+import { expect, waitFor, within } from 'storybook/test';
+import { user } from './helpers/trustedUser';
 
 export default {
   title: 'Foundations/Forms/Field',
@@ -159,6 +160,36 @@ export const CheckedCheckbox = {
     checked: true,
     intent: 'is-info',
     color: '#4a90e2'
+  }
+};
+
+/**
+ * A checkbox is a real, named control the keyboard reaches: Tab focuses it, Space toggles it, and its box shows the
+ * focus. The input is hidden only visually; `display: none` had taken every checkbox and radio drawn by this stylesheet
+ * out of the tab order and the accessibility tree (27 December 2026).
+ */
+export const CheckboxFromTheKeyboard = {
+  args: { label: 'Auto-promote provider feeds', field: 'autoPromote', id: 'keyboardCheckbox', checkbox: true },
+  render: (args: any) => {
+    const host = document.createElement('div');
+    host.style.margin = '20px';
+    const before = document.createElement('button');
+    before.type = 'button';
+    before.textContent = 'Before';
+    const { field } = renderField(args);
+    host.append(before, field);
+    return host;
+  },
+  play: async ({ canvasElement }) => {
+    const checkbox = within(canvasElement).getByRole('checkbox', { name: 'Auto-promote provider feeds' });
+    (canvasElement.querySelector('button') as HTMLButtonElement).focus();
+    await user.tab();
+    expect(document.activeElement).toBe(checkbox);
+    await user.keyboard(' ');
+    await waitFor(() => expect((checkbox as HTMLInputElement).checked).toBe(true));
+    const box = getComputedStyle(checkbox.nextElementSibling!, '::before');
+    expect(box.outlineStyle).toBe('solid');
+    expect(box.outlineWidth).toBe('2px');
   }
 };
 

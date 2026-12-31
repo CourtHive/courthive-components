@@ -7,13 +7,21 @@
    Base checkbox/radio styles
    ======================================== */
 
+/* The real input is hidden visually, never with display: none: that took it out of the tab order and out of the
+ * accessibility tree, so no checkbox or radio drawn here could be reached from the keyboard or named by a screen
+ * reader. Kept at one clipped pixel, it still takes focus and clicks on its label, and its label draws the box. */
 .is-checkradio[type='checkbox'],
 .is-checkradio[type='radio'] {
   outline: 0;
   user-select: none;
-  display: none;
   position: absolute;
   opacity: 0;
+  width: 1px;
+  height: 1px;
+  margin: -1px;
+  padding: 0;
+  overflow: hidden;
+  clip-path: inset(50%);
 }
 
 .is-checkradio[type='checkbox'] + label,
@@ -63,9 +71,10 @@
    Focus state
    ======================================== */
 
-.is-checkradio[type='checkbox']:focus + label::before,
-.is-checkradio[type='radio']:focus + label::before {
-  outline: 1px dotted var(--chc-border-focus);
+.is-checkradio[type='checkbox']:focus-visible + label::before,
+.is-checkradio[type='radio']:focus-visible + label::before {
+  outline: 2px solid var(--chc-border-focus);
+  outline-offset: 2px;
 }
 
 /* ========================================
