@@ -1,5 +1,18 @@
 # Changelog
 
+## [8.9.0](https://github.com/CourtHive/courthive-components/compare/v8.8.0...v8.9.0) (2026-12-31)
+
+
+### Features
+
+* **queue-board:** the Queue model and board ([#1197](https://github.com/CourtHive/courthive-components/issues/1197)) ([60b8681](https://github.com/CourtHive/courthive-components/commit/60b86811e6c4269988436cb6b2ae456cd9ddef52))
+* **schedule-page:** progress bar on live Now strip cells ([#1196](https://github.com/CourtHive/courthive-components/issues/1196)) ([425a5b3](https://github.com/CourtHive/courthive-components/commit/425a5b3a9bc18b491cd96c76d62b3ab920d73fda))
+
+
+### Bug Fixes
+
+* **forms:** checkboxes and radios the keyboard reaches ([#1198](https://github.com/CourtHive/courthive-components/issues/1198)) ([24be46f](https://github.com/CourtHive/courthive-components/commit/24be46f21a3f0c039b6d8410644d20bb3a19e877))
+
 ## [8.8.0](https://github.com/CourtHive/courthive-components/compare/v8.7.0...v8.8.0) (2026-12-29)
 
 
