@@ -107,6 +107,8 @@ const PAIRS: Pair[] = [
   ['--chc-chrome-success', CHROME, MARK],
   ['--chc-input-border', '--chc-input-bg', MARK],
   ['--chc-border-focus', PAGE, MARK],
+  // The Now strip's progress bar: its fill is a non-text mark on the strip cell.
+  ['--chc-container-link', '--sp-panel-bg', MARK],
   ...['danger', 'success', 'warning', 'dark'].map((pill): Pair => ['--chc-pill-text', `--chc-pill-bg-${pill}`, TEXT]),
   ['--chc-clear-btn-text', '--chc-clear-btn-bg', TEXT],
   ...['primary', 'link', 'info', 'danger', 'success', 'warning'].map((intent): Pair => [

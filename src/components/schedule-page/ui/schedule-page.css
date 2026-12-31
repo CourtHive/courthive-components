@@ -660,6 +660,63 @@
   border-left-color: var(--sp-accent-border);
 }
 
+/* ── Progress: how far a live match has gone towards its end ──────────────
+   A 3px bar along the bottom of a live cell, inset to the cell's padding. It is
+   positioned, not in the flow, so it adds nothing to the cell's height. It fills
+   in the inline direction from the inline start: a right-to-left layout reverses
+   it with no rule of its own. The fill is the LIVE pill's colour; the track is
+   the same colour mixed down, so it reads as one bar and not as a border. */
+.spl-active-strip-cell {
+  position: relative;
+}
+
+.spl-progress {
+  position: absolute;
+  inset-inline: 4px;
+  inset-block-end: 2px;
+  block-size: 3px;
+  border-radius: 2px;
+  overflow: hidden;
+  background: color-mix(in srgb, var(--chc-container-link) 25%, transparent);
+  pointer-events: none;
+}
+
+.spl-progress-fill {
+  display: block;
+  block-size: 100%;
+  inline-size: calc(var(--spl-progress, 0) * 100%);
+  border-radius: inherit;
+  background: var(--chc-container-link);
+}
+
+/* An estimate from the clock or the format's average, not from the score: striped, so it does not read as a
+   measurement. */
+.spl-progress[data-estimate] .spl-progress-fill {
+  background: repeating-linear-gradient(
+    -45deg,
+    var(--chc-container-link) 0 3px,
+    color-mix(in srgb, var(--chc-container-link) 45%, transparent) 3px 6px
+  );
+}
+
+/* The strip rebuilds its cells on every refresh, so a transition cannot run: a one-shot keyframe eases the fill
+   from the value shown last. Progress can go down, so it eases both ways. */
+.spl-progress[data-easing] .spl-progress-fill {
+  animation: spl-progress-ease 300ms ease-out;
+}
+
+@keyframes spl-progress-ease {
+  from {
+    inline-size: calc(var(--spl-progress-from, 0) * 100%);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .spl-progress[data-easing] .spl-progress-fill {
+    animation: none;
+  }
+}
+
 .spl-active-strip-cell.state-incomplete,
 .spl-active-strip-cell.state-suspended {
   border-left-color: var(--sp-warn);
